@@ -21,6 +21,7 @@ import forumRoutes from './routes/forumRoutes.js';
 import emergencyRoutes from './routes/emergencyRoutes.js';
 import uploadRoutes from './routes/uploadRoutes.js';
 import chatRoutes from './routes/chatRoutes.js';
+import recordingRoutes from './routes/recordingRoutes.js';
 
 // Load env vars
 dotenv.config();
@@ -34,18 +35,22 @@ const app = express();
 // Create HTTP server
 const httpServer = createServer(app);
 
+const allowedOrigins = process.env.FRONTEND_URL
+  ? process.env.FRONTEND_URL.split(',').map((s) => s.trim())
+  : true;
+
 // Initialize Socket.io
 const io = new Server(httpServer, {
   cors: {
-    origin: process.env.FRONTEND_URL || '*',
+    origin: allowedOrigins,
     methods: ['GET', 'POST']
   }
 });
 
 // Middleware
-app.use(helmet()); // Security headers
+app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } })); // Security headers
 app.use(cors({
-  origin: '*',
+  origin: allowedOrigins,
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization']
@@ -73,6 +78,7 @@ app.use('/api/forum', forumRoutes);
 app.use('/api/emergency', emergencyRoutes);
 app.use('/api/upload', uploadRoutes);
 app.use('/api/chat', chatRoutes);
+app.use('/api/recordings', recordingRoutes);
 
 // Health check
 app.get('/health', (req, res) => {
@@ -94,7 +100,8 @@ app.get('/', (req, res) => {
       trails: '/api/trails',
       reviews: '/api/reviews',
       forum: '/api/forum',
-      emergency: '/api/emergency'
+      emergency: '/api/emergency',
+      recordings: '/api/recordings'
     }
   });
 });

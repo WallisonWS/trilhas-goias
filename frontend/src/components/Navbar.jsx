@@ -1,7 +1,18 @@
 import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { FaHiking, FaMap, FaComments, FaUser, FaSignOutAlt, FaBars, FaTimes } from 'react-icons/fa';
+import {
+  FaHiking,
+  FaMap,
+  FaCompass,
+  FaDotCircle,
+  FaComments,
+  FaExclamationTriangle,
+  FaUser,
+  FaSignOutAlt,
+  FaBars,
+  FaTimes
+} from 'react-icons/fa';
 import './Navbar.css';
 
 const Navbar = () => {
@@ -15,36 +26,47 @@ const Navbar = () => {
     setMobileMenuOpen(false);
   };
 
-  const toggleMobileMenu = () => {
-    setMobileMenuOpen(!mobileMenuOpen);
-  };
+  const closeMenu = () => setMobileMenuOpen(false);
 
   return (
     <nav className="navbar">
       <div className="container navbar-container">
-        <Link to="/" className="navbar-brand">
+        <Link to="/" className="navbar-brand" onClick={closeMenu}>
           <FaHiking className="brand-icon" />
           <span className="brand-text">Trilhas de Goiás</span>
         </Link>
 
-        <button className="mobile-menu-toggle" onClick={toggleMobileMenu}>
+        <button
+          className="mobile-menu-toggle"
+          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+          aria-label="Abrir menu"
+        >
           {mobileMenuOpen ? <FaTimes /> : <FaBars />}
         </button>
 
         <div className={`navbar-menu ${mobileMenuOpen ? 'active' : ''}`}>
           <div className="navbar-links">
-            <Link to="/trilhas" className="nav-link" onClick={() => setMobileMenuOpen(false)}>
+            <NavLink to="/explorar" className="nav-link" onClick={closeMenu}>
+              <FaCompass /> Explorar Mapa
+            </NavLink>
+            <NavLink to="/trilhas" className="nav-link" onClick={closeMenu}>
               <FaMap /> Trilhas
-            </Link>
-            <Link to="/forum" className="nav-link" onClick={() => setMobileMenuOpen(false)}>
+            </NavLink>
+            <NavLink to="/gravar" className="nav-link" onClick={closeMenu}>
+              <FaDotCircle /> Gravar GPS
+            </NavLink>
+            <NavLink to="/forum" className="nav-link" onClick={closeMenu}>
               <FaComments /> Fórum
-            </Link>
+            </NavLink>
+            <NavLink to="/emergencia" className="nav-link nav-sos" onClick={closeMenu}>
+              <FaExclamationTriangle /> SOS
+            </NavLink>
           </div>
 
           <div className="navbar-actions">
             {isAuthenticated ? (
               <>
-                <Link to="/perfil" className="nav-link" onClick={() => setMobileMenuOpen(false)}>
+                <Link to="/perfil" className="nav-link" onClick={closeMenu}>
                   <FaUser /> {user?.nome}
                 </Link>
                 <button onClick={handleLogout} className="btn btn-outline btn-sm">
@@ -53,11 +75,11 @@ const Navbar = () => {
               </>
             ) : (
               <>
-                <Link to="/login" className="btn btn-outline btn-sm" onClick={() => setMobileMenuOpen(false)}>
-                  Entrar
+                <Link to="/perfil" className="nav-link" onClick={closeMenu}>
+                  <FaUser /> Perfil
                 </Link>
-                <Link to="/register" className="btn btn-primary btn-sm" onClick={() => setMobileMenuOpen(false)}>
-                  Cadastrar
+                <Link to="/login" className="btn btn-outline btn-sm" onClick={closeMenu}>
+                  Entrar
                 </Link>
               </>
             )}

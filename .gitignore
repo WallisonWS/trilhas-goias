@@ -35,7 +35,8 @@ uploads/
 backend/uploads/
 
 # MongoDB
-data/
+/data/
+/backend/data/
 
 # Temporary files
 *.tmp

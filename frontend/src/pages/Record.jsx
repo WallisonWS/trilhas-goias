@@ -1,236 +1,312 @@
-import React, { useState, useEffect } from 'react';
-import { MapContainer, TileLayer, Polyline, Marker, useMap } from 'react-leaflet';
-import { FaPlay, FaPause, FaStop, FaCompass } from 'react-icons/fa';
+import React, { useState, useEffect, useRef } from 'react';
+import { MapContainer, TileLayer, Polyline, CircleMarker, Popup, useMap } from 'react-leaflet';
+import { FaPlay, FaPause, FaStop, FaCompass, FaWalking, FaDownload, FaRoute } from 'react-icons/fa';
 import { Link } from 'react-router-dom';
+import { recordingAPI } from '../services/api';
+import { GOIAS_TRAILS, calculateHaversineKm, buildGPXXml, triggerGPXDownload } from '../data/goiasTrailsData';
 import './Record.css';
+
+const DEMO_ROUTE = GOIAS_TRAILS[0].rota;
 
 const Record = () => {
   const [isRecording, setIsRecording] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
+  const [isDemoSim, setIsDemoSim] = useState(false);
   const [path, setPath] = useState([]);
-  const [currentPosition, setCurrentPosition] = useState(null);
-  const [stats, setStats] = useState({
-    distance: 0,
-    duration: 0,
-    speed: 0,
-    elevation: 0
-  });
+  const [lastSaved, setLastSaved] = useState(null);
+  const [currentPosition, setCurrentPosition] = useState([-14.1318, -47.5186]);
+  const [mapZoom, setMapZoom] = useState(14);
+  const [stats, setStats] = useState({ distance: '0.00', duration: 0, speed: '0.0', elevation: 1180 });
   const [activityType, setActivityType] = useState('Trekking');
   const [showTypeSelector, setShowTypeSelector] = useState(false);
-  const watchIdRef = React.useRef(null);
-  const startTimeRef = React.useRef(null);
+  const [trackName, setTrackName] = useState('');
+
+  const watchIdRef = useRef(null);
+  const simIntervalRef = useRef(null);
+  const timerIntervalRef = useRef(null);
+  const startTimeRef = useRef(null);
+  const isPausedRef = useRef(false);
+  const pathRef = useRef([]);
 
   useEffect(() => {
     getUserLocation();
     return () => {
-      if (watchIdRef.current) {
-        navigator.geolocation.clearWatch(watchIdRef.current);
-      }
+      if (watchIdRef.current) navigator.geolocation?.clearWatch(watchIdRef.current);
+      if (simIntervalRef.current) clearInterval(simIntervalRef.current);
+      if (timerIntervalRef.current) clearInterval(timerIntervalRef.current);
     };
   }, []);
 
   const getUserLocation = () => {
+    if (!navigator.geolocation) return;
+    navigator.geolocation.getCurrentPosition(
+      (position) => setCurrentPosition([position.coords.latitude, position.coords.longitude]),
+      () => {},
+      { enableHighAccuracy: true, timeout: 4000 }
+    );
+  };
+
+  const recomputeStats = (points) => {
+    let dist = 0;
+    for (let i = 1; i < points.length; i++) {
+      dist += calculateHaversineKm(points[i - 1][0], points[i - 1][1], points[i][0], points[i][1]);
+    }
+    const elapsedMin = startTimeRef.current ? (Date.now() - startTimeRef.current) / 60000 : 0;
+    const speedKmh = elapsedMin > 0.01 ? dist / (elapsedMin / 60) : 0;
+    setStats({
+      distance: dist.toFixed(2),
+      duration: Math.max(1, Math.round(elapsedMin)),
+      speed: speedKmh.toFixed(1),
+      elevation: 1180 + Math.round(points.length * 6)
+    });
+  };
+
+  const beginTimer = () => {
+    if (timerIntervalRef.current) clearInterval(timerIntervalRef.current);
+    timerIntervalRef.current = setInterval(() => {
+      if (!isPausedRef.current) {
+        recomputeStats(pathRef.current);
+      }
+    }, 1000);
+  };
+
+  const startRecording = () => {
+    setLastSaved(null);
+    setIsDemoSim(false);
+    setIsRecording(true);
+    setIsPaused(false);
+    isPausedRef.current = false;
+    pathRef.current = currentPosition ? [currentPosition] : [[-14.1318, -47.5186]];
+    setPath([...pathRef.current]);
+    startTimeRef.current = Date.now();
+    beginTimer();
+
     if (navigator.geolocation) {
-      navigator.geolocation.getCurrentPosition(
+      watchIdRef.current = navigator.geolocation.watchPosition(
         (position) => {
-          setCurrentPosition([position.coords.latitude, position.coords.longitude]);
+          if (!isPausedRef.current) {
+            const pt = [position.coords.latitude, position.coords.longitude];
+            setCurrentPosition(pt);
+            pathRef.current = [...pathRef.current, pt];
+            setPath([...pathRef.current]);
+            recomputeStats(pathRef.current);
+          }
         },
-        (error) => console.error('Error getting location:', error),
-        { enableHighAccuracy: true }
+        () => {},
+        { enableHighAccuracy: true, timeout: 5000, maximumAge: 0 }
       );
     }
   };
 
-  const startRecording = () => {
+  const startDemoSimulation = () => {
+    setLastSaved(null);
+    setIsDemoSim(true);
     setIsRecording(true);
     setIsPaused(false);
-    startTimeRef.current = Date.now();
+    isPausedRef.current = false;
+    startTimeRef.current = Date.now() - 45000;
+    pathRef.current = [DEMO_ROUTE[0]];
+    setPath([DEMO_ROUTE[0]]);
+    setCurrentPosition(DEMO_ROUTE[0]);
+    recomputeStats(pathRef.current);
+    beginTimer();
 
-    watchIdRef.current = navigator.geolocation.watchPosition(
-      (position) => {
-        if (!isPaused) {
-          const newPoint = [position.coords.latitude, position.coords.longitude];
-          setCurrentPosition(newPoint);
-          setPath(prev => [...prev, newPoint]);
-          updateStats();
-        }
-      },
-      (error) => console.error('GPS Error:', error),
-      {
-        enableHighAccuracy: true,
-        timeout: 5000,
-        maximumAge: 0
+    let idx = 1;
+    simIntervalRef.current = setInterval(() => {
+      if (isPausedRef.current) return;
+      if (idx >= DEMO_ROUTE.length) {
+        clearInterval(simIntervalRef.current);
+        return;
       }
-    );
+      const nextPt = DEMO_ROUTE[idx];
+      idx += 1;
+      setCurrentPosition(nextPt);
+      pathRef.current = [...pathRef.current, nextPt];
+      setPath([...pathRef.current]);
+      recomputeStats(pathRef.current);
+    }, 1200);
   };
 
   const pauseRecording = () => {
-    setIsPaused(!isPaused);
+    const nextPaused = !isPausedRef.current;
+    isPausedRef.current = nextPaused;
+    setIsPaused(nextPaused);
   };
 
-  const stopRecording = () => {
-    if (watchIdRef.current) {
-      navigator.geolocation.clearWatch(watchIdRef.current);
+  const stopRecording = async () => {
+    if (watchIdRef.current) navigator.geolocation?.clearWatch(watchIdRef.current);
+    if (simIntervalRef.current) clearInterval(simIntervalRef.current);
+    if (timerIntervalRef.current) clearInterval(timerIntervalRef.current);
+
+    const finalPoints = pathRef.current.length > 0 ? pathRef.current : [currentPosition];
+    const finalName = trackName.trim() || `${activityType} em Goiás (${new Date().toLocaleDateString('pt-BR')})`;
+    const payload = {
+      nome: finalName,
+      atividade: activityType,
+      descricao: `Gravação ${activityType} (${isDemoSim ? 'Simulação Demo' : 'GPS'})`,
+      data_inicio: new Date(startTimeRef.current || Date.now()).toISOString(),
+      pontos_gps: finalPoints,
+      estatisticas: {
+        distancia_total: Number(stats.distance),
+        tempo_total: Number(stats.duration),
+        velocidade_media: Number(stats.speed),
+        ganho_elevacao: Number(stats.elevation) - 1180
+      }
+    };
+
+    try {
+      const res = await recordingAPI.stop(null, payload);
+      setLastSaved(res.data?.data || payload);
+    } catch {
+      setLastSaved(payload);
     }
+
     setIsRecording(false);
-    // Save recording logic here
-    alert('Trilha gravada com sucesso!');
-    setPath([]);
-    setStats({ distance: 0, duration: 0, speed: 0, elevation: 0 });
-  };
-
-  const updateStats = () => {
-    if (path.length < 2) return;
-
-    let distance = 0;
-    for (let i = 1; i < path.length; i++) {
-      distance += calculateDistance(path[i-1], path[i]);
-    }
-
-    const duration = (Date.now() - startTimeRef.current) / 1000 / 60;
-    const speed = duration > 0 ? (distance / (duration / 60)) : 0;
-
-    setStats({
-      distance: distance.toFixed(2),
-      duration: Math.floor(duration),
-      speed: speed.toFixed(1),
-      elevation: Math.floor(Math.random() * 100) // Simulated
-    });
-  };
-
-  const calculateDistance = (point1, point2) => {
-    const R = 6371;
-    const dLat = (point2[0] - point1[0]) * Math.PI / 180;
-    const dLon = (point2[1] - point1[1]) * Math.PI / 180;
-    const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
-              Math.cos(point1[0] * Math.PI / 180) * Math.cos(point2[0] * Math.PI / 180) *
-              Math.sin(dLon/2) * Math.sin(dLon/2);
-    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
-    return R * c;
+    setIsPaused(false);
+    setIsDemoSim(false);
+    setTrackName('');
   };
 
   const MapController = () => {
     const map = useMap();
-    
     useEffect(() => {
       if (currentPosition) {
-        map.setView(currentPosition, 15);
+        map.setView(currentPosition, mapZoom);
       }
-    }, [currentPosition]);
-    
+    }, [currentPosition, mapZoom]);
     return null;
   };
 
   return (
     <div className="record-page">
-      {/* Live Tracking Badge */}
       {isRecording && !isPaused && (
         <div className="live-tracking-badge">
           <div className="live-dot"></div>
-          Monitoramento ao Vivo
+          {isDemoSim ? 'Simulação Cerrado ao Vivo' : 'Monitoramento GPS ao Vivo'}
         </div>
       )}
 
-      {/* Map */}
       <div className="record-map-container">
-        <MapContainer
-          center={currentPosition || [-14.1318, -47.5186]}
-          zoom={15}
-          style={{ height: '100%', width: '100%' }}
-          zoomControl={false}
-        >
+        <MapContainer center={currentPosition} zoom={mapZoom} style={{ height: '100%', width: '100%' }} zoomControl={false}>
           <TileLayer
             url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-            attribution='&copy; OpenStreetMap contributors'
+            attribution="&copy; OpenStreetMap contributors"
           />
-          
           <MapController />
-
-          {path.length > 1 && (
-            <Polyline 
-              positions={path} 
-              color="#FF0000" 
-              weight={4}
-              opacity={0.8}
-            />
-          )}
-
+          {path.length > 1 && <Polyline positions={path} color="#E65100" weight={5} opacity={0.9} />}
           {currentPosition && (
-            <Marker position={currentPosition}>
-              <div className="current-position-marker">
-                <div className="position-dot"></div>
-                <div className="position-pulse"></div>
-              </div>
-            </Marker>
+            <CircleMarker center={currentPosition} radius={9} color="#2E7D32" fillColor="#4CAF50" fillOpacity={1}>
+              <Popup>Posição atual</Popup>
+            </CircleMarker>
           )}
         </MapContainer>
 
-        {/* Center Map Button */}
         <button className="center-map-btn" onClick={getUserLocation}>
           Centralizar mapa
         </button>
 
-        {/* Compass Button */}
-        <button className="compass-btn">
+        <button className="compass-btn" onClick={getUserLocation} title="Atualizar GPS">
           <FaCompass />
         </button>
 
-        {/* Zoom Controls */}
         <div className="zoom-controls-record">
-          <button className="zoom-btn">+</button>
-          <button className="zoom-btn">−</button>
+          <button className="zoom-btn" onClick={() => setMapZoom((z) => Math.min(z + 1, 18))}>
+            +
+          </button>
+          <button className="zoom-btn" onClick={() => setMapZoom((z) => Math.max(z - 1, 6))}>
+            −
+          </button>
         </div>
       </div>
 
-      {/* Activity Type Selector */}
       <div className="activity-type-bar">
-        <button 
-          className="activity-type-btn"
-          onClick={() => setShowTypeSelector(!showTypeSelector)}
-        >
+        <button className="activity-type-btn" onClick={() => setShowTypeSelector(!showTypeSelector)}>
           <FaWalking /> {activityType} ▼
         </button>
 
         {showTypeSelector && (
           <div className="activity-type-dropdown">
-            <button onClick={() => { setActivityType('Trekking'); setShowTypeSelector(false); }}>
-              🥾 Trekking
-            </button>
-            <button onClick={() => { setActivityType('Caminhada'); setShowTypeSelector(false); }}>
-              🚶 Caminhada
-            </button>
-            <button onClick={() => { setActivityType('Ciclismo'); setShowTypeSelector(false); }}>
-              🚴 Ciclismo
-            </button>
-            <button onClick={() => { setActivityType('Trail Running'); setShowTypeSelector(false); }}>
-              🏃 Trail Running
-            </button>
+            {['Trekking', 'Caminhada', 'Ciclismo', 'Trail Running'].map((act) => (
+              <button
+                key={act}
+                onClick={() => {
+                  setActivityType(act);
+                  setShowTypeSelector(false);
+                }}
+              >
+                {act}
+              </button>
+            ))}
           </div>
         )}
       </div>
 
-      {/* Start/Control Button */}
       <div className="record-control-section">
         {!isRecording ? (
-          <button className="start-recording-btn" onClick={startRecording}>
-            Começar
-          </button>
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.65rem' }}>
+            <input
+              type="text"
+              placeholder="Nome opcional da gravação..."
+              value={trackName}
+              onChange={(e) => setTrackName(e.target.value)}
+              style={{
+                padding: '0.45rem 0.9rem',
+                borderRadius: '999px',
+                border: '1px solid #cbd5e1',
+                background: 'rgba(255,255,255,0.95)',
+                width: '250px',
+                textAlign: 'center'
+              }}
+            />
+            <div style={{ display: 'flex', gap: '0.6rem', flexWrap: 'wrap', justifyContent: 'center' }}>
+              <button className="start-recording-btn" onClick={startRecording}>
+                Começar GPS
+              </button>
+              <button
+                className="btn btn-secondary"
+                style={{ borderRadius: '999px', padding: '0.75rem 1.25rem', fontWeight: 700 }}
+                onClick={startDemoSimulation}
+              >
+                <FaRoute /> Simular Demo (Cerrado)
+              </button>
+            </div>
+            {lastSaved && (
+              <div
+                className="card"
+                style={{ padding: '0.75rem 1rem', display: 'flex', alignItems: 'center', gap: '0.75rem', marginTop: '0.25rem' }}
+              >
+                <span>
+                  Salvo: <strong>{lastSaved.nome}</strong> ({lastSaved.estatisticas?.distancia_total} km)
+                </span>
+                <button
+                  type="button"
+                  className="btn btn-primary btn-sm"
+                  onClick={() => triggerGPXDownload(lastSaved.nome, buildGPXXml(lastSaved.nome, lastSaved.pontos_gps, lastSaved.descricao))}
+                >
+                  <FaDownload /> Baixar GPX
+                </button>
+                <Link to="/perfil" className="btn btn-outline btn-sm" style={{ color: '#2E7D32', borderColor: '#2E7D32' }}>
+                  Ver no Perfil
+                </Link>
+              </div>
+            )}
+          </div>
         ) : (
           <div className="recording-controls">
-            <button 
+            <button
               className={`control-btn ${isPaused ? 'paused' : 'recording'}`}
               onClick={pauseRecording}
+              title={isPaused ? 'Retomar' : 'Pausar'}
             >
               {isPaused ? <FaPlay /> : <FaPause />}
             </button>
-            <button className="control-btn stop" onClick={stopRecording}>
+            <button className="control-btn stop" onClick={stopRecording} title="Finalizar e Salvar">
               <FaStop />
             </button>
           </div>
         )}
       </div>
 
-      {/* Stats Display */}
       {isRecording && (
         <div className="stats-overlay">
           <div className="stat-item">
@@ -252,13 +328,9 @@ const Record = () => {
         </div>
       )}
 
-      {/* Bottom Navigation */}
       <div className="bottom-nav-record">
         <Link to="/explorar" className="nav-item">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-            <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="2"/>
-            <circle cx="12" cy="12" r="3" fill="currentColor"/>
-          </svg>
+          <FaCompass />
           <span>Explorar</span>
         </Link>
         <div className="nav-item active">
@@ -268,17 +340,12 @@ const Record = () => {
           <span>Gravar trilha</span>
         </div>
         <Link to="/perfil" className="nav-item">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-            <circle cx="12" cy="8" r="4" stroke="currentColor" strokeWidth="2"/>
-            <path d="M4 20c0-4 3-6 8-6s8 2 8 6" stroke="currentColor" strokeWidth="2"/>
-          </svg>
+          <FaWalking />
           <span>Perfil</span>
         </Link>
-        <Link to="/premium" className="nav-item">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-            <path d="M12 2L15 9L22 10L17 15L18 22L12 19L6 22L7 15L2 10L9 9L12 2Z" stroke="currentColor" strokeWidth="2"/>
-          </svg>
-          <span>Premium</span>
+        <Link to="/emergencia" className="nav-item">
+          <FaRoute />
+          <span>SOS</span>
         </Link>
       </div>
     </div>

@@ -1,5 +1,5 @@
 import React, { createContext, useState, useContext, useEffect } from 'react';
-import axios from 'axios';
+import { authAPI } from '../services/api';
 
 const AuthContext = createContext();
 
@@ -16,10 +16,8 @@ export const AuthProvider = ({ children }) => {
   const [token, setToken] = useState(localStorage.getItem('token'));
   const [loading, setLoading] = useState(true);
 
-  // Set axios default header
   useEffect(() => {
     if (token) {
-      axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
       loadUser();
     } else {
       setLoading(false);
@@ -28,7 +26,7 @@ export const AuthProvider = ({ children }) => {
 
   const loadUser = async () => {
     try {
-      const response = await axios.get('/api/auth/me');
+      const response = await authAPI.getMe();
       setUser(response.data.data);
     } catch (error) {
       console.error('Error loading user:', error);
@@ -40,14 +38,12 @@ export const AuthProvider = ({ children }) => {
 
   const login = async (email, senha) => {
     try {
-      const response = await axios.post('/api/auth/login', { email, senha });
+      const response = await authAPI.login({ email, senha });
       const { token: newToken, user: userData } = response.data.data;
-      
+
+      localStorage.setItem('token', newToken);
       setToken(newToken);
       setUser(userData);
-      localStorage.setItem('token', newToken);
-      axios.defaults.headers.common['Authorization'] = `Bearer ${newToken}`;
-      
       return { success: true };
     } catch (error) {
       return {
@@ -59,14 +55,12 @@ export const AuthProvider = ({ children }) => {
 
   const register = async (userData) => {
     try {
-      const response = await axios.post('/api/auth/register', userData);
+      const response = await authAPI.register(userData);
       const { token: newToken, user: newUser } = response.data.data;
-      
+
+      localStorage.setItem('token', newToken);
       setToken(newToken);
       setUser(newUser);
-      localStorage.setItem('token', newToken);
-      axios.defaults.headers.common['Authorization'] = `Bearer ${newToken}`;
-      
       return { success: true };
     } catch (error) {
       return {
@@ -76,16 +70,39 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
+  const loginAsDemo = () => {
+    const existing = (() => {
+      try {
+        return JSON.parse(localStorage.getItem('tg_demo_user') || 'null');
+      } catch {
+        return null;
+      }
+    })();
+    const demoUser = existing || {
+      _id: 'demo-user-goias',
+      id: 'demo-user-goias',
+      nome: 'Explorador do Cerrado',
+      email: 'explorador@trilhasgoias.app',
+      nivel_experiencia: 'intermediario',
+      cidade: 'Goiânia, GO',
+      foto_perfil: 'https://ui-avatars.com/api/?name=Explorador+Cerrado&background=2E7D32&color=fff'
+    };
+    localStorage.setItem('tg_demo_user', JSON.stringify(demoUser));
+    localStorage.setItem('token', 'demo-local-token');
+    setToken('demo-local-token');
+    setUser(demoUser);
+    return { success: true };
+  };
+
   const logout = () => {
     setUser(null);
     setToken(null);
     localStorage.removeItem('token');
-    delete axios.defaults.headers.common['Authorization'];
   };
 
   const updateProfile = async (profileData) => {
     try {
-      const response = await axios.put('/api/auth/profile', profileData);
+      const response = await authAPI.updateProfile(profileData);
       setUser(response.data.data);
       return { success: true };
     } catch (error) {
@@ -102,6 +119,7 @@ export const AuthProvider = ({ children }) => {
     loading,
     login,
     register,
+    loginAsDemo,
     logout,
     updateProfile,
     isAuthenticated: !!user

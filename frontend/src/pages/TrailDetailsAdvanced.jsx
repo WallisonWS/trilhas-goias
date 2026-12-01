@@ -11,34 +11,45 @@ import {
 } from 'react-icons/fa';
 import { trailAPI, reviewAPI } from '../services/api';
 import { useAuth } from '../context/AuthContext';
+import { buildGPXXml, triggerGPXDownload } from '../data/goiasTrailsData';
 import './TrailDetailsAdvanced.css';
 
 const TrailDetailsAdvanced = () => {
   const { id } = useParams();
-  const { user, isAuthenticated } = useAuth();
+  const { user, isAuthenticated, loginAsDemo } = useAuth();
   const [trail, setTrail] = useState(null);
   const [reviews, setReviews] = useState([]);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('overview');
   const [isFavorite, setIsFavorite] = useState(false);
   const [elevationData, setElevationData] = useState([]);
+  const [showReviewForm, setShowReviewForm] = useState(false);
+  const [reviewForm, setReviewForm] = useState({ avaliacao: 5, comentario: '', dicas: '' });
+  const [copiedLink, setCopiedLink] = useState(false);
 
   useEffect(() => {
     loadTrailData();
+    try {
+      const favs = JSON.parse(localStorage.getItem('tg_favorites') || '[]');
+      setIsFavorite(favs.includes(id));
+    } catch {
+      setIsFavorite(false);
+    }
   }, [id]);
 
   const loadTrailData = async () => {
     try {
       const [trailRes, reviewsRes] = await Promise.all([
         trailAPI.getById(id),
-        reviewAPI.getTrailReviews(id, { limit: 5 })
+        reviewAPI.getTrailReviews(id, { limit: 10 })
       ]);
-      
+
       setTrail(trailRes.data.data);
-      setReviews(reviewsRes.data.data);
-      
-      // Generate elevation data for chart
-      generateElevationData(trailRes.data.data);
+      setReviews(reviewsRes.data.data || []);
+
+      if (trailRes.data.data) {
+        generateElevationData(trailRes.data.data);
+      }
     } catch (error) {
       console.error('Error loading trail:', error);
     } finally {
@@ -47,14 +58,16 @@ const TrailDetailsAdvanced = () => {
   };
 
   const generateElevationData = (trailData) => {
-    // Simulate elevation profile
-    const points = 50;
+    const points = 40;
+    const base = 1050;
+    const gain = Number(trailData.desnivel_metros || 250);
     const data = [];
     for (let i = 0; i < points; i++) {
+      const progress = i / (points - 1);
       data.push({
-        distance: (trailData.extensao_km / points) * i,
-        elevation: 1000 + Math.sin(i / 5) * 200 + Math.random() * 50,
-        grade: Math.random() * 15 - 5
+        distance: Number((trailData.extensao_km * progress).toFixed(2)),
+        elevation: Math.round(base + Math.sin(progress * Math.PI) * gain + Math.cos(i) * 18),
+        grade: Number((Math.cos(progress * Math.PI) * 9).toFixed(1))
       });
     }
     setElevationData(data);
@@ -62,27 +75,68 @@ const TrailDetailsAdvanced = () => {
 
   const getDifficultyColor = (difficulty) => {
     const colors = {
-      'facil': '#4CAF50',
-      'moderada': '#FF9800',
-      'dificil': '#F44336',
-      'muito_dificil': '#B71C1C'
+      facil: '#4CAF50',
+      moderada: '#FF9800',
+      dificil: '#F44336',
+      muito_dificil: '#B71C1C'
     };
     return colors[difficulty] || '#757575';
   };
 
-  const handleDownloadGPX = () => {
-    // Download GPX file
-    window.open(trail.gpx_data?.arquivo_gpx || '#', '_blank');
+  const handleToggleFavorite = () => {
+    const next = !isFavorite;
+    setIsFavorite(next);
+    try {
+      const favs = JSON.parse(localStorage.getItem('tg_favorites') || '[]');
+      const updated = next ? Array.from(new Set([...favs, id])) : favs.filter((f) => f !== id);
+      localStorage.setItem('tg_favorites', JSON.stringify(updated));
+    } catch {
+      // Ignore storage errors
+    }
   };
 
-  const handleShare = () => {
+  const handleDownloadGPX = () => {
+    if (!trail) return;
+    const pts =
+      trail.rota && trail.rota.length > 0
+        ? trail.rota
+        : [[trail.localizacao.coordenadas.coordinates[1], trail.localizacao.coordenadas.coordinates[0]]];
+    const xml = buildGPXXml(trail.nome, pts, trail.descricao);
+    triggerGPXDownload(trail.nome, xml);
+  };
+
+  const handleShare = async () => {
     if (navigator.share) {
-      navigator.share({
-        title: trail.nome,
-        text: trail.descricao,
-        url: window.location.href
-      });
+      try {
+        await navigator.share({ title: trail.nome, text: trail.descricao, url: window.location.href });
+        return;
+      } catch {
+        // Fallback to clipboard copy
+      }
     }
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      setCopiedLink(true);
+      setTimeout(() => setCopiedLink(false), 2000);
+    } catch {
+      // Ignore
+    }
+  };
+
+  const handleCreateReview = async (e) => {
+    e.preventDefault();
+    if (!reviewForm.comentario.trim()) return;
+    if (!isAuthenticated) loginAsDemo();
+    await reviewAPI.create({
+      trilha_id: trail._id,
+      avaliacao: Number(reviewForm.avaliacao),
+      comentario: reviewForm.comentario,
+      dicas: reviewForm.dicas,
+      recomenda: true
+    });
+    setReviewForm({ avaliacao: 5, comentario: '', dicas: '' });
+    setShowReviewForm(false);
+    await loadTrailData();
   };
 
   if (loading) {
@@ -168,19 +222,19 @@ const TrailDetailsAdvanced = () => {
             </div>
 
             <div className="trail-actions">
-              <button className="btn btn-primary btn-lg">
-                <FaPlay /> Iniciar Trilha
-              </button>
+              <Link to={`/trilhas/${trail._id}/mapa`} className="btn btn-primary btn-lg">
+                <FaPlay /> Iniciar Trilha (Mapa)
+              </Link>
               <button className="btn btn-outline btn-lg" onClick={handleDownloadGPX}>
                 <FaDownload /> Baixar GPX
               </button>
-              <button className="btn btn-icon-only" onClick={() => setIsFavorite(!isFavorite)}>
+              <button className="btn btn-icon-only" onClick={handleToggleFavorite} title="Favoritar trilha">
                 <FaHeart className={isFavorite ? 'favorited' : ''} />
               </button>
-              <button className="btn btn-icon-only" onClick={handleShare}>
+              <button className="btn btn-icon-only" onClick={handleShare} title={copiedLink ? 'Link copiado!' : 'Compartilhar'}>
                 <FaShare />
               </button>
-              <button className="btn btn-icon-only">
+              <button className="btn btn-icon-only" onClick={() => window.print()} title="Imprimir resumo">
                 <FaPrint />
               </button>
             </div>
@@ -382,6 +436,11 @@ const TrailDetailsAdvanced = () => {
                           attribution='&copy; OpenStreetMap contributors'
                         />
                         
+                        {/* Route polyline */}
+                        {trail.rota && trail.rota.length > 1 && (
+                          <Polyline positions={trail.rota} color="#E65100" weight={4} opacity={0.9} />
+                        )}
+
                         {/* Trail marker */}
                         <Marker position={[trail.localizacao.coordenadas.coordinates[1], trail.localizacao.coordenadas.coordinates[0]]}>
                           <Popup>
@@ -407,15 +466,15 @@ const TrailDetailsAdvanced = () => {
                       </MapContainer>
 
                       <div className="map-controls">
-                        <button className="map-control-btn">
-                          <FaRoute /> Ver Rota Completa
+                        <Link to={`/trilhas/${trail._id}/mapa`} className="map-control-btn">
+                          <FaRoute /> Abrir Mapa Tela Cheia
+                        </Link>
+                        <button className="map-control-btn" onClick={handleDownloadGPX}>
+                          <FaDownload /> Baixar GPX Offline
                         </button>
-                        <button className="map-control-btn">
-                          <FaDownload /> Baixar Mapa Offline
-                        </button>
-                        <button className="map-control-btn">
-                          <FaCompass /> Abrir em Navegação
-                        </button>
+                        <Link to={`/trilhas/${trail._id}/mapa`} className="map-control-btn">
+                          <FaCompass /> Navegação GPS
+                        </Link>
                       </div>
                     </div>
                   </motion.div>
@@ -532,12 +591,53 @@ const TrailDetailsAdvanced = () => {
                   >
                     <div className="reviews-header">
                       <h2>Avaliações da Comunidade</h2>
-                      {isAuthenticated && (
-                        <button className="btn btn-primary">
-                          Escrever Avaliação
-                        </button>
-                      )}
+                      <button className="btn btn-primary" onClick={() => setShowReviewForm(!showReviewForm)}>
+                        {showReviewForm ? 'Fechar' : 'Escrever Avaliação'}
+                      </button>
                     </div>
+
+                    {showReviewForm && (
+                      <form onSubmit={handleCreateReview} className="card" style={{ marginBottom: '1.25rem' }}>
+                        <div className="form-group">
+                          <label className="form-label">Nota (1 a 5)</label>
+                          <select
+                            className="form-select"
+                            value={reviewForm.avaliacao}
+                            onChange={(e) => setReviewForm({ ...reviewForm, avaliacao: Number(e.target.value) })}
+                          >
+                            <option value={5}>5 - Excelente</option>
+                            <option value={4}>4 - Muito boa</option>
+                            <option value={3}>3 - Regular</option>
+                            <option value={2}>2 - Exigente</option>
+                            <option value={1}>1 - Precisa atenção</option>
+                          </select>
+                        </div>
+                        <div className="form-group">
+                          <label className="form-label">Seu relato</label>
+                          <textarea
+                            rows="3"
+                            className="form-textarea"
+                            placeholder="Como estavam a trilha, sinalização e pontos de água?"
+                            value={reviewForm.comentario}
+                            onChange={(e) => setReviewForm({ ...reviewForm, comentario: e.target.value })}
+                            required
+                          />
+                        </div>
+                        <div className="form-group">
+                          <label className="form-label">Dica rápida (opcional)</label>
+                          <input
+                            type="text"
+                            className="form-input"
+                            placeholder="Ex.: Melhor ir antes das 7h"
+                            value={reviewForm.dicas}
+                            onChange={(e) => setReviewForm({ ...reviewForm, dicas: e.target.value })}
+                          />
+                        </div>
+                        <button type="submit" className="btn btn-primary btn-sm">
+                          Publicar Avaliação
+                        </button>
+                      </form>
+                    )}
 
                     <div className="reviews-summary card">
                       <div className="rating-overview">
@@ -598,17 +698,11 @@ const TrailDetailsAdvanced = () => {
               <div className="card sidebar-card">
                 <h3>Download</h3>
                 <div className="download-options">
-                  <button className="download-btn">
+                  <button className="download-btn" onClick={handleDownloadGPX}>
                     <FaDownload /> GPX
                   </button>
-                  <button className="download-btn">
-                    <FaDownload /> KML
-                  </button>
-                  <button className="download-btn">
-                    <FaDownload /> KMZ
-                  </button>
-                  <button className="download-btn">
-                    <FaDownload /> PDF
+                  <button className="download-btn" onClick={() => window.print()}>
+                    <FaDownload /> PDF (Imprimir)
                   </button>
                 </div>
               </div>

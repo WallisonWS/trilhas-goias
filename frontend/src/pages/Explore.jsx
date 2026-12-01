@@ -253,8 +253,8 @@ const Explore = () => {
         </button>
 
         {/* Plan Trail Button */}
-        <Link to="/planejar" className="plan-trail-btn">
-          <FaHiking /> Planejar Trilha
+        <Link to="/trilhas" className="plan-trail-btn">
+          <FaHiking /> Ver Catálogo
         </Link>
       </div>
 

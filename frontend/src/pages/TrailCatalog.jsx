@@ -1,18 +1,28 @@
 import React, { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { trailAPI } from '../services/api';
 import { FaFilter, FaSearch } from 'react-icons/fa';
 import './TrailCatalog.css';
 
 const TrailCatalog = () => {
+  const [searchParams] = useSearchParams();
   const [trails, setTrails] = useState([]);
+  const [municipalities, setMunicipalities] = useState([]);
   const [loading, setLoading] = useState(true);
   const [filters, setFilters] = useState({
     search: '',
     tipo: '',
     dificuldade: '',
-    municipio: ''
+    municipio: searchParams.get('municipio') || ''
   });
+
+  useEffect(() => {
+    trailAPI.getAll().then((res) => {
+      const all = res.data?.data || [];
+      const uniq = Array.from(new Set(all.map((t) => t.localizacao?.municipio).filter(Boolean))).sort();
+      setMunicipalities(uniq);
+    }).catch(() => {});
+  }, []);
 
   useEffect(() => {
     loadTrails();
@@ -115,9 +125,11 @@ const TrailCatalog = () => {
                 className="form-select"
               >
                 <option value="">Todos</option>
-                <option value="Alto Paraíso de Goiás">Alto Paraíso de Goiás</option>
-                <option value="Cavalcante">Cavalcante</option>
-                <option value="São João d'Aliança">São João d'Aliança</option>
+                {municipalities.map((m) => (
+                  <option key={m} value={m}>
+                    {m}
+                  </option>
+                ))}
               </select>
             </div>
           </div>
