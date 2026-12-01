@@ -1,25 +1,25 @@
 # Trilhas de Goiás
 
-Aplicação web e API para explorar trilhas de Goiás (Chapada dos Veadeiros, Pirenópolis, Terra Ronca, Serra Dourada e Formosa) com mapas interativos, gravação GPS com exportação `.gpx`, sistema de emergência SOS, fórum da comunidade e perfil de conquistas.
+Aplicação web e API para explorar trilhas em **todo o estado de Goiás** (Chapada dos Veadeiros, Pirenópolis, Itiquira, Terra Ronca, Caldas Novas, Parque Nacional das Emas, Serra Dourada, Goiânia, Paraúna, Mambaí e Serra da Mesa) com **topografia 3D em Three.js**, **imagens reais de satélite (Google Maps / Google Earth / Esri Maxar)**, busca OSM em tempo real nos **246 municípios do IBGE**, gravação GPS `.gpx` e sistema SOS.
 
 - **Aplicação Web ao Vivo:** https://wallisonws.github.io/trilhas-goias/
-- **Modo Híbrido (Online + Local-First):** funciona conectado ao backend Node.js/Express/MongoDB ou diretamente no navegador via armazenamento local e base de 12 trilhas reais de Goiás.
+- **Modo Híbrido (Online + Local-First):** opera com APIs geográficas abertas sem necessidade de chave de API e com armazenamento local ou backend Node.js/Express/MongoDB.
 
 ---
 
-## Funcionalidades
+## Funcionalidades & APIs Gratuitas Integradas
 
-- **Catálogo & Explorador de Mapa (`/trilhas` e `/explorar`):** busca por nome, dificuldade, modalidade (`pedestre`, `ciclismo`, `mista`) e município, com mapa Leaflet interativo.
-- **Mapa da Trilha em Tela Cheia (`/trilhas/:id/mapa`):** alternância entre **OpenTopoMap** (curvas de nível) e **OpenStreetMap**, traçado completo, pontos de apoio/água, GPS ao vivo, simulação de caminhada e download de arquivo `.gpx`.
-- **Gravador GPS (`/gravar`):** rastreamento em tempo real com distância cumulativa (Haversine), tempo, ritmo e velocidade, pausa/retomada, modo demo e salvamento automático no perfil com exportação GPX.
-- **Sistema de Emergência SOS (`/emergencia`):** captura automática de coordenadas GPS, cópia rápida de link do Google Maps, envio direto via **WhatsApp**, lista de contatos pessoais de segurança, telefones úteis de resgate em Goiás (`193`, `192`, `190`, `ICMBio`) e registro de ocorrências.
-- **Comunidade (`/forum`) & Perfil (`/perfil`):** feed de relatos, alertas de cabeça d'água, dicas e dúvidas com curtidas e comentários, chat da comunidade e painel pessoal com conquistas do Cerrado e gravações salvas.
+- **Hero Topográfico 3D (`Three.js`):** relevo procedural da Chapada e do Cerrado em WebGL com rota GPS luminosa animada e marcadores interativos.
+- **Explorador 3D Estilo Google Earth (`/explorar`):** motor WebGL **MapLibre GL JS + AWS Terrarium DEM 3D**, giro 360°, câmera cinemática, camadas **Google Earth Híbrido**, **Google Satélite**, **Esri Maxar HD**, **OpenTopoMap** e painel intuitivo com **56+ trilhas curadas** de todo Goiás.
+- **Catálogo em Tempo Real (`/trilhas`, `/trilhas/:id`, `/trilhas/:id/mapa`):** paginado com filtros por categoria, busca OSM via **Photon + Overpass** em todos os **246 municípios do IBGE** e fotos reais geotagueadas via **Wikimedia Commons**.
+- **Clima, Altimetria DEM e Rota a Pé (`MET Norway + Open-Meteo + OSRM`):** temperatura, umidade e alertas de cabeça d’água/seca ao vivo, perfil de elevação real Copernicus DEM 90m e roteamento pedonal OSRM.
+- **Gravador GPS (`/gravar`), Emergência SOS (`/emergencia`), Fórum (`/forum`) e Perfil (`/perfil`):** exportação `.gpx` offline, envio rápido de coordenadas SOS via WhatsApp (`193`, `192`, `190`, `ICMBio`) e relatos da comunidade.
 
 ---
 
 ## Como Rodar Localmente
 
-### Frontend (React + Vite)
+### Frontend (React + Vite + Three.js + Leaflet)
 ```bash
 cd frontend
 npm install
@@ -40,8 +40,8 @@ npm run dev
 
 ```text
 trilhas-goias/
-├── backend/     # API REST Express + Socket.io + modelos Mongoose
-├── frontend/    # Aplicação React + Vite + Leaflet + Recharts
+├── backend/     # API REST Express + proxy /api/geo + Socket.io + MongoDB
+├── frontend/    # Aplicação React + Vite + Three.js + Leaflet + Recharts
 └── docs/        # Build estático publicado no GitHub Pages
 ```
 

@@ -22,6 +22,7 @@ import emergencyRoutes from './routes/emergencyRoutes.js';
 import uploadRoutes from './routes/uploadRoutes.js';
 import chatRoutes from './routes/chatRoutes.js';
 import recordingRoutes from './routes/recordingRoutes.js';
+import geoRoutes from './routes/geoRoutes.js';
 
 // Load env vars
 dotenv.config();
@@ -79,6 +80,7 @@ app.use('/api/emergency', emergencyRoutes);
 app.use('/api/upload', uploadRoutes);
 app.use('/api/chat', chatRoutes);
 app.use('/api/recordings', recordingRoutes);
+app.use('/api/geo', geoRoutes);
 
 // Health check
 app.get('/health', (req, res) => {
@@ -101,7 +103,8 @@ app.get('/', (req, res) => {
       reviews: '/api/reviews',
       forum: '/api/forum',
       emergency: '/api/emergency',
-      recordings: '/api/recordings'
+      recordings: '/api/recordings',
+      geo: '/api/geo'
     }
   });
 });

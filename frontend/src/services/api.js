@@ -6,6 +6,7 @@ import {
   buildGPXXml,
   triggerGPXDownload
 } from '../data/goiasTrailsData';
+import { readLiveTrailsCache } from './geoAPIs';
 
 const HAS_CONFIGURED_BACKEND = Boolean(import.meta.env.VITE_API_URL);
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
@@ -83,7 +84,11 @@ async function withFallback(remoteCall, localCall) {
 
 // ---------- Local Trail Filtering ----------
 function filterLocalTrails(params = {}) {
-  let list = [...GOIAS_TRAILS, ...readStore('tg_custom_trails', [])];
+  const byId = new Map();
+  [...GOIAS_TRAILS, ...readStore('tg_custom_trails', []), ...readLiveTrailsCache()].forEach((t) => {
+    if (t && t._id && !byId.has(t._id)) byId.set(t._id, t);
+  });
+  let list = Array.from(byId.values());
   if (params.search) {
     const q = params.search.toLowerCase();
     list = list.filter(
@@ -97,6 +102,7 @@ function filterLocalTrails(params = {}) {
   if (params.tipo) list = list.filter((t) => t.tipo === params.tipo);
   if (params.dificuldade) list = list.filter((t) => t.dificuldade === params.dificuldade);
   if (params.municipio) list = list.filter((t) => t.localizacao?.municipio === params.municipio);
+  if (params.categoria) list = list.filter((t) => t.categoria === params.categoria);
 
   if (params.sort === '-estatisticas.popularidade') {
     list.sort((a, b) => (b.estatisticas?.popularidade || 0) - (a.estatisticas?.popularidade || 0));

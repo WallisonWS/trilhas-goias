@@ -6,7 +6,8 @@
 /* Hero Section */
 .trail-hero {
   position: relative;
-  height: 500px;
+  min-height: 500px;
+  padding-top: 3.5rem;
   background-size: cover;
   background-position: center;
   display: flex;
@@ -121,14 +122,28 @@
   color: var(--primary);
 }
 
-.btn-icon-only {
+.trail-actions .btn-icon-only {
   width: 50px;
   height: 50px;
   padding: 0;
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.25rem;
+  font-size: 1.2rem;
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  border: 2px solid rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(6px);
+}
+
+.trail-actions .btn-icon-only:hover {
+  background: #ffffff;
+  color: var(--primary);
+}
+
+.trail-actions .btn-icon-only svg {
+  width: 18px;
+  height: 18px;
 }
 
 .btn-icon-only .favorited {
@@ -848,7 +863,9 @@
 
 @media (max-width: 768px) {
   .trail-hero {
-    height: 400px;
+    min-height: 400px;
+    height: auto;
+    padding-top: 3rem;
   }
 
   .trail-title {
@@ -874,4 +891,91 @@
   .photos-grid {
     grid-template-columns: repeat(2, 1fr);
   }
+}
+
+.map-mode-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.map-mode-group,
+.map-layer-chips {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.layer-chip-btn {
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  color: #334155;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.layer-chip-btn.active {
+  background: #2e7d32;
+  color: #ffffff;
+  border-color: #2e7d32;
+}
+
+.osrm-status-msg {
+  margin-top: 0.6rem;
+  font-size: 0.86rem;
+  color: #01579b;
+  font-weight: 600;
+}
+
+.weather-alert-inline {
+  margin-top: 0.75rem;
+  padding: 0.6rem 0.75rem;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.16);
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+
+.stats-grid .weather-alert-inline {
+  background: #fff8e1;
+  color: #8d4e00;
+  border-left: 3px solid #ff8f00;
+}
+
+.weather-provider-note {
+  display: block;
+  margin-top: 0.35rem;
+  opacity: 0.85;
+  font-size: 0.78rem;
+}
+
+.elev-source-note {
+  font-size: 0.85rem;
+  color: var(--primary);
+  font-weight: 600;
+  margin-bottom: 0.75rem;
+}
+
+.photo-caption-bar {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: rgba(0, 0, 0, 0.72);
+  color: #ffffff;
+  font-size: 0.78rem;
+  padding: 6px 10px;
+}
+
+.similar-trail-item {
+  text-decoration: none;
+}
+
+.download-options a.download-btn {
+  text-decoration: none;
 }

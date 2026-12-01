@@ -9,7 +9,10 @@ import {
   FaLayerGroup,
   FaPlay,
   FaStop,
-  FaWalking
+  FaWalking,
+  FaGlobeAmericas,
+  FaDirections,
+  FaCloudSun
 } from 'react-icons/fa';
 import { trailAPI } from '../services/api';
 import {
@@ -18,17 +21,29 @@ import {
   calculateHaversineKm,
   triggerGPXDownload
 } from '../data/goiasTrailsData';
+import {
+  MAP_LAYERS,
+  WAYMARKED_HIKING_OVERLAY,
+  detectUserLocationLive,
+  fetchFootRouteOSRM,
+  fetchRealtimeWeather,
+  getGoogleEarthUrl
+} from '../services/geoAPIs';
 import './TrailMap.css';
+
+const LAYER_ORDER = ['google_hybrid', 'esri_sat', 'topo', 'osm'];
 
 const TrailMap = () => {
   const { id } = useParams();
   const [trail, setTrail] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [mapLayer, setMapLayer] = useState('topo');
+  const [mapLayer, setMapLayer] = useState('google_hybrid');
   const [userPos, setUserPos] = useState(null);
   const [gpsActive, setGpsActive] = useState(false);
   const [simulating, setSimulating] = useState(false);
   const [simIndex, setSimIndex] = useState(0);
+  const [weather, setWeather] = useState(null);
+  const [osrmRoute, setOsrmRoute] = useState(null);
   const watchRef = useRef(null);
   const simTimerRef = useRef(null);
 
@@ -43,7 +58,12 @@ const TrailMap = () => {
   const loadTrail = async () => {
     try {
       const res = await trailAPI.getById(id);
-      setTrail(res.data?.data || GOIAS_TRAILS[0]);
+      const t = res.data?.data || GOIAS_TRAILS[0];
+      setTrail(t);
+      const coords = t?.localizacao?.coordenadas?.coordinates;
+      if (coords) {
+        fetchRealtimeWeather(coords[1], coords[0]).then((w) => setWeather(w)).catch(() => {});
+      }
     } catch {
       setTrail(GOIAS_TRAILS[0]);
     } finally {
@@ -51,12 +71,14 @@ const TrailMap = () => {
     }
   };
 
-  const toggleLiveGPS = () => {
+  const toggleLiveGPS = async () => {
     if (gpsActive) {
       if (watchRef.current) navigator.geolocation?.clearWatch(watchRef.current);
       setGpsActive(false);
       return;
     }
+    const loc = await detectUserLocationLive();
+    setUserPos([loc.lat, loc.lng]);
     if (!navigator.geolocation) return;
     setGpsActive(true);
     watchRef.current = navigator.geolocation.watchPosition(
@@ -75,6 +97,18 @@ const TrailMap = () => {
           [trail.localizacao.coordenadas.coordinates[1] - 0.015, trail.localizacao.coordenadas.coordinates[0] - 0.015]
         ]
       : [[-14.1318, -47.5186]];
+
+  const handleTraceOSRM = async () => {
+    const loc = userPos ? { lat: userPos[0], lng: userPos[1] } : await detectUserLocationLive();
+    setUserPos([loc.lat, loc.lng]);
+    const route = await fetchFootRouteOSRM([loc.lat, loc.lng], routePoints[0]);
+    if (route) setOsrmRoute(route);
+  };
+
+  const cycleLayer = () => {
+    const idx = LAYER_ORDER.indexOf(mapLayer);
+    setMapLayer(LAYER_ORDER[(idx + 1) % LAYER_ORDER.length]);
+  };
 
   const toggleSimulation = () => {
     if (simulating) {
@@ -115,6 +149,7 @@ const TrailMap = () => {
   }
 
   const center = routePoints[0];
+  const activeLayer = MAP_LAYERS[mapLayer] || MAP_LAYERS.google_hybrid;
   const progressPct = routePoints.length > 1 ? Math.round((simIndex / (routePoints.length - 1)) * 100) : 0;
   let coveredKm = 0;
   for (let i = 1; i <= simIndex && i < routePoints.length; i++) {
@@ -132,16 +167,18 @@ const TrailMap = () => {
             <h1>{trail.nome}</h1>
             <small>
               {trail.localizacao?.municipio} • {trail.extensao_km} km • {trail.desnivel_metros}m desnível
+              {weather ? ` • ${weather.icon} ${weather.tempC}°C (${weather.conditionPt})` : ''}
             </small>
           </div>
         </div>
 
         <div className="hud-actions">
-          <button
-            className="btn btn-sm hud-btn-neutral"
-            onClick={() => setMapLayer(mapLayer === 'topo' ? 'osm' : 'topo')}
-          >
-            <FaLayerGroup /> {mapLayer === 'topo' ? 'OpenTopoMap' : 'Mapa Padrão'}
+          <button className="btn btn-sm hud-btn-neutral" onClick={cycleLayer}>
+            <FaLayerGroup /> {activeLayer.shortLabel}
+          </button>
+
+          <button className="btn btn-sm hud-btn-neutral" onClick={handleTraceOSRM}>
+            <FaDirections /> Rota OSRM
           </button>
 
           <button
@@ -158,6 +195,15 @@ const TrailMap = () => {
             {simulating ? <FaStop /> : <FaPlay />} {simulating ? 'Parar Demo' : 'Simular Caminhada'}
           </button>
 
+          <a
+            href={getGoogleEarthUrl(center[0], center[1])}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn btn-sm hud-btn-neutral"
+          >
+            <FaGlobeAmericas /> Earth 3D
+          </a>
+
           <button className="btn btn-sm hud-btn-neutral" onClick={handleDownloadGPX}>
             <FaDownload /> GPX
           </button>
@@ -169,20 +215,22 @@ const TrailMap = () => {
       </div>
 
       <div className="trail-map-canvas">
-        <MapContainer center={center} zoom={13} style={{ height: '100%', width: '100%' }}>
-          {mapLayer === 'topo' ? (
-            <TileLayer
-              url="https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png"
-              attribution="&copy; OpenStreetMap &copy; OpenTopoMap"
-            />
-          ) : (
-            <TileLayer
-              url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-              attribution="&copy; OpenStreetMap contributors"
-            />
-          )}
+        <MapContainer center={center} zoom={14} style={{ height: '100%', width: '100%' }}>
+          <TileLayer
+            key={activeLayer.id}
+            url={activeLayer.url}
+            subdomains={activeLayer.subdomains || ['a', 'b', 'c']}
+            attribution={activeLayer.attribution}
+            maxZoom={activeLayer.maxZoom || 19}
+          />
+          {activeLayer.labelsUrl && <TileLayer url={activeLayer.labelsUrl} zIndex={5} />}
+          <TileLayer url={WAYMARKED_HIKING_OVERLAY.url} opacity={0.7} zIndex={6} />
 
-          <Polyline positions={routePoints} color="#E65100" weight={5} opacity={0.9} />
+          <Polyline positions={routePoints} color="#FF9800" weight={5} opacity={0.95} />
+
+          {osrmRoute?.coordinates && (
+            <Polyline positions={osrmRoute.coordinates} color="#00E5FF" weight={4} dashArray="8 6" />
+          )}
 
           <Marker position={routePoints[0]}>
             <Popup>
@@ -221,11 +269,35 @@ const TrailMap = () => {
           )}
         </MapContainer>
 
-        {(simulating || userPos) && (
+        {(simulating || userPos || osrmRoute || weather) && (
           <div className="map-telemetry-pill">
-            <FaWalking />
-            <span>Progresso: {simulating ? `${progressPct}%` : 'GPS conectado'}</span>
-            {simulating && <span> • Percorrido: {coveredKm.toFixed(2)} km</span>}
+            {simulating ? (
+              <>
+                <FaWalking />
+                <span>
+                  Progresso: {progressPct}% • Percorrido: {coveredKm.toFixed(2)} km
+                </span>
+              </>
+            ) : osrmRoute ? (
+              <>
+                <FaDirections />
+                <span>
+                  Acesso a pé OSRM: {osrmRoute.distanceKm} km (~{osrmRoute.durationMin} min)
+                </span>
+              </>
+            ) : weather ? (
+              <>
+                <FaCloudSun />
+                <span>
+                  {weather.icon} {weather.tempC}°C • {weather.humidity}% UR • {activeLayer.shortLabel}
+                </span>
+              </>
+            ) : (
+              <>
+                <FaWalking />
+                <span>GPS conectado • {activeLayer.shortLabel}</span>
+              </>
+            )}
           </div>
         )}
       </div>

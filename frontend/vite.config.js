@@ -22,8 +22,10 @@ export default defineConfig({
         manualChunks: {
           'react-vendor': ['react', 'react-dom', 'react-router-dom'],
           'map-vendor': ['leaflet', 'react-leaflet'],
+          'maplibre-vendor': ['maplibre-gl'],
           'chart-vendor': ['recharts'],
-          'animation-vendor': ['framer-motion']
+          'animation-vendor': ['framer-motion'],
+          'three-vendor': ['three']
         }
       }
     }
