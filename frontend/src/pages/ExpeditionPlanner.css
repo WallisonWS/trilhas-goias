@@ -1,0 +1,437 @@
+.planner-page {
+  padding-top: 2rem;
+}
+
+.planner-header {
+  margin-bottom: 1.75rem;
+}
+
+.planner-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: #ecfdf5;
+  color: #047857;
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  margin-bottom: 0.65rem;
+}
+
+.planner-section {
+  padding: 1.5rem;
+  border-radius: 20px;
+  margin-bottom: 1.5rem;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+.planner-page .form-select,
+.planner-page .form-input {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.planner-section h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 1.28rem;
+  color: var(--ink-900);
+  margin-bottom: 0.25rem;
+}
+
+.planner-sub {
+  color: var(--text-secondary);
+  font-size: 0.88rem;
+  margin-bottom: 1rem;
+}
+
+.planner-section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.25rem;
+}
+
+.planner-section-head p {
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+}
+
+.planner-controls-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.planner-pill-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.planner-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0.48rem 0.85rem;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: #f8fafc;
+  color: var(--ink-700);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.planner-pill.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #ffffff;
+}
+
+.itinerary-summary-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  border-radius: 12px;
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  margin-bottom: 1.15rem;
+  font-size: 0.86rem;
+  color: #064e3b;
+}
+
+.itinerary-summary-bar span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.itinerary-3d-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #047857;
+  font-weight: 700;
+}
+
+.itinerary-days-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 0.95rem;
+  margin-bottom: 1.4rem;
+}
+
+.itinerary-day-card {
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 0.9rem;
+  background: #fcfdfd;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.day-badge {
+  align-self: flex-start;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--pine-900);
+  color: #6ee7b7;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.itinerary-trail-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem;
+  border-radius: 12px;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  color: var(--ink-900);
+}
+
+.itinerary-trail-row:hover {
+  border-color: var(--primary);
+  transform: translateY(-2px);
+}
+
+.itinerary-trail-thumb {
+  width: 64px;
+  height: 58px;
+  object-fit: cover;
+  border-radius: 9px;
+  flex-shrink: 0;
+}
+
+.itinerary-trail-meta {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.itinerary-trail-meta strong {
+  font-size: 0.88rem;
+  color: var(--ink-900);
+}
+
+.itinerary-trail-meta > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
+.itinerary-mini-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--primary-dark);
+}
+
+/* Suggested Stays Box inside Itinerary */
+.planner-stays-box {
+  background: linear-gradient(135deg, #06130c, #0f2c1c);
+  color: #f8fafc;
+  border-radius: 16px;
+  padding: 1.15rem;
+}
+
+.planner-stays-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 0.85rem;
+}
+
+.planner-stays-head h3 {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 1rem;
+  color: #ffffff;
+}
+
+.planner-stays-box .btn.planner-partner-btn {
+  border-color: rgba(251, 191, 36, 0.65);
+  color: #fde68a;
+  background: rgba(245, 158, 11, 0.16);
+}
+
+.planner-stays-box .btn.planner-partner-btn:hover {
+  background: #d97706;
+  border-color: #fbbf24;
+  color: #ffffff;
+}
+
+.planner-stays-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.75rem;
+}
+
+.planner-stay-card {
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(52, 211, 153, 0.22);
+  border-radius: 13px;
+  padding: 0.85rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.planner-stay-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.stay-mini-type {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #6ee7b7;
+  text-transform: uppercase;
+}
+
+.stay-mini-price {
+  font-size: 0.76rem;
+  color: #fde68a;
+}
+
+.planner-stay-card strong {
+  font-size: 0.9rem;
+  color: #ffffff;
+}
+
+.planner-stay-card small {
+  font-size: 0.75rem;
+  color: #cbd5e1;
+}
+
+.planner-stay-link {
+  margin-top: auto;
+  padding-top: 0.45rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: #34d399;
+}
+
+/* Bottom 2 Columns */
+.planner-two-col {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1.5rem;
+}
+
+.calc-options-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+.calc-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+
+.calc-kpi {
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 0.9rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.2rem;
+}
+
+.calc-kpi svg {
+  color: var(--primary);
+}
+
+.calc-kpi.water svg {
+  color: #0284c7;
+}
+
+.calc-kpi.fire svg {
+  color: #ea580c;
+}
+
+.calc-kpi strong {
+  font-size: 1.25rem;
+  color: var(--ink-900);
+}
+
+.calc-kpi span {
+  font-size: 0.76rem;
+  color: var(--text-secondary);
+}
+
+/* Checklist */
+.checklist-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.checklist-pct {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--primary);
+}
+
+.checklist-progress-bar {
+  height: 8px;
+  background: #e2e8f0;
+  border-radius: 999px;
+  overflow: hidden;
+  margin-bottom: 1rem;
+}
+
+.checklist-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #10b981, #059669);
+  transition: width 0.25s ease;
+}
+
+.checklist-items {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  max-height: 295px;
+  overflow-y: auto;
+  margin-bottom: 0.9rem;
+}
+
+.checklist-row {
+  width: 100%;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.58rem 0.75rem;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: #ffffff;
+  color: var(--ink-800);
+  font-size: 0.86rem;
+}
+
+.checklist-row svg {
+  color: var(--primary);
+  flex-shrink: 0;
+}
+
+.checklist-row.done {
+  background: #f0fdf4;
+  border-color: #bbf7d0;
+  color: #64748b;
+  text-decoration: line-through;
+}
+
+.checklist-add-form {
+  display: flex;
+  gap: 0.5rem;
+}
+
+@media (max-width: 960px) {
+  .planner-controls-grid,
+  .planner-two-col {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .planner-section {
+    padding: 1.1rem;
+  }
+
+  .calc-options-row {
+    grid-template-columns: 1fr;
+  }
+}

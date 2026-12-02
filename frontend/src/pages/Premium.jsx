@@ -75,7 +75,7 @@ const Premium = () => {
           <div className="premium-icon">
             <Crown size={46} />
           </div>
-          <h1 className="premium-title">Trilhas de Goiás PRO</h1>
+          <h1 className="premium-title">Trilhas Brasil PRO</h1>
         </motion.div>
 
         <motion.div

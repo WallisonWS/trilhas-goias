@@ -2,12 +2,15 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Award,
+  CheckCircle2,
+  Compass,
   Download,
   Edit3,
   Footprints,
   Heart,
   LogOut,
   MapPin,
+  Mountain,
   Route,
   Save,
   User
@@ -23,6 +26,7 @@ const Profile = () => {
   const [form, setForm] = useState({ nome: '', nivel_experiencia: 'iniciante', cidade: 'Goiânia, GO' });
   const [savedMsg, setSavedMsg] = useState('');
   const [favoriteTrails, setFavoriteTrails] = useState([]);
+  const [completedTrails, setCompletedTrails] = useState([]);
   const [recordings, setRecordings] = useState([]);
   const [forumCount, setForumCount] = useState(0);
   const [sosCount, setSosCount] = useState(0);
@@ -48,12 +52,16 @@ const Profile = () => {
       ]);
       const allTrails = trailsRes.data?.data || [];
       let favIds = [];
+      let doneIds = [];
       try {
         favIds = JSON.parse(localStorage.getItem('tg_favorites') || '[]');
+        doneIds = JSON.parse(localStorage.getItem('tg_completed_trails') || '[]');
       } catch {
         favIds = [];
+        doneIds = [];
       }
       setFavoriteTrails(allTrails.filter((t) => favIds.includes(t._id)));
+      setCompletedTrails(allTrails.filter((t) => doneIds.includes(t._id)));
       setRecordings(recRes.data?.data || []);
       setForumCount((forumRes.data?.data || []).length);
       setSosCount((sosRes.data?.data || []).length);
@@ -99,12 +107,55 @@ const Profile = () => {
     );
   }
 
-  const totalKm = recordings.reduce((acc, r) => acc + Number(r.estatisticas?.distancia_total || 0), 0);
+  const totalKm =
+    recordings.reduce((acc, r) => acc + Number(r.estatisticas?.distancia_total || 0), 0) +
+    completedTrails.reduce((acc, t) => acc + Number(t.extensao_km || 0), 0);
+  const completedElev = completedTrails.reduce((acc, t) => acc + Number(t.desnivel_metros || 0), 0);
+
+  const passportStamps = [
+    {
+      id: 'st-corumba',
+      title: 'Salto Corumbá & Goiás',
+      desc: 'Check-in em Corumbá de Goiás ou Pirenópolis (GO)',
+      unlocked: completedTrails.some((t) => (t.localizacao?.municipio || '').toLowerCase().includes('corumbá') || (t.localizacao?.municipio || '').toLowerCase().includes('pirenópolis'))
+    },
+    {
+      id: 'st-veadeiros',
+      title: 'Centro-Oeste & Chapadas',
+      desc: 'Check-in em Veadeiros (GO), Bonito (MS) ou Guimarães (MT)',
+      unlocked: completedTrails.some((t) => ['GO', 'DF', 'MS', 'MT'].includes(t.localizacao?.estado))
+    },
+    {
+      id: 'st-nordeste',
+      title: 'Nordeste & Diamantina',
+      desc: 'Check-in na Chapada Diamantina (BA), Lençóis, Noronha ou NE',
+      unlocked: completedTrails.some((t) => ['BA', 'MA', 'PE', 'CE', 'PI', 'RN', 'PB', 'SE', 'AL'].includes(t.localizacao?.estado))
+    },
+    {
+      id: 'st-sudeste',
+      title: 'Sudeste, Canastra & Serras',
+      desc: 'Check-in em MG, RJ, SP ou ES (Canastra, Mantiqueira, Caparaó)',
+      unlocked: completedTrails.some((t) => ['MG', 'RJ', 'SP', 'ES'].includes(t.localizacao?.estado))
+    },
+    {
+      id: 'st-sul',
+      title: 'Sul, Cânions & Iguaçu',
+      desc: 'Check-in em RS, SC ou PR (Itaimbezinho, Urubici, Cataratas)',
+      unlocked: completedTrails.some((t) => ['RS', 'SC', 'PR'].includes(t.localizacao?.estado))
+    },
+    {
+      id: 'st-norte',
+      title: 'Norte, Jalapão & Amazônia',
+      desc: 'Check-in em TO, AM, RR, PA, AP, AC ou RO',
+      unlocked: completedTrails.some((t) => ['TO', 'AM', 'RR', 'PA', 'AP', 'AC', 'RO'].includes(t.localizacao?.estado))
+    }
+  ];
+  const unlockedStampsCount = passportStamps.filter((s) => s.unlocked).length;
   const badges = [
     {
       id: 'b1',
       titulo: 'Primeiro Passo no Cerrado',
-      desc: 'Entrou na comunidade Trilhas de Goiás',
+      desc: 'Entrou na comunidade Trilhas Brasil',
       unlocked: true
     },
     {
@@ -215,26 +266,54 @@ const Profile = () => {
         {/* KPI Cards */}
         <div className="profile-kpis">
           <div className="card kpi-card">
-            <Heart size={24} className="kpi-icon fav" />
-            <strong className="mono">{favoriteTrails.length}</strong>
-            <span>Trilhas Favoritas</span>
-          </div>
-          <div className="card kpi-card">
-            <Route size={24} className="kpi-icon rec" />
-            <strong className="mono">{recordings.length}</strong>
-            <span>Gravações GPS</span>
+            <CheckCircle2 size={24} className="kpi-icon rec" />
+            <strong className="mono">{completedTrails.length}</strong>
+            <span>Trilhas Concluídas</span>
           </div>
           <div className="card kpi-card">
             <Footprints size={24} className="kpi-icon km" />
             <strong className="mono">{totalKm.toFixed(1)} km</strong>
-            <span>Km Registrados</span>
+            <span>Km Percorridos</span>
+          </div>
+          <div className="card kpi-card">
+            <Mountain size={24} className="kpi-icon fav" />
+            <strong className="mono">{completedElev} m</strong>
+            <span>Desnível Acumulado</span>
           </div>
           <div className="card kpi-card">
             <Award size={24} className="kpi-icon badge-ic" />
             <strong className="mono">
-              {unlockedCount}/{badges.length}
+              {unlockedStampsCount}/{passportStamps.length}
             </strong>
-            <span>Conquistas do Cerrado</span>
+            <span>Carimbos Brasil</span>
+          </div>
+        </div>
+
+        {/* Passaporte Trilhas Brasil */}
+        <div className="card section-block passport-card">
+          <div className="passport-header">
+            <div>
+              <h2>
+                <Compass size={20} /> Passaporte Trilhas Brasil
+              </h2>
+              <p className="passport-sub">
+                Clique em &ldquo;Fiz esta Trilha&rdquo; em qualquer cachoeira ou parque do país para colecionar os 6 carimbos nacionais
+              </p>
+            </div>
+            <Link to="/trilhas/salto-corumba" className="btn btn-primary btn-sm">
+              Fazer Check-in no Salto Corumbá
+            </Link>
+          </div>
+          <div className="passport-stamps-grid">
+            {passportStamps.map((stamp) => (
+              <div key={stamp.id} className={`passport-stamp ${stamp.unlocked ? 'stamped' : 'locked'}`}>
+                <span className="stamp-ring">
+                  <CheckCircle2 size={18} />
+                </span>
+                <strong>{stamp.title}</strong>
+                <small>{stamp.unlocked ? 'Carimbo Desbloqueado!' : stamp.desc}</small>
+              </div>
+            ))}
           </div>
         </div>
 

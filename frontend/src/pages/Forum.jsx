@@ -75,7 +75,7 @@ const Forum = () => {
       <div className="container">
         <div className="page-header">
           <h1 className="page-title">
-            <MessageSquare size={28} /> Comunidade Trilhas de Goiás
+            <MessageSquare size={28} /> Comunidade Trilhas Brasil
           </h1>
           <p className="page-subtitle">
             Relatos de condições atuais, alertas de cabeça d'água, dicas de equipamento e chat em tempo real
@@ -105,7 +105,7 @@ const Forum = () => {
               <Chat
                 roomId="geral"
                 roomType="geral"
-                roomName="Chat Geral - Trilhas de Goiás"
+                roomName="Chat Geral - Trilhas Brasil"
               />
               <div className="chat-info card">
                 <h3>Sobre o Chat</h3>

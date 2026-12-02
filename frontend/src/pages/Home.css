@@ -1,14 +1,23 @@
 /* Cinematic 3D Cerrado Hero */
 .hero {
   position: relative;
-  min-height: 650px;
-  padding: 3.75rem 0 3.25rem;
+  min-height: 670px;
+  padding: 2.75rem 0 3.25rem;
   background: radial-gradient(circle at 50% 35%, #123a24 0%, #06130c 100%);
   display: flex;
   align-items: center;
   justify-content: center;
   color: #ffffff;
   overflow: hidden;
+  transition: background 0.6s ease;
+}
+
+.hero.lighting-dawn {
+  background: radial-gradient(circle at 50% 30%, #2a4859 0%, #10222c 100%);
+}
+
+.hero.lighting-night {
+  background: radial-gradient(circle at 50% 30%, #0d1f3c 0%, #030816 100%);
 }
 
 .cerrado-3d-canvas {
@@ -27,9 +36,9 @@
   pointer-events: none;
   background: linear-gradient(
     to bottom,
-    rgba(6, 19, 12, 0.36) 0%,
-    rgba(6, 19, 12, 0.54) 55%,
-    rgba(6, 19, 12, 0.88) 100%
+    rgba(6, 19, 12, 0.22) 0%,
+    rgba(6, 19, 12, 0.4) 55%,
+    rgba(6, 19, 12, 0.85) 100%
   );
 }
 
@@ -40,17 +49,62 @@
   max-width: 960px;
 }
 
+/* Immersion Controls Bar (3D Lighting + Waterfall Audio) */
+.hero-immersion-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin-bottom: 1.05rem;
+}
+
+.hero-lighting-pills {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 999px;
+  background: rgba(6, 19, 12, 0.72);
+  border: 1px solid rgba(52, 211, 153, 0.28);
+  backdrop-filter: blur(10px);
+}
+
+.lighting-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: none;
+  background: transparent;
+  color: #cbd5e1;
+  font-size: 0.76rem;
+  font-weight: 600;
+  transition: all 0.2s ease;
+}
+
+.lighting-pill:hover {
+  color: #ffffff;
+}
+
+.lighting-pill.active {
+  background: rgba(16, 185, 129, 0.34);
+  color: #a7f3d0;
+  box-shadow: inset 0 0 0 1px rgba(52, 211, 153, 0.45);
+}
+
 .hero-live-pill {
   display: inline-flex;
   align-items: center;
   gap: 8px;
   padding: 6px 15px;
-  margin-bottom: 1.25rem;
+  margin-bottom: 1.15rem;
   border-radius: 999px;
   background: rgba(6, 19, 12, 0.78);
   border: 1px solid rgba(52, 211, 153, 0.4);
   backdrop-filter: blur(10px);
-  font-size: 0.84rem;
+  font-size: 0.82rem;
   font-weight: 600;
   color: #a7f3d0;
 }
@@ -70,20 +124,20 @@
 }
 
 .hero-title {
-  font-size: clamp(2.25rem, 5vw, 3.6rem);
+  font-size: clamp(2.15rem, 5vw, 3.55rem);
   font-weight: 700;
   letter-spacing: -0.03em;
   line-height: 1.1;
-  margin-bottom: 1rem;
+  margin-bottom: 0.95rem;
   color: #ffffff;
   text-shadow: 0 4px 24px rgba(0, 0, 0, 0.45);
 }
 
 .hero-subtitle {
-  font-size: clamp(1.02rem, 2vw, 1.24rem);
+  font-size: clamp(0.98rem, 2vw, 1.2rem);
   color: #d1fae5;
-  max-width: 760px;
-  margin: 0 auto 1.65rem;
+  max-width: 780px;
+  margin: 0 auto 1.55rem;
   line-height: 1.55;
 }
 
@@ -91,7 +145,7 @@
 .hero-search-form {
   display: flex;
   gap: 0.55rem;
-  max-width: 680px;
+  max-width: 690px;
   margin: 0 auto 0.9rem;
   background: rgba(255, 255, 255, 0.12);
   border: 1px solid rgba(255, 255, 255, 0.24);
@@ -135,12 +189,15 @@
   justify-content: center;
   flex-wrap: wrap;
   gap: 0.45rem;
-  margin-bottom: 1.65rem;
+  margin-bottom: 1.55rem;
   font-size: 0.8rem;
   color: #a7f3d0;
 }
 
 .hero-quick-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   padding: 4px 11px;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.1);
@@ -148,6 +205,13 @@
   color: #f8fafc;
   font-weight: 500;
   font-size: 0.78rem;
+}
+
+.hero-quick-chip.highlight {
+  background: rgba(245, 158, 11, 0.25);
+  border-color: rgba(251, 191, 36, 0.65);
+  color: #fef3c7;
+  font-weight: 700;
 }
 
 .hero-quick-chip:hover {
@@ -161,7 +225,7 @@
   gap: 0.85rem;
   justify-content: center;
   flex-wrap: wrap;
-  margin-bottom: 2.2rem;
+  margin-bottom: 2.1rem;
 }
 
 .hero-actions .btn-outline.btn-lg {
@@ -216,14 +280,25 @@
 }
 
 .weather-strip-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
   margin-bottom: 0.75rem;
+}
+
+.mobile-swipe-hint {
+  display: none;
+  font-size: 0.72rem;
+  color: #94a3b8;
+  font-weight: 600;
 }
 
 .weather-strip-badge {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -232,18 +307,18 @@
 
 .weather-strip-grid {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 0.75rem;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.65rem;
 }
 
 .weather-hub-card {
   background: rgba(255, 255, 255, 0.06);
   border: 1px solid rgba(255, 255, 255, 0.11);
   border-radius: 12px;
-  padding: 0.75rem 0.9rem;
+  padding: 0.72rem 0.82rem;
   display: flex;
   align-items: center;
-  gap: 0.7rem;
+  gap: 0.6rem;
   color: #f8fafc;
 }
 
@@ -267,7 +342,7 @@
 }
 
 .weather-hub-info strong {
-  font-size: 0.86rem;
+  font-size: 0.83rem;
   color: #ffffff;
   white-space: nowrap;
   overflow: hidden;
@@ -275,7 +350,7 @@
 }
 
 .weather-hub-info span {
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   color: #94a3b8;
   white-space: nowrap;
   overflow: hidden;
@@ -283,9 +358,190 @@
 }
 
 .weather-hub-temp {
-  font-size: 1.05rem;
+  font-size: 1rem;
   font-weight: 700;
   color: #6ee7b7;
+}
+
+/* Salto Corumbá Cinematic Spotlight */
+.corumba-spotlight-section {
+  padding: 3rem 0 1.25rem;
+  background: linear-gradient(to bottom, #f4f7f5 0%, #ffffff 100%);
+}
+
+.corumba-spotlight-card {
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  gap: 1.75rem;
+  background: linear-gradient(135deg, #06130c 0%, #0d2b1c 62%, #123c26 100%);
+  border: 1px solid rgba(52, 211, 153, 0.28);
+  border-radius: 24px;
+  padding: 1.35rem;
+  color: #f8fafc;
+  box-shadow: 0 20px 44px rgba(6, 19, 12, 0.22);
+  align-items: center;
+}
+
+.corumba-spotlight-media {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 122px;
+  gap: 0.65rem;
+  height: 318px;
+}
+
+.corumba-main-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 16px;
+  display: block;
+}
+
+.corumba-media-thumbs {
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+  gap: 0.65rem;
+  height: 100%;
+}
+
+.corumba-media-thumbs img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 14px;
+  display: block;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.corumba-photo-badge {
+  position: absolute;
+  bottom: 10px;
+  left: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: rgba(6, 19, 12, 0.82);
+  border: 1px solid rgba(52, 211, 153, 0.42);
+  color: #a7f3d0;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  backdrop-filter: blur(8px);
+}
+
+.corumba-spotlight-body {
+  padding: 0.35rem 0.5rem 0.35rem 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.corumba-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  align-self: flex-start;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: rgba(245, 158, 11, 0.2);
+  border: 1px solid rgba(251, 191, 36, 0.5);
+  color: #fde68a;
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.corumba-spotlight-body h2 {
+  font-size: clamp(1.45rem, 2.5vw, 1.95rem);
+  color: #ffffff;
+  line-height: 1.18;
+}
+
+.corumba-spotlight-body p {
+  color: #d1fae5;
+  font-size: 0.93rem;
+  line-height: 1.6;
+}
+
+.corumba-stats-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+.corumba-stats-row span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #e2e8f0;
+}
+
+.corumba-stats-row svg {
+  color: #34d399;
+}
+
+.corumba-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-top: 0.2rem;
+}
+
+.corumba-actions .btn.corumba-outline-btn {
+  border: 1.5px solid rgba(255, 255, 255, 0.65);
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.corumba-actions .btn.corumba-outline-btn:hover {
+  background: #ffffff;
+  color: var(--pine-900);
+  border-color: #ffffff;
+}
+
+.corumba-nearby-links {
+  padding-top: 0.6rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.corumba-nearby-links small {
+  display: block;
+  color: #94a3b8;
+  font-size: 0.74rem;
+  margin-bottom: 0.45rem;
+}
+
+.corumba-nearby-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.42rem;
+}
+
+.corumba-mini-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(16, 185, 129, 0.16);
+  border: 1px solid rgba(52, 211, 153, 0.32);
+  color: #a7f3d0;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.corumba-mini-chip:hover {
+  background: #059669;
+  color: #ffffff;
 }
 
 /* Section Typography Helpers */
@@ -335,7 +591,7 @@
 
 /* Interactive Regions Bento Grid */
 .regions-bento-section {
-  padding: 3.5rem 0;
+  padding: 3rem 0 3.5rem;
   background: #ffffff;
 }
 
@@ -393,13 +649,13 @@
 }
 
 .region-bento-body h3 {
-  font-size: 1.25rem;
+  font-size: 1.22rem;
   color: #ffffff;
   margin-bottom: 0.2rem;
 }
 
 .region-bento-body p {
-  font-size: 0.85rem;
+  font-size: 0.84rem;
   color: #e2e8f0;
 }
 
@@ -411,7 +667,7 @@
 
 .trails-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
   gap: 1.5rem;
 }
 
@@ -485,7 +741,7 @@
 }
 
 .trail-name {
-  font-size: 1.22rem;
+  font-size: 1.18rem;
   margin-bottom: 0.45rem;
   color: var(--ink-900);
 }
@@ -524,6 +780,119 @@
 
 .trail-stats svg {
   color: var(--primary);
+}
+
+/* Hospedagens Showcase Section */
+.stays-showcase-section {
+  padding: 3.25rem 0;
+  background: linear-gradient(180deg, #f8faf9 0%, #ffffff 100%);
+  border-top: 1px solid var(--border);
+}
+
+.stays-home-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.1rem;
+}
+
+.stay-home-card {
+  padding: 1.25rem;
+  border-radius: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.stay-home-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.stay-type-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #ecfdf5;
+  color: #047857;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.stay-price-pill {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #b45309;
+  background: #fef3c7;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.stay-partner-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  align-self: flex-start;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #0f766e;
+}
+
+.stay-home-card h3 {
+  font-size: 1.04rem;
+  line-height: 1.3;
+  color: var(--ink-900);
+}
+
+.stay-home-dist {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+
+.stay-home-dist svg {
+  margin-top: 2px;
+  color: var(--primary);
+  flex-shrink: 0;
+}
+
+.stay-highlights-list {
+  list-style: none;
+  padding: 0;
+  margin: 0.2rem 0 0.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
+  font-size: 0.8rem;
+  color: var(--ink-700);
+}
+
+.stay-highlights-list li::before {
+  content: '• ';
+  color: var(--primary);
+  font-weight: 700;
+}
+
+.stay-home-actions {
+  margin-top: auto;
+  display: flex;
+  gap: 0.45rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--border);
+}
+
+.stay-home-actions .btn:first-child {
+  flex: 1;
+}
+
+.stay-maps-btn {
+  border-color: var(--border);
+  color: var(--ink-700);
 }
 
 /* Features Section */
@@ -586,18 +955,18 @@
 
 .cta-content {
   text-align: center;
-  max-width: 720px;
+  max-width: 780px;
   margin: 0 auto;
 }
 
 .cta-title {
-  font-size: 2.25rem;
+  font-size: 2.2rem;
   color: #ffffff;
   margin-bottom: 0.75rem;
 }
 
 .cta-text {
-  font-size: 1.08rem;
+  font-size: 1.06rem;
   color: #d1fae5;
   margin-bottom: 1.75rem;
 }
@@ -607,6 +976,16 @@
   gap: 0.75rem;
   justify-content: center;
   flex-wrap: wrap;
+}
+
+.cta-outline-btn {
+  border-color: rgba(255, 255, 255, 0.55);
+  color: #ffffff;
+}
+
+.cta-outline-btn:hover {
+  background: #ffffff;
+  color: var(--pine-900);
 }
 
 .cta-sos-btn {
@@ -620,12 +999,24 @@
   color: #ffffff;
 }
 
-@media (max-width: 980px) {
+@media (max-width: 1080px) {
   .weather-strip-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .corumba-spotlight-card {
+    grid-template-columns: 1fr;
+  }
+
+  .corumba-spotlight-media {
+    height: 270px;
   }
 
   .regions-bento-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .stays-home-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
@@ -634,10 +1025,26 @@
   }
 }
 
+/* Super Immersive Mobile Layout (Native App Feel) */
 @media (max-width: 680px) {
   .hero {
-    padding: 2.75rem 0;
+    padding: 1.65rem 0 2.25rem;
     min-height: auto;
+  }
+
+  .hero-immersion-bar {
+    gap: 0.45rem;
+    margin-bottom: 0.85rem;
+  }
+
+  .lighting-pill {
+    padding: 5px 9px;
+    font-size: 0.72rem;
+  }
+
+  .hero-live-pill {
+    font-size: 0.74rem;
+    padding: 5px 12px;
   }
 
   .hero-search-form {
@@ -647,16 +1054,112 @@
   .hero-actions {
     flex-direction: column;
     width: 100%;
+    gap: 0.65rem;
   }
 
   .hero-actions .btn-lg {
     width: 100%;
   }
 
-  .weather-strip-grid,
-  .regions-bento-grid,
+  .mobile-swipe-hint {
+    display: inline-block;
+  }
+
+  /* Horizontal snap carousel for Weather Strip on Mobile */
+  .weather-strip-grid {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    gap: 0.65rem;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+  }
+
+  .weather-strip-grid::-webkit-scrollbar {
+    display: none;
+  }
+
+  .weather-hub-card {
+    flex: 0 0 210px;
+    scroll-snap-align: start;
+  }
+
+  /* Salto Corumbá Mobile Card */
+  .corumba-spotlight-card {
+    padding: 1rem;
+    border-radius: 20px;
+  }
+
+  .corumba-spotlight-media {
+    grid-template-columns: 1fr;
+    height: auto;
+  }
+
+  .corumba-main-photo {
+    height: 210px;
+  }
+
+  .corumba-media-thumbs {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 92px;
+  }
+
+  .corumba-actions {
+    flex-direction: column;
+  }
+
+  .corumba-actions .btn {
+    width: 100%;
+  }
+
+  /* Horizontal snap carousel for Regions Bento on Mobile */
+  .regions-bento-grid {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    gap: 0.85rem;
+    padding-bottom: 6px;
+    scrollbar-width: none;
+  }
+
+  .regions-bento-grid::-webkit-scrollbar {
+    display: none;
+  }
+
+  .region-bento-card {
+    flex: 0 0 82%;
+    min-height: 215px;
+    scroll-snap-align: start;
+  }
+
   .trails-grid {
     grid-template-columns: 1fr;
+  }
+
+  /* Horizontal snap carousel for Hospedagens on Mobile */
+  .stays-home-grid {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    gap: 0.85rem;
+    padding-bottom: 6px;
+    scrollbar-width: none;
+  }
+
+  .stays-home-grid::-webkit-scrollbar {
+    display: none;
+  }
+
+  .stay-home-card {
+    flex: 0 0 84%;
+    scroll-snap-align: start;
+  }
+
+  .section-title {
+    font-size: 1.65rem;
   }
 
   .section-header {
@@ -665,6 +1168,10 @@
   }
 
   .cta-title {
-    font-size: 1.75rem;
+    font-size: 1.65rem;
+  }
+
+  .cta-actions .btn-lg {
+    width: 100%;
   }
 }

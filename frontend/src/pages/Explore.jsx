@@ -4,6 +4,7 @@ import { Map as MapLibreMap, Marker, Popup, setWorkerUrl } from 'maplibre-gl';
 import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import {
+  BedDouble,
   BookOpen,
   Camera,
   ChevronLeft,
@@ -17,6 +18,9 @@ import {
   Layers,
   LocateFixed,
   MapPin,
+  Maximize2,
+  Minimize2,
+  Moon,
   Mountain,
   Navigation,
   Plane,
@@ -25,13 +29,18 @@ import {
   Route,
   Satellite,
   Search,
+  Sliders,
+  Sun,
+  Sunset,
   Timer,
   X,
   Zap
 } from 'lucide-react';
 import CategoryIcon, { CATEGORY_LABELS, formatDifficulty } from '../components/CategoryIcon';
+import AmbientSoundToggle from '../components/AmbientSoundToggle';
 import { trailAPI } from '../services/api';
-import { GOIAS_TRAILS, buildGPXXml, triggerGPXDownload } from '../data/goiasTrailsData';
+import { BRAZIL_PHOTOS, BRAZIL_STATES, GOIAS_TRAILS, REAL_PHOTOS, buildGPXXml, triggerGPXDownload } from '../data/goiasTrailsData';
+import { getGoogleMapsStaysSearchUrl, getStaysForTrail } from '../data/goiasStaysData';
 import {
   GOIAS_REGIONS,
   TERRARIUM_DEM_TILES,
@@ -39,6 +48,7 @@ import {
   detectUserLocationLive,
   discoverLiveTrailsInBounds,
   fetchFootRouteOSRM,
+  fetchRealtimeElevationProfile,
   fetchRealtimeWeather,
   getGoogleEarthUrl,
   getGoogleMapsDirUrl,
@@ -58,6 +68,21 @@ const EARTH_BASEMAPS = [
   { id: 'layer-topo', key: 'topo', label: 'Topográfico (Curvas)' }
 ];
 
+const SKY_PRESETS = {
+  day: {
+    label: 'Dia',
+    sky: { 'sky-color': '#1d5e96', 'horizon-color': '#a8d5c2', 'sky-horizon-blend': 0.5 }
+  },
+  sunset: {
+    label: 'Pôr do Sol',
+    sky: { 'sky-color': '#1a1c3b', 'horizon-color': '#e07a5f', 'sky-horizon-blend': 0.56 }
+  },
+  night: {
+    label: 'Noite',
+    sky: { 'sky-color': '#030712', 'horizon-color': '#0f2942', 'sky-horizon-blend': 0.42 }
+  }
+};
+
 const CATEGORIES = [
   { id: '', label: CATEGORY_LABELS[''] },
   { id: 'cachoeira', label: CATEGORY_LABELS.cachoeira },
@@ -69,53 +94,114 @@ const CATEGORIES = [
 
 const TOUR_STOPS = [
   {
-    name: 'Chapada dos Veadeiros — Saltos & Rio Preto',
+    name: 'Salto Corumbá — 7 Quedas e Gruta (GO)',
+    city: 'Corumbá de Goiás, GO • 980m',
+    note: 'Queda principal de 50m no Rio Corumbá com gruta natural e poços cristalinos.',
+    photo: REAL_PHOTOS.corumba,
+    trailId: 'salto-corumba',
+    center: [-48.7798, -15.8697],
+    zoom: 13.6,
+    pitch: 65,
+    bearing: -24
+  },
+  {
+    name: 'Chapada dos Veadeiros — Saltos 120m (GO)',
+    city: 'Alto Paraíso / São Jorge, GO • 1.250m',
+    note: 'Cânions do Rio Preto e duas das quedas mais cinematográficas do Cerrado.',
+    photo: REAL_PHOTOS.salto120,
+    trailId: 'trilha-dos-saltos',
     center: [-47.8261, -14.1672],
     zoom: 12.6,
     pitch: 66,
     bearing: -28
   },
   {
-    name: 'Vale da Lua — São Jorge',
-    center: [-47.7897, -14.1844],
-    zoom: 13.8,
-    pitch: 62,
-    bearing: 32
-  },
-  {
-    name: 'Serra dos Pireneus — Pirenópolis',
-    center: [-48.8548, -15.7982],
+    name: 'Chapada Diamantina — Morro do Pai Inácio (BA)',
+    city: 'Palmeiras, BA • 1.120m',
+    note: 'Platô emblemático da Bahia cercado por morros tabulares e a Cachoeira da Fumaça (340m).',
+    photo: BRAZIL_PHOTOS.diamantinaPaiInacio,
+    trailId: 'morro-pai-inacio-ba',
+    center: [-41.4728, -12.4586],
     zoom: 12.4,
     pitch: 64,
-    bearing: -18
+    bearing: 28
   },
   {
-    name: 'Salto do Itiquira — Formosa (168m)',
-    center: [-47.4525, -15.3672],
-    zoom: 13.4,
-    pitch: 65,
-    bearing: 40
-  },
-  {
-    name: 'Caverna Terra Ronca — São Domingos',
-    center: [-46.3578, -13.7336],
+    name: "Serra da Canastra — Casca d'Anta 186m (MG)",
+    city: 'São Roque de Minas, MG • 1.320m',
+    note: 'Primeira grande queda do Rio São Francisco em paredões monumentais de quartzito.',
+    photo: BRAZIL_PHOTOS.cascaDantaMG,
+    trailId: 'cachoeira-casca-danta-mg',
+    center: [-46.5236, -20.3086],
     zoom: 12.8,
+    pitch: 64,
+    bearing: -22
+  },
+  {
+    name: 'Pedra da Gávea & Serra dos Órgãos (RJ)',
+    city: 'Rio de Janeiro / Teresópolis, RJ • 844m',
+    note: 'Montanhas graníticas sobre o oceano Atlântico e os picos da Serra dos Órgãos.',
+    photo: BRAZIL_PHOTOS.pedraGaveaRJ,
+    trailId: 'pedra-da-gavea-rj',
+    center: [-43.2845, -22.9978],
+    zoom: 13.0,
+    pitch: 66,
+    bearing: 36
+  },
+  {
+    name: 'Cânion Itaimbezinho — Aparados da Serra (RS/SC)',
+    city: 'Cambará do Sul, RS • 1.020m',
+    note: 'Paredões verticais de basalto com 720 metros de profundidade e cascatas aéreas.',
+    photo: BRAZIL_PHOTOS.itaimbezinhoRS,
+    trailId: 'canion-itaimbezinho-cambara-rs',
+    center: [-50.0836, -29.1672],
+    zoom: 12.8,
+    pitch: 65,
+    bearing: -30
+  },
+  {
+    name: 'Cataratas do Iguaçu — Garganta do Diabo (PR)',
+    city: 'Foz do Iguaçu, PR • 185m',
+    note: '275 quedas colossais no maior conjunto de cataratas da Terra.',
+    photo: BRAZIL_PHOTOS.cataratasIguacu,
+    trailId: 'cataratas-do-iguacu-trilha-pr',
+    center: [-54.4367, -25.6953],
+    zoom: 13.4,
     pitch: 60,
-    bearing: -35
+    bearing: 25
   },
   {
-    name: 'Serra de Caldas Novas — PESCAN',
-    center: [-48.6656, -17.7847],
-    zoom: 12.7,
-    pitch: 62,
-    bearing: 22
-  },
-  {
-    name: 'Parque Nacional das Emas — Mineiros',
-    center: [-52.8936, -18.1325],
+    name: 'Jalapão — Dunas & Fervedouros (TO)',
+    city: 'Mateiros, TO • 480m',
+    note: 'Nascentes de água cristalina onde você flutua, serras e dunas douradas.',
+    photo: BRAZIL_PHOTOS.jalapaoTO,
+    trailId: 'jalapao-fervedouros-dunas-to',
+    center: [-46.6319, -10.5625],
     zoom: 11.4,
+    pitch: 58,
+    bearing: -15
+  },
+  {
+    name: 'Lençóis Maranhenses — Dunas & Lagoas (MA)',
+    city: 'Barreirinhas, MA • 30m',
+    note: 'Imensidão de dunas brancas e centenas de lagoas azul-turquesa no Maranhão.',
+    photo: BRAZIL_PHOTOS.lencoisMA,
+    trailId: 'lencois-maranhenses-travessia-ma',
+    center: [-43.1128, -2.5481],
+    zoom: 11.6,
     pitch: 56,
-    bearing: 0
+    bearing: 20
+  },
+  {
+    name: 'Monte Roraima — Tepui 2.810m (RR)',
+    city: 'Uiramutã, RR • 2.810m',
+    note: 'Platô pré-cambriano perdido acima das nuvens amazônicas na tríplice fronteira.',
+    photo: BRAZIL_PHOTOS.monteRoraima,
+    trailId: 'monte-roraima-tepui-rr',
+    center: [-60.7625, 5.1433],
+    zoom: 11.8,
+    pitch: 64,
+    bearing: -32
   }
 ];
 
@@ -172,6 +258,43 @@ function escapeHtml(text = '') {
     .replace(/"/g, '&quot;');
 }
 
+function ElevationMiniSparkline({ profile }) {
+  if (!profile?.points?.length) return null;
+  const pts = profile.points;
+  const min = profile.minElevation;
+  const max = Math.max(profile.maxElevation, min + 10);
+  const w = 280;
+  const h = 44;
+  const coords = pts.map((p, idx) => {
+    const x = (idx / Math.max(pts.length - 1, 1)) * w;
+    const y = h - 4 - ((p.elevation - min) / (max - min)) * (h - 10);
+    return `${x.toFixed(1)},${y.toFixed(1)}`;
+  });
+  const lineD = `M ${coords.join(' L ')}`;
+  const areaD = `${lineD} L ${w},${h} L 0,${h} Z`;
+
+  return (
+    <div className="knowledge-sparkline">
+      <div className="sparkline-meta">
+        <span>Perfil DEM</span>
+        <span className="mono">
+          {min}m → {max}m (+{profile.gain}m)
+        </span>
+      </div>
+      <svg viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" className="sparkline-svg" aria-hidden="true">
+        <defs>
+          <linearGradient id="earthSparkGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#34d399" stopOpacity="0.48" />
+            <stop offset="100%" stopColor="#34d399" stopOpacity="0.02" />
+          </linearGradient>
+        </defs>
+        <path d={areaD} fill="url(#earthSparkGrad)" />
+        <path d={lineD} fill="none" stroke="#34d399" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    </div>
+  );
+}
+
 const Explore = () => {
   const [searchParams] = useSearchParams();
   const mapContainerRef = useRef(null);
@@ -187,19 +310,27 @@ const Explore = () => {
   const [liveTrails, setLiveTrails] = useState([]);
   const [searchQuery, setSearchQuery] = useState(() => searchParams.get('busca') || '');
   const [categoryFilter, setCategoryFilter] = useState(() => searchParams.get('categoria') || '');
+  const [stateFilter, setStateFilter] = useState(() => searchParams.get('uf') || '');
   const [activeRegion, setActiveRegion] = useState(() => searchParams.get('regiao') || 'todos');
 
-  const [drawerOpen, setDrawerOpen] = useState(true);
+  // Mobile opens with full unobstructed 3D Earth; desktop opens with left drawer
+  const [drawerOpen, setDrawerOpen] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth > 900 : true
+  );
+  const [cinemaMode, setCinemaMode] = useState(false);
   const [showLayersMenu, setShowLayersMenu] = useState(false);
   const [activeBasemap, setActiveBasemap] = useState('google_hybrid');
   const [showWaymarked, setShowWaymarked] = useState(false);
   const [is3D, setIs3D] = useState(true);
+  const [terrainExaggeration, setTerrainExaggeration] = useState(1.9);
+  const [skyMode, setSkyMode] = useState('sunset');
   const [isGlobe, setIsGlobe] = useState(false);
   const [orbiting, setOrbiting] = useState(false);
   const [tourActive, setTourActive] = useState(false);
   const [tourStep, setTourStep] = useState(0);
 
   const [selectedTrail, setSelectedTrail] = useState(null);
+  const [selectedElevation, setSelectedElevation] = useState(null);
   const [cardImgMode, setCardImgMode] = useState('photo');
   const [showMapsModal, setShowMapsModal] = useState(false);
   const [userLocation, setUserLocation] = useState(null);
@@ -207,8 +338,8 @@ const Explore = () => {
   const [osrmRoute, setOsrmRoute] = useState(null);
   const [searchingLive, setSearchingLive] = useState(false);
   const [scanningLive, setScanningLive] = useState(false);
-  const [telemetry, setTelemetry] = useState({ lat: -15.85, lng: -49.35, zoom: 6.6, pitch: 38, bearing: -6 });
-  const [statusMsg, setStatusMsg] = useState('Google Earth 3D ativo • Relevo Terrarium de Goiás');
+  const [telemetry, setTelemetry] = useState({ lat: -14.8, lng: -51.9, zoom: 4.4, pitch: 40, bearing: -4 });
+  const [statusMsg, setStatusMsg] = useState('Trilhas Brasil Earth 3D HD • Relevo Sombreado + 27 Estados');
 
   useEffect(() => {
     trailAPI
@@ -220,7 +351,7 @@ const Explore = () => {
       .then((loc) => setUserLocation(loc))
       .catch(() => {});
 
-    fetchRealtimeWeather(-14.1318, -47.5186)
+    fetchRealtimeWeather(-15.8697, -48.7798)
       .then((w) => setWeather(w))
       .catch(() => {});
   }, []);
@@ -238,21 +369,59 @@ const Explore = () => {
     if (categoryFilter) {
       list = list.filter((t) => (t.categoria || 'trilha') === categoryFilter);
     }
+    if (stateFilter) {
+      list = list.filter((t) => (t.localizacao?.estado || 'GO') === stateFilter);
+    }
     if (searchQuery.trim()) {
       const q = searchQuery.toLowerCase();
       list = list.filter(
         (t) =>
           t.nome?.toLowerCase().includes(q) ||
           t.localizacao?.municipio?.toLowerCase().includes(q) ||
+          t.localizacao?.estado?.toLowerCase().includes(q) ||
           t.localizacao?.regiao?.toLowerCase().includes(q)
       );
     }
     return list;
-  }, [combinedTrails, categoryFilter, searchQuery]);
+  }, [combinedTrails, categoryFilter, stateFilter, searchQuery]);
 
   useEffect(() => {
     allTrailsRef.current = combinedTrails;
   }, [combinedTrails]);
+
+  // Resize MapLibre cleanly when entering/exiting Cinema Mode
+  useEffect(() => {
+    const t = setTimeout(() => {
+      mapRef.current?.resize();
+    }, 60);
+    return () => clearTimeout(t);
+  }, [cinemaMode]);
+
+  // Fetch Copernicus DEM sparkline whenever a trail is selected
+  useEffect(() => {
+    if (!selectedTrail) {
+      setSelectedElevation(null);
+      return;
+    }
+    let cancelled = false;
+    const coords = selectedTrail.localizacao?.coordenadas?.coordinates;
+    const pts =
+      selectedTrail.rota?.length > 1
+        ? selectedTrail.rota
+        : coords
+          ? [[coords[1], coords[0]]]
+          : [[-15.8697, -48.7798]];
+
+    fetchRealtimeElevationProfile(pts, selectedTrail.desnivel_metros || 160, selectedTrail.extensao_km || 5)
+      .then((prof) => {
+        if (!cancelled) setSelectedElevation(prof);
+      })
+      .catch(() => {});
+
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedTrail]);
 
   // Initialize MapLibre GL JS v6 3D Earth Studio
   useEffect(() => {
@@ -262,15 +431,17 @@ const Explore = () => {
     try {
       const initialRegionId = searchParams.get('regiao');
       const regHit = initialRegionId ? GOIAS_REGIONS.find((r) => r.id === initialRegionId) : null;
-      const startCenter = regHit ? [regHit.center[1], regHit.center[0]] : [-49.35, -15.85];
-      const startZoom = regHit && regHit.id !== 'todos' ? regHit.zoom : 6.6;
+      const startCenter = regHit ? [regHit.center[1], regHit.center[0]] : [-50.8, -15.2];
+      const startZoom = regHit && regHit.id !== 'todos' ? regHit.zoom : 4.4;
 
       map = new MapLibreMap({
         container: mapContainerRef.current,
         center: startCenter,
         zoom: startZoom,
-        pitch: regHit && regHit.id !== 'todos' ? 58 : 38,
-        bearing: -6,
+        minZoom: 3.4,
+        maxZoom: 17.5,
+        pitch: regHit && regHit.id !== 'todos' ? 50 : 38,
+        bearing: -5,
         maxPitch: 80,
         antialias: true,
         style: {
@@ -279,30 +450,33 @@ const Explore = () => {
             google_hybrid: {
               type: 'raster',
               tiles: [
-                'https://mt0.google.com/vt/lyrs=y&x={x}&y={y}&z={z}',
-                'https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}',
-                'https://mt2.google.com/vt/lyrs=y&x={x}&y={y}&z={z}',
-                'https://mt3.google.com/vt/lyrs=y&x={x}&y={y}&z={z}'
+                'https://mt0.google.com/vt/lyrs=y&scale=2&x={x}&y={y}&z={z}',
+                'https://mt1.google.com/vt/lyrs=y&scale=2&x={x}&y={y}&z={z}',
+                'https://mt2.google.com/vt/lyrs=y&scale=2&x={x}&y={y}&z={z}',
+                'https://mt3.google.com/vt/lyrs=y&scale=2&x={x}&y={y}&z={z}'
               ],
               tileSize: 256,
-              attribution: '&copy; Google Earth / Maps'
+              maxzoom: 18,
+              attribution: '&copy; Google Earth / Maps HD'
             },
             google_sat: {
               type: 'raster',
               tiles: [
-                'https://mt0.google.com/vt/lyrs=s&x={x}&y={y}&z={z}',
-                'https://mt1.google.com/vt/lyrs=s&x={x}&y={y}&z={z}',
-                'https://mt2.google.com/vt/lyrs=s&x={x}&y={y}&z={z}',
-                'https://mt3.google.com/vt/lyrs=s&x={x}&y={y}&z={z}'
+                'https://mt0.google.com/vt/lyrs=s&scale=2&x={x}&y={y}&z={z}',
+                'https://mt1.google.com/vt/lyrs=s&scale=2&x={x}&y={y}&z={z}',
+                'https://mt2.google.com/vt/lyrs=s&scale=2&x={x}&y={y}&z={z}',
+                'https://mt3.google.com/vt/lyrs=s&scale=2&x={x}&y={y}&z={z}'
               ],
               tileSize: 256,
-              attribution: '&copy; Google Satellite'
+              maxzoom: 18,
+              attribution: '&copy; Google Satellite HD'
             },
             esri_sat: {
               type: 'raster',
               tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],
               tileSize: 256,
-              attribution: '&copy; Esri Maxar'
+              maxzoom: 18,
+              attribution: '&copy; Esri Maxar HD'
             },
             esri_labels: {
               type: 'raster',
@@ -329,7 +503,14 @@ const Explore = () => {
               tiles: TERRARIUM_DEM_TILES,
               encoding: 'terrarium',
               tileSize: 256,
-              maxzoom: 15
+              maxzoom: 14
+            },
+            hillshadeDemSource: {
+              type: 'raster-dem',
+              tiles: TERRARIUM_DEM_TILES,
+              encoding: 'terrarium',
+              tileSize: 256,
+              maxzoom: 14
             },
             'trail-routes': {
               type: 'geojson',
@@ -355,6 +536,17 @@ const Explore = () => {
             { id: 'layer-esri-sat', type: 'raster', source: 'esri_sat', layout: { visibility: 'none' } },
             { id: 'layer-esri-labels', type: 'raster', source: 'esri_labels', layout: { visibility: 'none' } },
             { id: 'layer-topo', type: 'raster', source: 'topo', layout: { visibility: 'none' } },
+            {
+              id: 'layer-hillshade',
+              type: 'hillshade',
+              source: 'hillshadeDemSource',
+              paint: {
+                'hillshade-exaggeration': 0.36,
+                'hillshade-shadow-color': '#03120b',
+                'hillshade-highlight-color': '#fef3c7',
+                'hillshade-accent-color': '#064e3b'
+              }
+            },
             {
               id: 'layer-waymarked',
               type: 'raster',
@@ -437,18 +629,14 @@ const Explore = () => {
       map.on('load', () => {
         mapReadyRef.current = true;
         try {
-          map.setTerrain({ source: 'terrainSource', exaggeration: 1.85 });
+          map.setTerrain({ source: 'terrainSource', exaggeration: 1.9 });
         } catch {
           // Graceful if terrain fails in software renderer
         }
 
         try {
           if (typeof map.setSky === 'function') {
-            map.setSky({
-              'sky-color': '#0b2538',
-              'horizon-color': '#5ea383',
-              'sky-horizon-blend': 0.48
-            });
+            map.setSky(SKY_PRESETS.sunset.sky);
           }
         } catch {
           // ignore sky errors
@@ -459,6 +647,10 @@ const Explore = () => {
 
         if (regHit && regHit.id !== 'todos') {
           setStatusMsg(`Região em foco: ${regHit.label}`);
+          if (regHit.id === 'corumba') {
+            const salto = allTrailsRef.current.find((t) => t._id === 'salto-corumba');
+            if (salto) setSelectedTrail(salto);
+          }
         } else {
           const initialBusca = searchParams.get('busca');
           if (initialBusca) {
@@ -588,20 +780,30 @@ const Explore = () => {
     }
   }, [activeBasemap, showWaymarked]);
 
-  // Toggle 3D Terrain & Pitch
+  // Toggle 3D Terrain, Exaggeration & Pitch
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !mapReadyRef.current) return;
     try {
-      map.setTerrain(is3D ? { source: 'terrainSource', exaggeration: 1.95 } : null);
-      if (map.getLayer('layer-hillshade')) {
-        map.setLayoutProperty('layer-hillshade', 'visibility', is3D ? 'visible' : 'none');
-      }
-      map.easeTo({ pitch: is3D ? 58 : 0, bearing: is3D ? -14 : 0, duration: 700 });
+      map.setTerrain(is3D ? { source: 'terrainSource', exaggeration: terrainExaggeration } : null);
+      map.easeTo({ pitch: is3D ? 58 : 0, bearing: is3D ? -14 : 0, duration: 650 });
     } catch {
       // ignore
     }
-  }, [is3D]);
+  }, [is3D, terrainExaggeration]);
+
+  // Update 3D Sky Atmosphere
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !mapReadyRef.current) return;
+    try {
+      if (typeof map.setSky === 'function') {
+        map.setSky(SKY_PRESETS[skyMode]?.sky || SKY_PRESETS.sunset.sky);
+      }
+    } catch {
+      // ignore
+    }
+  }, [skyMode]);
 
   // Toggle Globe / Flat projection
   useEffect(() => {
@@ -634,34 +836,35 @@ const Explore = () => {
     };
   }, [orbiting]);
 
-  // Guided 3D Aerial Tour across Goiás
+  // Guided 3D Aerial Tour across Goiás (with Salto Corumbá!)
+  const jumpToTourStop = (idx) => {
+    const safeIdx = ((idx % TOUR_STOPS.length) + TOUR_STOPS.length) % TOUR_STOPS.length;
+    const stop = TOUR_STOPS[safeIdx];
+    setTourStep(safeIdx);
+    setStatusMsg(`Tour Aéreo (${safeIdx + 1}/${TOUR_STOPS.length}): ${stop.name}`);
+    mapRef.current?.flyTo({
+      center: stop.center,
+      zoom: stop.zoom,
+      pitch: stop.pitch,
+      bearing: stop.bearing,
+      speed: 0.72,
+      curve: 1.45,
+      essential: true
+    });
+  };
+
   useEffect(() => {
     if (!tourActive) {
       if (tourTimerRef.current) clearInterval(tourTimerRef.current);
       return undefined;
     }
 
-    const flyToStop = (idx) => {
-      const stop = TOUR_STOPS[idx % TOUR_STOPS.length];
-      setTourStep(idx % TOUR_STOPS.length);
-      setStatusMsg(`Tour Aéreo (${(idx % TOUR_STOPS.length) + 1}/${TOUR_STOPS.length}): ${stop.name}`);
-      mapRef.current?.flyTo({
-        center: stop.center,
-        zoom: stop.zoom,
-        pitch: stop.pitch,
-        bearing: stop.bearing,
-        speed: 0.72,
-        curve: 1.45,
-        essential: true
-      });
-    };
-
     let idx = 0;
-    flyToStop(idx);
+    jumpToTourStop(idx);
     tourTimerRef.current = setInterval(() => {
       idx += 1;
-      flyToStop(idx);
-    }, 5600);
+      jumpToTourStop(idx);
+    }, 6200);
 
     return () => {
       if (tourTimerRef.current) clearInterval(tourTimerRef.current);
@@ -674,6 +877,9 @@ const Explore = () => {
     setShowMapsModal(false);
     setOrbiting(false);
     setTourActive(false);
+    if (typeof window !== 'undefined' && window.innerWidth <= 900) {
+      setDrawerOpen(false);
+    }
     const coords = trail?.localizacao?.coordenadas?.coordinates;
     if (coords && coords.length >= 2) {
       const [lng, lat] = coords;
@@ -780,6 +986,13 @@ const Explore = () => {
     }
   };
 
+  const cycleSkyMode = () => {
+    const order = ['day', 'sunset', 'night'];
+    const next = order[(order.indexOf(skyMode) + 1) % order.length];
+    setSkyMode(next);
+    setStatusMsg(`Atmosfera 3D: ${SKY_PRESETS[next].label}`);
+  };
+
   const selectedCoords = selectedTrail?.localizacao?.coordenadas?.coordinates;
   const selLat = selectedCoords?.[1];
   const selLng = selectedCoords?.[0];
@@ -788,135 +1001,214 @@ const Explore = () => {
     (cardImgMode === 'satellite'
       ? selectedTrail.foto_satelite || selectedTrail.fotos?.[0]
       : selectedTrail.fotos?.[0] || selectedTrail.foto_satelite);
+  const nearestStay = useMemo(() => (selectedTrail ? getStaysForTrail(selectedTrail)[0] : null), [selectedTrail]);
+  const activeTourStop = TOUR_STOPS[tourStep];
 
   return (
-    <div className="earth-explore-page">
+    <div className={`earth-explore-page ${cinemaMode ? 'cinema-mode' : ''}`}>
       {/* WebGL 3D Google Earth Container */}
       <div ref={mapContainerRef} className="earth-map-canvas" />
 
-      {/* Left Intuitive Drawer */}
-      <aside className={`earth-drawer ${drawerOpen ? 'open' : 'collapsed'}`}>
-        <div className="earth-drawer-header">
-          <div>
-            <h2>
-              <Globe size={18} strokeWidth={2} /> Goiás 3D — Trilhas
-            </h2>
-            <small>
-              {filteredTrails.length} de {combinedTrails.length} trilhas • 246 cidades IBGE
-            </small>
-          </div>
-          <button
-            type="button"
-            className="drawer-close-btn"
-            onClick={() => setDrawerOpen(false)}
-            title="Recolher painel"
-            aria-label="Recolher painel"
-          >
-            <ChevronLeft size={17} />
-          </button>
-        </div>
+      {/* Cinema Mode Floating Exit Pill */}
+      {cinemaMode && (
+        <button
+          type="button"
+          className="cinema-exit-pill"
+          onClick={() => setCinemaMode(false)}
+        >
+          <Minimize2 size={15} /> Sair do Modo Cinema
+        </button>
+      )}
 
-        {/* Easy Search */}
-        <div className="earth-search-box">
-          <div className="earth-search-input-wrap">
-            <Search size={15} />
-            <input
-              type="text"
-              placeholder="Cidade, cachoeira ou trilha..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              onKeyDown={(e) => e.key === 'Enter' && handleLiveSearch()}
-            />
-          </div>
-          <button type="button" className="earth-search-btn" onClick={handleLiveSearch} disabled={searchingLive}>
-            {searchingLive ? '...' : 'Ir'}
-          </button>
-        </div>
-
-        {/* 1-Click Category Filter (Lucide Icons — Zero Bugged Emojis) */}
-        <div className="earth-cat-chips">
-          {CATEGORIES.map((c) => (
-            <button
-              key={c.id || 'all'}
-              type="button"
-              className={`earth-chip ${categoryFilter === c.id ? 'active' : ''}`}
-              onClick={() => setCategoryFilter(c.id)}
-            >
-              {c.id && <CategoryIcon category={c.id} size={13} />}
-              <span>{c.label}</span>
+      {/* Mobile Floating Top Search + Swipeable Category Chips */}
+      {!cinemaMode && (
+        <div className="earth-mobile-top">
+          <div className="earth-mobile-search-row">
+            <div className="earth-search-input-wrap">
+              <Search size={15} />
+              <input
+                type="text"
+                placeholder="Buscar cachoeira, Salto Corumbá, cidade..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                onKeyDown={(e) => e.key === 'Enter' && handleLiveSearch()}
+              />
+            </div>
+            <button type="button" className="earth-search-btn" onClick={handleLiveSearch} disabled={searchingLive}>
+              {searchingLive ? '...' : 'Ir'}
             </button>
-          ))}
-        </div>
-
-        {/* Region Quick Jump + Aerial Tour Button */}
-        <div className="earth-region-row">
-          <label htmlFor="earth-region-select">Região:</label>
-          <select
-            id="earth-region-select"
-            value={activeRegion}
-            onChange={(e) => {
-              const found = GOIAS_REGIONS.find((r) => r.id === e.target.value);
-              if (found) handleRegionJump(found);
-            }}
-          >
-            {GOIAS_REGIONS.map((reg) => (
-              <option key={reg.id} value={reg.id}>
-                {reg.label}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        {/* Scrollable Trail List */}
-        <div className="earth-trail-list">
-          {filteredTrails.map((trail) => {
-            const coords = trail.localizacao?.coordenadas?.coordinates;
-            const dist =
-              userLocation && coords
-                ? haversineDistanceKm(userLocation.lat, userLocation.lng, coords[1], coords[0]).toFixed(0)
-                : null;
-            const isSel = selectedTrail?._id === trail._id;
-
-            return (
+          </div>
+          <div className="earth-mobile-chips">
+            {CATEGORIES.map((c) => (
               <button
-                key={trail._id}
+                key={`mob-${c.id || 'all'}`}
                 type="button"
-                className={`earth-trail-item ${isSel ? 'selected' : ''}`}
-                onClick={() => selectAndFlyToTrail(trail)}
+                className={`earth-chip ${categoryFilter === c.id ? 'active' : ''}`}
+                onClick={() => setCategoryFilter(c.id)}
               >
-                <div className="earth-thumb-wrap">
-                  <img
-                    src={trail.fotos?.[0] || trail.foto_satelite}
-                    alt={trail.nome}
-                    className="earth-item-thumb"
-                    loading="lazy"
-                  />
-                  {!trail.foto_verificada && (
-                    <span className="earth-sat-tag" title="Imagem aérea de satélite real da coordenada">
-                      SAT
-                    </span>
-                  )}
-                </div>
-                <div className="earth-item-info">
-                  <strong>{trail.nome}</strong>
-                  <span className="earth-item-loc">
-                    <MapPin size={12} /> {trail.localizacao?.municipio}
-                  </span>
-                  <div className="earth-item-meta">
-                    <span>
-                      <Footprints size={11} /> {trail.extensao_km}km
-                    </span>
-                    <span>• {formatDifficulty(trail.dificuldade)}</span>
-                    {dist && <span>• {dist} km</span>}
-                  </div>
-                </div>
+                {c.id && <CategoryIcon category={c.id} size={13} />}
+                <span>{c.label}</span>
               </button>
-            );
-          })}
+            ))}
+          </div>
         </div>
-      </aside>
+      )}
 
-      {!drawerOpen && (
+      {/* Left Intuitive Drawer (Desktop) / Swipeable Bottom Sheet (Mobile) */}
+      {!cinemaMode && (
+        <aside className={`earth-drawer ${drawerOpen ? 'open' : 'collapsed'}`}>
+          <div className="mobile-sheet-handle" onClick={() => setDrawerOpen(false)} aria-hidden="true">
+            <span />
+          </div>
+          <div className="earth-drawer-header">
+            <div>
+              <h2>
+                <Globe size={18} strokeWidth={2} /> Trilhas Brasil 3D
+              </h2>
+              <small>
+                {filteredTrails.length} de {combinedTrails.length} trilhas • 27 Estados + OSM Ao Vivo
+              </small>
+            </div>
+            <button
+              type="button"
+              className="drawer-close-btn"
+              onClick={() => setDrawerOpen(false)}
+              title="Recolher painel"
+              aria-label="Recolher painel"
+            >
+              <ChevronLeft size={17} />
+            </button>
+          </div>
+
+          {/* Easy Search (Desktop) */}
+          <div className="earth-search-box desktop-only-search">
+            <div className="earth-search-input-wrap">
+              <Search size={15} />
+              <input
+                type="text"
+                placeholder="Cidade, cachoeira ou trilha..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                onKeyDown={(e) => e.key === 'Enter' && handleLiveSearch()}
+              />
+            </div>
+            <button type="button" className="earth-search-btn" onClick={handleLiveSearch} disabled={searchingLive}>
+              {searchingLive ? '...' : 'Ir'}
+            </button>
+          </div>
+
+          {/* 1-Click Category Filter */}
+          <div className="earth-cat-chips desktop-only-chips">
+            {CATEGORIES.map((c) => (
+              <button
+                key={c.id || 'all'}
+                type="button"
+                className={`earth-chip ${categoryFilter === c.id ? 'active' : ''}`}
+                onClick={() => setCategoryFilter(c.id)}
+              >
+                {c.id && <CategoryIcon category={c.id} size={13} />}
+                <span>{c.label}</span>
+              </button>
+            ))}
+          </div>
+
+          {/* State & Region Quick Jump */}
+          <div className="earth-region-row">
+            <label htmlFor="earth-state-select">UF:</label>
+            <select
+              id="earth-state-select"
+              value={stateFilter}
+              onChange={(e) => {
+                const uf = e.target.value;
+                setStateFilter(uf);
+                if (uf) {
+                  const first = combinedTrails.find((t) => (t.localizacao?.estado || 'GO') === uf);
+                  if (first?.localizacao?.coordenadas?.coordinates) {
+                    const [lng, lat] = first.localizacao.coordenadas.coordinates;
+                    mapRef.current?.flyTo({ center: [lng, lat], zoom: 7.4, pitch: is3D ? 50 : 0, speed: 1.1 });
+                    setStatusMsg(`Filtrando estado: ${uf}`);
+                  }
+                }
+              }}
+            >
+              <option value="">Brasil (27 UFs)</option>
+              {BRAZIL_STATES.map((st) => (
+                <option key={st.uf} value={st.uf}>
+                  {st.uf} — {st.nome}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="earth-region-row">
+            <label htmlFor="earth-region-select">Destino:</label>
+            <select
+              id="earth-region-select"
+              value={activeRegion}
+              onChange={(e) => {
+                const found = GOIAS_REGIONS.find((r) => r.id === e.target.value);
+                if (found) handleRegionJump(found);
+              }}
+            >
+              {GOIAS_REGIONS.map((reg) => (
+                <option key={reg.id} value={reg.id}>
+                  {reg.label}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {/* Scrollable Trail List */}
+          <div className="earth-trail-list">
+            {filteredTrails.map((trail) => {
+              const coords = trail.localizacao?.coordenadas?.coordinates;
+              const dist =
+                userLocation && coords
+                  ? haversineDistanceKm(userLocation.lat, userLocation.lng, coords[1], coords[0]).toFixed(0)
+                  : null;
+              const isSel = selectedTrail?._id === trail._id;
+
+              return (
+                <button
+                  key={trail._id}
+                  type="button"
+                  className={`earth-trail-item ${isSel ? 'selected' : ''}`}
+                  onClick={() => selectAndFlyToTrail(trail)}
+                >
+                  <div className="earth-thumb-wrap">
+                    <img
+                      src={trail.fotos?.[0] || trail.foto_satelite}
+                      alt={trail.nome}
+                      className="earth-item-thumb"
+                      loading="lazy"
+                    />
+                    {!trail.foto_verificada && (
+                      <span className="earth-sat-tag" title="Imagem aérea de satélite real da coordenada">
+                        SAT
+                      </span>
+                    )}
+                  </div>
+                  <div className="earth-item-info">
+                    <strong>{trail.nome}</strong>
+                    <span className="earth-item-loc">
+                      <MapPin size={12} /> {trail.localizacao?.municipio}, {trail.localizacao?.estado || 'GO'}
+                    </span>
+                    <div className="earth-item-meta">
+                      <span>
+                        <Footprints size={11} /> {trail.extensao_km}km
+                      </span>
+                      <span>• {formatDifficulty(trail.dificuldade)}</span>
+                      {dist && <span>• {dist} km</span>}
+                    </div>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </aside>
+      )}
+
+      {!cinemaMode && !drawerOpen && !selectedTrail && (
         <button
           type="button"
           className="earth-drawer-reopen"
@@ -927,99 +1219,168 @@ const Explore = () => {
         </button>
       )}
 
+      {/* Narrated 3D Aerial Tour Floating Card */}
+      {tourActive && activeTourStop && !selectedTrail && (
+        <div className="earth-tour-banner">
+          <img src={activeTourStop.photo} alt={activeTourStop.name} className="tour-banner-thumb" />
+          <div className="tour-banner-info">
+            <span className="tour-banner-step mono">
+              TOUR 3D • {tourStep + 1}/{TOUR_STOPS.length}
+            </span>
+            <strong>{activeTourStop.name}</strong>
+            <small>{activeTourStop.city}</small>
+            <p>{activeTourStop.note}</p>
+            <div className="tour-banner-actions">
+              <button
+                type="button"
+                className="k-btn neutral"
+                onClick={() => jumpToTourStop(tourStep - 1)}
+                aria-label="Parada anterior"
+              >
+                <ChevronLeft size={13} />
+              </button>
+              <button
+                type="button"
+                className="k-btn neutral"
+                onClick={() => jumpToTourStop(tourStep + 1)}
+                aria-label="Próxima parada"
+              >
+                <ChevronRight size={13} />
+              </button>
+              <Link to={`/trilhas/${activeTourStop.trailId}`} className="k-btn primary">
+                <BookOpen size={13} /> Ver Guia
+              </Link>
+              <button type="button" className="k-btn neutral" onClick={() => setTourActive(false)}>
+                <X size={13} />
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Right Google Earth Controls Dock */}
-      <div className="earth-right-dock">
-        <button
-          type="button"
-          className={`dock-btn ${tourActive ? 'active-orange' : ''}`}
-          onClick={() => {
-            setOrbiting(false);
-            setTourActive((prev) => !prev);
-          }}
-          title="Sobrevoar automaticamente as principais maravilhas de Goiás"
-        >
-          <Plane size={15} />
-          <span>{tourActive ? `Parar Tour (${tourStep + 1}/${TOUR_STOPS.length})` : 'Tour Aéreo 3D'}</span>
-        </button>
-
-        <button
-          type="button"
-          className={`dock-btn ${is3D ? 'active' : ''}`}
-          onClick={() => setIs3D((prev) => !prev)}
-          title="Alternar relevo 3D Google Earth / 2D plano"
-        >
-          <strong className="mono">{is3D ? '3D' : '2D'}</strong>
-          <span>{is3D ? 'Relevo 3D' : 'Mapa 2D'}</span>
-        </button>
-
-        <button
-          type="button"
-          className={`dock-btn ${isGlobe ? 'active' : ''}`}
-          onClick={() => setIsGlobe((prev) => !prev)}
-          title="Alternar projeção Globo / Plano"
-        >
-          <Globe size={15} />
-          <span>{isGlobe ? 'Globo' : 'Plano'}</span>
-        </button>
-
-        <button
-          type="button"
-          className={`dock-btn ${orbiting ? 'active-orange' : ''}`}
-          onClick={() => {
-            setTourActive(false);
-            setOrbiting((prev) => !prev);
-          }}
-          title="Girar câmera 360 graus ao redor da vista"
-        >
-          <RotateCw size={15} className={orbiting ? 'spin-slow' : ''} />
-          <span>{orbiting ? 'Parar 360°' : 'Girar 360°'}</span>
-        </button>
-
-        <button
-          type="button"
-          className={`dock-btn ${showLayersMenu ? 'active' : ''}`}
-          onClick={() => setShowLayersMenu((prev) => !prev)}
-          title="Escolher camada de Satélite ou Topo"
-        >
-          <Layers size={15} />
-          <span>Camadas</span>
-        </button>
-
-        <button type="button" className="dock-btn" onClick={handleLocateMe} title="Ir para sua localização">
-          <LocateFixed size={15} />
-          <span>Onde Estou</span>
-        </button>
-
-        <button
-          type="button"
-          className="dock-btn"
-          onClick={handleScanBounds}
-          disabled={scanningLive}
-          title="Buscar trilhas e cachoeiras OSM nesta tela"
-        >
-          <RefreshCw size={15} className={scanningLive ? 'spin-slow' : ''} />
-          <span>Buscar Aqui</span>
-        </button>
-
-        <div className="dock-zoom-group">
-          <button type="button" onClick={() => mapRef.current?.zoomIn()} title="Aproximar">
-            +
-          </button>
-          <button type="button" onClick={() => mapRef.current?.zoomOut()} title="Afastar">
-            −
-          </button>
+      {!cinemaMode && (
+        <div className="earth-right-dock">
           <button
             type="button"
-            onClick={() => mapRef.current?.easeTo({ bearing: 0, pitch: is3D ? 48 : 0 })}
-            title="Alinhar ao Norte"
+            className={`dock-btn ${tourActive ? 'active-orange' : ''}`}
+            onClick={() => {
+              setOrbiting(false);
+              setSelectedTrail(null);
+              setTourActive((prev) => !prev);
+            }}
+            title="Sobrevoar automaticamente as principais maravilhas de Goiás"
           >
-            <Compass size={16} />
+            <Plane size={15} />
+            <span>{tourActive ? `Parar (${tourStep + 1}/${TOUR_STOPS.length})` : 'Tour 3D'}</span>
           </button>
-        </div>
-      </div>
 
-      {/* Layers Switcher Popover */}
-      {showLayersMenu && (
+          <button
+            type="button"
+            className={`dock-btn ${is3D ? 'active' : ''}`}
+            onClick={() => setIs3D((prev) => !prev)}
+            title="Alternar relevo 3D Google Earth / 2D plano"
+          >
+            <strong className="mono">{is3D ? '3D' : '2D'}</strong>
+            <span>{is3D ? 'Relevo 3D' : 'Mapa 2D'}</span>
+          </button>
+
+          <button
+            type="button"
+            className="dock-btn"
+            onClick={cycleSkyMode}
+            title="Alternar atmosfera 3D (Dia / Pôr do Sol / Noite)"
+          >
+            {skyMode === 'day' && <Sun size={15} />}
+            {skyMode === 'sunset' && <Sunset size={15} />}
+            {skyMode === 'night' && <Moon size={15} />}
+            <span>{SKY_PRESETS[skyMode].label}</span>
+          </button>
+
+          <button
+            type="button"
+            className={`dock-btn ${isGlobe ? 'active' : ''}`}
+            onClick={() => setIsGlobe((prev) => !prev)}
+            title="Alternar projeção Globo / Plano"
+          >
+            <Globe size={15} />
+            <span>{isGlobe ? 'Globo' : 'Plano'}</span>
+          </button>
+
+          <button
+            type="button"
+            className={`dock-btn ${orbiting ? 'active-orange' : ''}`}
+            onClick={() => {
+              setTourActive(false);
+              setOrbiting((prev) => !prev);
+            }}
+            title="Girar câmera 360 graus ao redor da vista"
+          >
+            <RotateCw size={15} className={orbiting ? 'spin-slow' : ''} />
+            <span>{orbiting ? 'Parar 360°' : 'Girar 360°'}</span>
+          </button>
+
+          <button
+            type="button"
+            className={`dock-btn ${showLayersMenu ? 'active' : ''}`}
+            onClick={() => setShowLayersMenu((prev) => !prev)}
+            title="Camadas de Satélite & Exagero do Relevo 3D"
+          >
+            <Layers size={15} />
+            <span>Camadas</span>
+          </button>
+
+          <button type="button" className="dock-btn" onClick={handleLocateMe} title="Ir para sua localização">
+            <LocateFixed size={15} />
+            <span>Onde Estou</span>
+          </button>
+
+          <button
+            type="button"
+            className="dock-btn"
+            onClick={handleScanBounds}
+            disabled={scanningLive}
+            title="Buscar trilhas e cachoeiras OSM nesta tela"
+          >
+            <RefreshCw size={15} className={scanningLive ? 'spin-slow' : ''} />
+            <span>Buscar Aqui</span>
+          </button>
+
+          <button
+            type="button"
+            className="dock-btn"
+            onClick={() => {
+              setShowLayersMenu(false);
+              setCinemaMode(true);
+            }}
+            title="Modo Cinema Tela Cheia 3D"
+          >
+            <Maximize2 size={15} />
+            <span>Cinema</span>
+          </button>
+
+          <AmbientSoundToggle compact />
+
+          <div className="dock-zoom-group">
+            <button type="button" onClick={() => mapRef.current?.zoomIn()} title="Aproximar">
+              +
+            </button>
+            <button type="button" onClick={() => mapRef.current?.zoomOut()} title="Afastar">
+              −
+            </button>
+            <button
+              type="button"
+              onClick={() => mapRef.current?.easeTo({ bearing: 0, pitch: is3D ? 48 : 0 })}
+              title="Alinhar ao Norte"
+            >
+              <Compass size={16} />
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Layers & 3D Relief Exaggeration Popover */}
+      {!cinemaMode && showLayersMenu && (
         <div className="earth-layers-popover">
           <h4>
             <Satellite size={15} /> Camadas Google Earth &amp; Satélite
@@ -1037,6 +1398,32 @@ const Explore = () => {
               {b.label}
             </button>
           ))}
+
+          <div className="layer-pop-divider" />
+          <h4>
+            <Sliders size={14} /> Relevo 3D (Exagero Altimétrico)
+          </h4>
+          <div className="layer-exag-row">
+            {[
+              { val: 1.0, label: '1x Real' },
+              { val: 1.9, label: '2x Forte' },
+              { val: 2.9, label: '3x Cânion' }
+            ].map((opt) => (
+              <button
+                key={opt.val}
+                type="button"
+                className={`layer-exag-btn ${Math.abs(terrainExaggeration - opt.val) < 0.2 ? 'active' : ''}`}
+                onClick={() => {
+                  setIs3D(true);
+                  setTerrainExaggeration(opt.val);
+                  setStatusMsg(`Relevo 3D ajustado para ${opt.label}`);
+                }}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+
           <label className="layer-pop-check">
             <input
               type="checkbox"
@@ -1049,7 +1436,7 @@ const Explore = () => {
       )}
 
       {/* Selected Trail Google Earth Knowledge Card */}
-      {selectedTrail && (
+      {!cinemaMode && selectedTrail && (
         <div className="earth-knowledge-card">
           <button
             type="button"
@@ -1096,10 +1483,10 @@ const Explore = () => {
 
           <div className="knowledge-body">
             <small className="knowledge-region">
-              {selectedTrail.localizacao?.municipio}, GO • {selectedTrail.localizacao?.regiao}
+              {selectedTrail.localizacao?.municipio}, {selectedTrail.localizacao?.estado || 'GO'} • {selectedTrail.localizacao?.regiao}
             </small>
             <h3>{selectedTrail.nome}</h3>
-            <p className="knowledge-desc">{selectedTrail.descricao.slice(0, 128)}...</p>
+            <p className="knowledge-desc">{selectedTrail.descricao.slice(0, 120)}...</p>
 
             <div className="knowledge-stats">
               <span>
@@ -1116,9 +1503,31 @@ const Explore = () => {
               </span>
             </div>
 
+            {/* Copernicus DEM Elevation Sparkline */}
+            <ElevationMiniSparkline profile={selectedElevation} />
+
+            {/* Closest Stay Highlight */}
+            {nearestStay && (
+              <div className="knowledge-stay-strip">
+                <BedDouble size={14} />
+                <div>
+                  <strong>Onde ficar: {nearestStay.nome}</strong>
+                  <span>{nearestStay.distanciaAprox} • {nearestStay.faixaPreco}</span>
+                </div>
+                <a
+                  href={getGoogleMapsStaysSearchUrl(nearestStay.googleMapsQuery, selLat, selLng)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="k-stay-link"
+                >
+                  Ver
+                </a>
+              </div>
+            )}
+
             <div className="knowledge-actions">
               <Link to={`/trilhas/${selectedTrail._id}`} className="k-btn primary">
-                <BookOpen size={13} /> Guia Completo
+                <BookOpen size={13} /> Guia &amp; Hospedagem
               </Link>
               {selLat != null && selLng != null && (
                 <>
@@ -1127,7 +1536,7 @@ const Explore = () => {
                     className="k-btn earth"
                     onClick={() => setShowMapsModal(true)}
                   >
-                    <Satellite size={13} /> Google Satélite
+                    <Satellite size={13} /> Satélite
                   </button>
                   <a
                     href={getGoogleEarthUrl(selLat, selLng)}
@@ -1218,25 +1627,27 @@ const Explore = () => {
       )}
 
       {/* Bottom Live Telemetry & Google Earth Status Bar */}
-      <div className={`earth-status-hud ${drawerOpen ? 'shifted' : ''} ${selectedTrail ? 'with-card' : ''}`}>
-        <div className="earth-pill">
-          <span className="earth-dot"></span>
-          <span>{statusMsg}</span>
-        </div>
-        <div className="earth-pill mono">
-          <span>
-            {telemetry.lat.toFixed(4)}, {telemetry.lng.toFixed(4)} • Z{telemetry.zoom} • {telemetry.pitch}°
-          </span>
-        </div>
-        {weather && (
+      {!cinemaMode && (
+        <div className={`earth-status-hud ${drawerOpen ? 'shifted' : ''} ${selectedTrail ? 'with-card' : ''}`}>
           <div className="earth-pill">
-            <CloudSun size={14} />
+            <span className="earth-dot"></span>
+            <span>{statusMsg}</span>
+          </div>
+          <div className="earth-pill mono">
             <span>
-              {weather.tempC}°C • {weather.humidity}% UR • {weather.conditionPt}
+              {telemetry.lat.toFixed(4)}, {telemetry.lng.toFixed(4)} • Z{telemetry.zoom} • {telemetry.pitch}°
             </span>
           </div>
-        )}
-      </div>
+          {weather && (
+            <div className="earth-pill">
+              <CloudSun size={14} />
+              <span>
+                {weather.tempC}°C • {weather.humidity}% UR • {weather.conditionPt}
+              </span>
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 };

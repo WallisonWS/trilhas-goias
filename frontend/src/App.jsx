@@ -3,6 +3,7 @@ import { HashRouter as Router, Routes, Route, Navigate, useLocation } from 'reac
 import { AuthProvider } from './context/AuthContext';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
+import MobileBottomNav from './components/MobileBottomNav';
 import Home from './pages/Home';
 import Login from './pages/Login';
 import Register from './pages/Register';
@@ -15,12 +16,16 @@ import Emergency from './pages/Emergency';
 import Explore from './pages/Explore';
 import Record from './pages/Record';
 import Premium from './pages/Premium';
+import ExpeditionPlanner from './pages/ExpeditionPlanner';
 import './App.css';
 
 function AppShell() {
   const location = useLocation();
   const hideFooter =
     location.pathname === '/explorar' ||
+    location.pathname === '/gravar' ||
+    location.pathname.endsWith('/mapa');
+  const hideMobileDock =
     location.pathname === '/gravar' ||
     location.pathname.endsWith('/mapa');
 
@@ -36,6 +41,7 @@ function AppShell() {
           <Route path="/trilhas/:id" element={<TrailDetailsAdvanced />} />
           <Route path="/trilhas/:id/mapa" element={<TrailMap />} />
           <Route path="/explorar" element={<Explore />} />
+          <Route path="/planejar" element={<ExpeditionPlanner />} />
           <Route path="/gravar" element={<Record />} />
           <Route path="/perfil" element={<Profile />} />
           <Route path="/forum" element={<Forum />} />
@@ -45,6 +51,7 @@ function AppShell() {
         </Routes>
       </main>
       {!hideFooter && <Footer />}
+      {!hideMobileDock && <MobileBottomNav />}
     </div>
   );
 }

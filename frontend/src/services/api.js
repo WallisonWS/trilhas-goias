@@ -101,6 +101,7 @@ function filterLocalTrails(params = {}) {
   }
   if (params.tipo) list = list.filter((t) => t.tipo === params.tipo);
   if (params.dificuldade) list = list.filter((t) => t.dificuldade === params.dificuldade);
+  if (params.estado) list = list.filter((t) => (t.localizacao?.estado || 'GO') === params.estado);
   if (params.municipio) list = list.filter((t) => t.localizacao?.municipio === params.municipio);
   if (params.categoria) list = list.filter((t) => t.categoria === params.categoria);
 

@@ -1,7 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
+  ArrowLeftRight,
+  BedDouble,
   Camera,
+  CheckCircle2,
   Clock,
   Compass,
   Filter,
@@ -13,10 +16,13 @@ import {
   RefreshCw,
   Satellite,
   Search,
-  Star
+  Star,
+  X
 } from 'lucide-react';
 import CategoryIcon, { CATEGORY_LABELS, formatDifficulty } from '../components/CategoryIcon';
 import { trailAPI } from '../services/api';
+import { BRAZIL_STATES } from '../data/goiasTrailsData';
+import { getStaysForTrail } from '../data/goiasStaysData';
 import {
   detectUserLocationLive,
   fetchGoiasMunicipalities,
@@ -40,8 +46,10 @@ const CATEGORY_CHIPS = [
 const TrailCatalog = () => {
   const [searchParams] = useSearchParams();
   const [trails, setTrails] = useState([]);
-  const [totalCuratedCount, setTotalCuratedCount] = useState(92);
+  const [totalCuratedCount, setTotalCuratedCount] = useState(183);
   const [liveTrails, setLiveTrails] = useState([]);
+  const [compareIds, setCompareIds] = useState([]);
+  const [showCompareModal, setShowCompareModal] = useState(false);
   const [curatedMunicipalities, setCuratedMunicipalities] = useState([]);
   const [ibgeMunicipalities, setIbgeMunicipalities] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -55,6 +63,7 @@ const TrailCatalog = () => {
     search: searchParams.get('search') || searchParams.get('busca') || '',
     tipo: '',
     dificuldade: '',
+    estado: searchParams.get('uf') || '',
     categoria: searchParams.get('categoria') || '',
     municipio: searchParams.get('municipio') || ''
   });
@@ -136,6 +145,14 @@ const TrailCatalog = () => {
     setSortByProximity((prev) => !prev);
   };
 
+  const toggleCompare = (trailId) => {
+    setCompareIds((prev) => {
+      if (prev.includes(trailId)) return prev.filter((id) => id !== trailId);
+      if (prev.length >= 3) return [...prev.slice(1), trailId];
+      return [...prev, trailId];
+    });
+  };
+
   const getDifficultyColor = (difficulty) => {
     const colors = {
       facil: 'success',
@@ -167,16 +184,17 @@ const TrailCatalog = () => {
 
   const displayedTrails = combinedTrails.slice(0, visibleCount);
   const remainingCount = Math.max(0, combinedTrails.length - displayedTrails.length);
+  const comparedTrails = combinedTrails.filter((t) => compareIds.includes(t._id));
 
   return (
     <div className="trail-catalog page">
       <div className="container">
         <div className="page-header">
           <h1 className="page-title">
-            <MapIcon size={30} /> Catálogo de Trilhas de Goiás
+            <MapIcon size={30} /> Catálogo Trilhas Brasil
           </h1>
           <p className="page-subtitle">
-            {totalCuratedCount} trilhas curadas + descoberta ao vivo via OpenStreetMap em todos os {ibgeMunicipalities.length || 246} municípios do IBGE
+            {totalCuratedCount} trilhas e cachoeiras curadas nos 27 estados + busca ao vivo via OpenStreetMap em todos os 5.570 municípios do Brasil
           </p>
         </div>
 
@@ -271,7 +289,24 @@ const TrailCatalog = () => {
             </div>
 
             <div className="form-group">
-              <label className="form-label">Município ({ibgeMunicipalities.length || 246} IBGE)</label>
+              <label className="form-label">Estado (27 UFs)</label>
+              <select
+                name="estado"
+                value={filters.estado}
+                onChange={handleFilterChange}
+                className="form-select"
+              >
+                <option value="">Todos os 27 estados</option>
+                {BRAZIL_STATES.map((st) => (
+                  <option key={st.uf} value={st.uf}>
+                    {st.uf} — {st.nome}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="form-group">
+              <label className="form-label">Município</label>
               <select
                 name="municipio"
                 value={filters.municipio}
@@ -312,7 +347,7 @@ const TrailCatalog = () => {
               <span>
                 {searchingLive
                   ? 'Buscando no OpenStreetMap...'
-                  : `Buscar Trilhas em Tempo Real em ${filters.municipio || filters.search || 'Todo Goiás'}`}
+                  : `Buscar Trilhas em Tempo Real em ${filters.municipio || filters.estado || filters.search || 'Todo o Brasil'}`}
               </span>
             </button>
             {liveStatus && <span className="live-status-text">{liveStatus}</span>}
@@ -323,7 +358,7 @@ const TrailCatalog = () => {
         {loading ? (
           <div className="loading-container">
             <div className="spinner"></div>
-            <p className="loading-text">Carregando trilhas de Goiás...</p>
+            <p className="loading-text">Carregando trilhas do Brasil...</p>
           </div>
         ) : combinedTrails.length === 0 ? (
           <div className="empty-state">
@@ -418,7 +453,7 @@ const TrailCatalog = () => {
                     {lat != null && lng != null && (
                       <div className="trail-card-footer-actions">
                         <Link to={`/trilhas/${trail._id}/mapa`} className="card-mini-btn">
-                          <Satellite size={13} /> Mapa Satélite
+                          <Satellite size={13} /> Mapa
                         </Link>
                         <a
                           href={getGoogleEarthUrl(lat, lng)}
@@ -426,8 +461,17 @@ const TrailCatalog = () => {
                           rel="noopener noreferrer"
                           className="card-mini-btn earth"
                         >
-                          <Globe size={13} /> Google Earth 3D
+                          <Globe size={13} /> 3D
                         </a>
+                        <button
+                          type="button"
+                          className={`card-mini-btn compare ${compareIds.includes(trail._id) ? 'selected' : ''}`}
+                          onClick={() => toggleCompare(trail._id)}
+                          title="Selecionar para comparar lado a lado (até 3)"
+                        >
+                          {compareIds.includes(trail._id) ? <CheckCircle2 size={13} /> : <ArrowLeftRight size={13} />}
+                          <span>{compareIds.includes(trail._id) ? 'Na lista' : 'Comparar'}</span>
+                        </button>
                       </div>
                     )}
                   </div>
@@ -449,6 +493,144 @@ const TrailCatalog = () => {
           </>
         )}
       </div>
+
+      {/* Floating Side-by-Side Comparison Dock */}
+      {compareIds.length > 0 && (
+        <div className="compare-dock-bar">
+          <div className="compare-dock-info">
+            <ArrowLeftRight size={16} />
+            <span>
+              <strong>{compareIds.length}/3</strong> trilhas selecionadas para comparar
+            </span>
+          </div>
+          <div className="compare-dock-actions">
+            <button
+              type="button"
+              className="btn btn-primary btn-sm"
+              onClick={() => setShowCompareModal(true)}
+              disabled={compareIds.length < 2}
+            >
+              Comparar Agora
+            </button>
+            <button
+              type="button"
+              className="compare-clear-btn"
+              onClick={() => setCompareIds([])}
+              aria-label="Limpar seleção"
+            >
+              <X size={15} />
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Side-by-Side Trail Comparator Modal */}
+      {showCompareModal && comparedTrails.length >= 2 && (
+        <div className="compare-modal-backdrop" onClick={() => setShowCompareModal(false)}>
+          <div className="compare-modal-card" onClick={(e) => e.stopPropagation()}>
+            <div className="compare-modal-head">
+              <h2>
+                <ArrowLeftRight size={20} /> Comparador de Trilhas &amp; Cachoeiras
+              </h2>
+              <button type="button" className="compare-modal-close" onClick={() => setShowCompareModal(false)}>
+                <X size={18} />
+              </button>
+            </div>
+            <div className="compare-table-wrap">
+              <table className="compare-table">
+                <thead>
+                  <tr>
+                    <th>Critério</th>
+                    {comparedTrails.map((t) => (
+                      <th key={t._id}>
+                        <img
+                          src={t.fotos?.[0] || t.foto_satelite}
+                          alt={t.nome}
+                          className="compare-thumb"
+                        />
+                        <strong>{t.nome}</strong>
+                        <small>{t.localizacao?.municipio}, GO</small>
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Distância</td>
+                    {comparedTrails.map((t) => (
+                      <td key={t._id} className="mono">{t.extensao_km} km</td>
+                    ))}
+                  </tr>
+                  <tr>
+                    <td>Duração</td>
+                    {comparedTrails.map((t) => (
+                      <td key={t._id} className="mono">{t.tempo_estimado_horas}h</td>
+                    ))}
+                  </tr>
+                  <tr>
+                    <td>Desnível</td>
+                    {comparedTrails.map((t) => (
+                      <td key={t._id} className="mono">{t.desnivel_metros} m</td>
+                    ))}
+                  </tr>
+                  <tr>
+                    <td>Dificuldade</td>
+                    {comparedTrails.map((t) => (
+                      <td key={t._id}>
+                        <span className={`badge badge-${getDifficultyColor(t.dificuldade)}`}>
+                          {formatDifficulty(t.dificuldade)}
+                        </span>
+                      </td>
+                    ))}
+                  </tr>
+                  <tr>
+                    <td>Sinal de Celular</td>
+                    {comparedTrails.map((t) => (
+                      <td key={t._id}>{t.seguranca?.nivel_sinal || 'variável'}</td>
+                    ))}
+                  </tr>
+                  <tr>
+                    <td>Melhor Época</td>
+                    {comparedTrails.map((t) => (
+                      <td key={t._id}>{t.clima?.melhor_epoca || 'Ano todo'}</td>
+                    ))}
+                  </tr>
+                  <tr>
+                    <td>
+                      <BedDouble size={14} /> Hospedagem Próxima
+                    </td>
+                    {comparedTrails.map((t) => {
+                      const st = getStaysForTrail(t)[0];
+                      return (
+                        <td key={t._id}>
+                          <strong>{st?.nome || t.localizacao?.municipio}</strong>
+                          <small style={{ display: 'block', color: '#64748b' }}>
+                            {st?.faixaPreco || '$$'} • {st?.distanciaAprox || 'Base urbana'}
+                          </small>
+                        </td>
+                      );
+                    })}
+                  </tr>
+                  <tr>
+                    <td>Ação</td>
+                    {comparedTrails.map((t) => (
+                      <td key={t._id}>
+                        <Link
+                          to={`/trilhas/${t._id}`}
+                          className="btn btn-primary btn-sm"
+                          onClick={() => setShowCompareModal(false)}
+                        >
+                          Abrir Guia
+                        </Link>
+                      </td>
+                    ))}
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

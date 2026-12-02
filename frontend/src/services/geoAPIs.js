@@ -1,4 +1,12 @@
-// Free Zero-Key Geolocation, Satellite Imagery, OSM Discovery & Real-Time Weather APIs for Trilhas de Goias
+// Free Zero-Key Geolocation, Satellite Imagery, OSM Discovery & Real-Time Weather APIs for Trilhas Brasil
+import { GOIAS_MUNICIPALITIES_246 } from '../data/goiasMunicipalities.js';
+
+export const BRASIL_BOUNDS = {
+  minLat: -33.90,
+  maxLat: 5.40,
+  minLng: -74.20,
+  maxLng: -32.20
+};
 
 export const GOIAS_BOUNDS = {
   minLat: -19.50,
@@ -7,47 +15,57 @@ export const GOIAS_BOUNDS = {
   maxLng: -45.90
 };
 
-export const GOIAS_REGIONS = [
-  { id: 'todos', label: 'Todo Goiás', center: [-15.95, -49.25], zoom: 7 },
-  { id: 'veadeiros', label: 'Chapada dos Veadeiros', center: [-14.15, -47.65], zoom: 11 },
-  { id: 'pireneus', label: 'Pirenópolis & Pireneus', center: [-15.82, -48.92], zoom: 11 },
-  { id: 'itiquira', label: 'Formosa & Itiquira', center: [-15.37, -47.46], zoom: 12 },
-  { id: 'terraronca', label: 'Terra Ronca', center: [-13.73, -46.36], zoom: 11 },
-  { id: 'caldas', label: 'Caldas Novas & PESCAN', center: [-17.78, -48.67], zoom: 12 },
-  { id: 'emas', label: 'Parque Nacional das Emas', center: [-18.15, -52.88], zoom: 11 },
-  { id: 'serradourada', label: 'Serra Dourada & Cidade de Goiás', center: [-16.06, -50.14], zoom: 12 },
-  { id: 'goiania', label: 'Goiânia & PEAMP', center: [-16.56, -49.16], zoom: 11 },
-  { id: 'parauna', label: 'Paraúna & Serra das Galés', center: [-16.95, -50.45], zoom: 11 },
-  { id: 'mambai', label: 'Mambaí & Cânions', center: [-14.49, -46.12], zoom: 12 }
+export const BRASIL_REGIONS = [
+  { id: 'todos', label: 'Todo o Brasil (27 Estados)', center: [-14.8, -51.9], zoom: 4.3 },
+  { id: 'corumba', label: 'Salto Corumbá & Corumbá de GO', center: [-15.8697, -48.7798], zoom: 12.6 },
+  { id: 'veadeiros', label: 'Chapada dos Veadeiros (GO)', center: [-14.15, -47.65], zoom: 11 },
+  { id: 'pireneus', label: 'Pirenópolis & Pireneus (GO)', center: [-15.82, -48.92], zoom: 11 },
+  { id: 'diamantina', label: 'Chapada Diamantina (BA)', center: [-12.60, -41.45], zoom: 10.2 },
+  { id: 'canastra', label: 'Serra da Canastra & Capitólio (MG)', center: [-20.45, -46.40], zoom: 10.2 },
+  { id: 'rj_serra', label: 'Serra dos Órgãos, Rio & Ilha Grande (RJ)', center: [-22.72, -43.25], zoom: 9.2 },
+  { id: 'mantiqueira', label: 'Serra da Mantiqueira & Caparaó (SP/MG/ES)', center: [-22.52, -45.10], zoom: 8.8 },
+  { id: 'sul_canions', label: 'Cânions do Sul & Urubici (RS/SC)', center: [-28.85, -49.95], zoom: 9.4 },
+  { id: 'iguacu', label: 'Cataratas do Iguaçu & Serra do Mar (PR)', center: [-25.55, -51.60], zoom: 7.4 },
+  { id: 'jalapao', label: 'Jalapão & Chapada das Mesas (TO/MA)', center: [-9.20, -46.85], zoom: 7.4 },
+  { id: 'lencois', label: 'Lençóis Maranhenses & Nordeste (MA/PE/CE)', center: [-4.50, -40.50], zoom: 6.4 },
+  { id: 'pantanal', label: 'Bonito & Chapada dos Guimarães (MS/MT)', center: [-18.30, -56.10], zoom: 6.8 },
+  { id: 'amazonia', label: 'Amazônia, Neblina & Monte Roraima (AM/RR/PA)', center: [-0.80, -60.50], zoom: 5.5 },
+  { id: 'itiquira', label: 'Formosa & Salto do Itiquira (GO)', center: [-15.37, -47.46], zoom: 12 },
+  { id: 'terraronca', label: 'Terra Ronca & Mambaí (GO)', center: [-13.73, -46.36], zoom: 11 },
+  { id: 'caldas', label: 'Caldas Novas & PESCAN (GO)', center: [-17.78, -48.67], zoom: 12 },
+  { id: 'emas', label: 'Parque Nacional das Emas (GO)', center: [-18.15, -52.88], zoom: 11 },
+  { id: 'goiania', label: 'Goiânia & Serra Dourada (GO)', center: [-16.35, -49.65], zoom: 9.5 }
 ];
+
+export const GOIAS_REGIONS = BRASIL_REGIONS;
 
 export const MAP_LAYERS = {
   google_hybrid: {
     id: 'google_hybrid',
-    label: 'Google Satélite Híbrido',
-    shortLabel: 'Satélite Híbrido',
-    url: 'https://mt{s}.google.com/vt/lyrs=y&x={x}&y={y}&z={z}',
+    label: 'Google Satélite Híbrido HD',
+    shortLabel: 'Satélite HD',
+    url: 'https://mt{s}.google.com/vt/lyrs=y&scale=2&x={x}&y={y}&z={z}',
     subdomains: ['0', '1', '2', '3'],
     attribution: '&copy; Google Maps Satellite',
-    maxZoom: 20
+    maxZoom: 18
   },
   google_sat: {
     id: 'google_sat',
-    label: 'Google Earth Satélite',
+    label: 'Google Earth Satélite HD',
     shortLabel: 'Google Earth',
-    url: 'https://mt{s}.google.com/vt/lyrs=s&x={x}&y={y}&z={z}',
+    url: 'https://mt{s}.google.com/vt/lyrs=s&scale=2&x={x}&y={y}&z={z}',
     subdomains: ['0', '1', '2', '3'],
     attribution: '&copy; Google Satellite Imagery',
-    maxZoom: 20
+    maxZoom: 18
   },
   esri_sat: {
     id: 'esri_sat',
-    label: 'Esri Maxar Satélite',
+    label: 'Esri Maxar Satélite HD',
     shortLabel: 'Esri Satélite',
     url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
     labelsUrl: 'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',
     attribution: '&copy; Esri, Maxar, Earthstar Geographics',
-    maxZoom: 19
+    maxZoom: 18
   },
   topo: {
     id: 'topo',
@@ -63,7 +81,7 @@ export const MAP_LAYERS = {
     shortLabel: 'OSM Padrão',
     url: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
     attribution: '&copy; OpenStreetMap contributors',
-    maxZoom: 19
+    maxZoom: 18
   }
 };
 
@@ -97,10 +115,10 @@ export function haversineDistanceKm(lat1, lng1, lat2, lng2) {
   return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
-export function getSatelliteSnapshotUrl(lat, lng, delta = 0.012, width = 800, height = 450) {
+export function getSatelliteSnapshotUrl(lat, lng, delta = 0.028, width = 960, height = 540) {
   const safeLat = Number(lat) || -14.1318;
   const safeLng = Number(lng) || -47.5186;
-  const d = Number(delta) || 0.012;
+  const d = Math.max(Number(delta) || 0.028, 0.018);
   const lngRatio = 1.65;
   const minLng = (safeLng - d * lngRatio).toFixed(5);
   const minLat = (safeLat - d).toFixed(5);
@@ -125,23 +143,18 @@ export function getGoogleStreetViewUrl(lat, lng) {
   return `https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${Number(lat).toFixed(5)},${Number(lng).toFixed(5)}`;
 }
 
-export function isInsideGoias(lat, lng, stateStr = '') {
+export function isInsideBrazil(lat, lng) {
   if (!Number.isFinite(lat) || !Number.isFinite(lng)) return false;
-  if (
-    lat < GOIAS_BOUNDS.minLat ||
-    lat > GOIAS_BOUNDS.maxLat ||
-    lng < GOIAS_BOUNDS.minLng ||
-    lng > GOIAS_BOUNDS.maxLng
-  ) {
-    return false;
-  }
-  const s = (stateStr || '').toLowerCase();
-  if (!s) return true;
-  if (s.includes('goiás') || s.includes('goias')) return true;
-  if (/(distrito federal|minas gerais|tocantins|mato grosso|bahia|são paulo)/.test(s)) {
-    return false;
-  }
-  return true;
+  return (
+    lat >= BRASIL_BOUNDS.minLat &&
+    lat <= BRASIL_BOUNDS.maxLat &&
+    lng >= BRASIL_BOUNDS.minLng &&
+    lng <= BRASIL_BOUNDS.maxLng
+  );
+}
+
+export function isInsideGoias(lat, lng) {
+  return isInsideBrazil(lat, lng);
 }
 
 async function fetchWithTimeout(url, options = {}, timeoutMs = 8000) {
@@ -181,59 +194,8 @@ export function persistLiveTrails(newTrails = []) {
 }
 
 export async function fetchGoiasMunicipalities() {
-  try {
-    const cachedRaw = localStorage.getItem(IBGE_MUNS_KEY);
-    if (cachedRaw) {
-      const cached = JSON.parse(cachedRaw);
-      if (Array.isArray(cached.names) && cached.names.length >= 200 && Date.now() - cached.ts < 7 * 86400000) {
-        return cached.names;
-      }
-    }
-  } catch {
-    // ignore cache read errors
-  }
-
-  try {
-    const res = await fetchWithTimeout(
-      'https://servicodados.ibge.gov.br/api/v1/localidades/estados/52/municipios',
-      {},
-      10000
-    );
-    if (!res.ok) throw new Error(`IBGE HTTP ${res.status}`);
-    const data = await res.json();
-    const names = data.map((m) => m.nome).filter(Boolean).sort((a, b) => a.localeCompare(b, 'pt-BR'));
-    try {
-      localStorage.setItem(IBGE_MUNS_KEY, JSON.stringify({ ts: Date.now(), names }));
-    } catch {
-      // ignore storage quota errors
-    }
-    return names;
-  } catch {
-    return [
-      'Alto Paraíso de Goiás',
-      'Anápolis',
-      'Caldas Novas',
-      'Cavalcante',
-      'Cidade de Goiás',
-      'Cocalzinho de Goiás',
-      'Colinas do Sul',
-      'Corumbá de Goiás',
-      'Cristalina',
-      'Formosa',
-      'Goiânia',
-      'Jaraguá',
-      'Mambaí',
-      'Mineiros',
-      'Mossâmedes',
-      'Niquelândia',
-      'Paraúna',
-      'Pirenópolis',
-      'Rio Quente',
-      "São João d'Aliança",
-      'São Domingos',
-      'Serranópolis'
-    ];
-  }
+  // Official 246 municipalities of Goias (IBGE) bundled locally — instant load & zero browser CORS errors
+  return GOIAS_MUNICIPALITIES_246;
 }
 
 function classifyOsmItem(tags = {}) {
@@ -391,19 +353,19 @@ export async function searchLiveGoiasPlaces(query = '', municipio = '') {
   const searches = [];
 
   if (cleanQuery) {
-    searches.push(`${cleanQuery}${cleanMun ? ` ${cleanMun}` : ''} Goiás`);
+    searches.push(`${cleanQuery}${cleanMun ? ` ${cleanMun}` : ''} Brasil`);
   }
   if (cleanMun && !cleanQuery) {
-    searches.push(`cachoeira ${cleanMun} Goiás`);
-    searches.push(`trilha ${cleanMun} Goiás`);
-    searches.push(`parque serra mirante ${cleanMun} Goiás`);
+    searches.push(`cachoeira ${cleanMun} Brasil`);
+    searches.push(`trilha ${cleanMun} Brasil`);
+    searches.push(`parque serra mirante ${cleanMun} Brasil`);
   }
   if (!cleanQuery && !cleanMun) {
-    searches.push('cachoeira Goiás');
-    searches.push('trilha parque Goiás');
+    searches.push('cachoeira parque nacional Brasil');
+    searches.push('trilha serra Brasil');
   }
 
-  const bbox = `${GOIAS_BOUNDS.minLng},${GOIAS_BOUNDS.minLat},${GOIAS_BOUNDS.maxLng},${GOIAS_BOUNDS.maxLat}`;
+  const bbox = `${BRASIL_BOUNDS.minLng},${BRASIL_BOUNDS.minLat},${BRASIL_BOUNDS.maxLng},${BRASIL_BOUNDS.maxLat}`;
   const settled = await Promise.allSettled(
     searches.slice(0, 3).map(async (q) => {
       const url = `https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&bbox=${bbox}&limit=18&lang=default`;
@@ -473,10 +435,10 @@ async function queryOverpassBounds(south, west, north, east) {
 }
 
 export async function discoverLiveTrailsInBounds(bounds) {
-  const s = Math.max(bounds.south, GOIAS_BOUNDS.minLat);
-  const w = Math.max(bounds.west, GOIAS_BOUNDS.minLng);
-  const n = Math.min(bounds.north, GOIAS_BOUNDS.maxLat);
-  const e = Math.min(bounds.east, GOIAS_BOUNDS.maxLng);
+  const s = Math.max(bounds.south, BRASIL_BOUNDS.minLat);
+  const w = Math.max(bounds.west, BRASIL_BOUNDS.minLng);
+  const n = Math.min(bounds.north, BRASIL_BOUNDS.maxLat);
+  const e = Math.min(bounds.east, BRASIL_BOUNDS.maxLng);
 
   const centerLat = ((s + n) / 2).toFixed(4);
   const centerLng = ((w + e) / 2).toFixed(4);
@@ -869,4 +831,89 @@ export async function detectUserLocationLive() {
     city: 'Goiânia, GO (padrão)',
     source: 'default'
   };
+}
+
+/**
+ * Live zero-key OpenStreetMap Overpass lookup for real nearby accommodations
+ * (pousadas, hotéis, chalés, campings, hostels) around a waterfall or trail coordinate.
+ */
+export async function fetchNearbyStaysOSM(lat, lng, radiusMeters = 18000) {
+  if (!Number.isFinite(lat) || !Number.isFinite(lng)) return [];
+  const cacheKey = `tg_osm_stays_${lat.toFixed(2)}_${lng.toFixed(2)}`;
+  try {
+    const cached = sessionStorage.getItem(cacheKey);
+    if (cached) {
+      const parsed = JSON.parse(cached);
+      if (Date.now() - parsed.ts < 30 * 60 * 1000) return parsed.data;
+    }
+  } catch {
+    // ignore storage errors
+  }
+
+  const query = `[out:json][timeout:10];(node["tourism"~"hotel|guest_house|camp_site|chalet|hostel|motel"](around:${radiusMeters},${lat.toFixed(5)},${lng.toFixed(5)});way["tourism"~"hotel|guest_house|camp_site|chalet|hostel"](around:${radiusMeters},${lat.toFixed(5)},${lng.toFixed(5)}););out center 18;`;
+
+  const typeMap = {
+    hotel: 'Hotel',
+    guest_house: 'Pousada',
+    camp_site: 'Camping',
+    chalet: 'Chalé',
+    hostel: 'Hostel',
+    motel: 'Hospedagem'
+  };
+
+  for (const endpoint of OVERPASS_MIRRORS.slice(0, 2)) {
+    try {
+      const res = await fetchWithTimeout(
+        endpoint,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: `data=${encodeURIComponent(query)}`
+        },
+        7500
+      );
+      if (!res.ok) continue;
+      const json = await res.json();
+      const elements = Array.isArray(json.elements) ? json.elements : [];
+      const seen = new Set();
+      const stays = elements
+        .map((el) => {
+          const tags = el.tags || {};
+          const name = (tags.name || '').trim();
+          if (!name) return null;
+          const norm = name.toLowerCase();
+          if (seen.has(norm)) return null;
+          seen.add(norm);
+          const elLat = el.lat ?? el.center?.lat;
+          const elLng = el.lon ?? el.center?.lon;
+          if (!Number.isFinite(elLat) || !Number.isFinite(elLng)) return null;
+          const distKm = Number(haversineDistanceKm(lat, lng, elLat, elLng).toFixed(1));
+          return {
+            id: `osm-stay-${el.id}`,
+            nome: name,
+            tipoLabel: typeMap[tags.tourism] || 'Hospedagem',
+            distKm,
+            lat: elLat,
+            lng: elLng,
+            phone: tags.phone || tags['contact:phone'] || tags['contact:whatsapp'] || '',
+            website: tags.website || tags['contact:website'] || '',
+            city: tags['addr:city'] || ''
+          };
+        })
+        .filter(Boolean)
+        .sort((a, b) => a.distKm - b.distKm)
+        .slice(0, 8);
+
+      try {
+        sessionStorage.setItem(cacheKey, JSON.stringify({ ts: Date.now(), data: stays }));
+      } catch {
+        // ignore storage errors
+      }
+      return stays;
+    } catch {
+      // try next Overpass mirror
+    }
+  }
+
+  return [];
 }

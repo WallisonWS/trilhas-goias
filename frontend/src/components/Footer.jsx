@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import {
+  Backpack,
   Compass,
   Globe,
   Map as MapIcon,
@@ -13,12 +14,14 @@ import {
 import './Footer.css';
 
 const REGION_LINKS = [
-  { id: 'veadeiros', label: 'Chapada dos Veadeiros' },
-  { id: 'pireneus', label: 'Pirenópolis & Pireneus' },
-  { id: 'itiquira', label: 'Formosa & Salto do Itiquira' },
-  { id: 'terraronca', label: 'Parque de Terra Ronca' },
-  { id: 'caldas', label: 'Serra de Caldas Novas' },
-  { id: 'emas', label: 'Parque Nacional das Emas' }
+  { id: 'corumba', label: 'Salto Corumbá & Corumbá (GO)' },
+  { id: 'veadeiros', label: 'Chapada dos Veadeiros (GO)' },
+  { id: 'diamantina', label: 'Chapada Diamantina (BA)' },
+  { id: 'canastra', label: 'Serra da Canastra & Capitólio (MG)' },
+  { id: 'rj_serra', label: 'Serra dos Órgãos & Ilha Grande (RJ)' },
+  { id: 'sul_canions', label: 'Cânions do Sul & Urubici (RS/SC)' },
+  { id: 'iguacu', label: 'Cataratas do Iguaçu (PR)' },
+  { id: 'jalapao', label: 'Jalapão & Lençóis (TO/MA)' }
 ];
 
 const Footer = () => {
@@ -31,16 +34,16 @@ const Footer = () => {
               <Compass size={20} strokeWidth={2.1} />
             </span>
             <div>
-              <strong>Trilhas de Goiás</strong>
-              <span>Cerrado Earth 3D &amp; Guia Aberto</span>
+              <strong>Trilhas Brasil</strong>
+              <span>Brasil Earth 3D &amp; Guia Nacional</span>
             </div>
           </Link>
           <p className="footer-desc">
-            Plataforma aberta de ecoturismo e navegação para todo o estado de Goiás: trilhas reais, relevo 3D Copernicus/Terrarium, fotos verificadas e captura aérea de satélite.
+            Plataforma aberta de ecoturismo e navegação 3D para todos os 27 estados do Brasil: trilhas reais, cachoeiras, hospedagens próximas, relevo Copernicus DEM e fotos verificadas.
           </p>
           <div className="footer-apis-pill">
             <Satellite size={14} />
-            <span>Dados abertos: IBGE • OSM Overpass • MapLibre 3D • MET Norway</span>
+            <span>Dados abertos: IBGE • OSM Overpass • MapLibre 3D HD • MET Norway</span>
           </div>
         </div>
 
@@ -60,12 +63,17 @@ const Footer = () => {
           <ul>
             <li>
               <Link to="/explorar">
-                <Globe size={14} /> Google Earth 3D Goiás
+                <Globe size={14} /> Brasil Earth 3D (Satélite HD)
               </Link>
             </li>
             <li>
               <Link to="/trilhas">
                 <MapIcon size={14} /> Catálogo &amp; Busca Ao Vivo
+              </Link>
+            </li>
+            <li>
+              <Link to="/planejar">
+                <Backpack size={14} /> Planejador de Expedição
               </Link>
             </li>
             <li>
@@ -87,11 +95,11 @@ const Footer = () => {
         </div>
 
         <div className="footer-col">
-          <h4>Resgate em Goiás</h4>
+          <h4>Resgate no Brasil</h4>
           <div className="footer-sos-box">
             <a href="tel:193" className="footer-sos-row">
               <Phone size={14} />
-              <span>Bombeiros GO</span>
+              <span>Corpo de Bombeiros</span>
               <strong className="mono">193</strong>
             </a>
             <a href="tel:192" className="footer-sos-row">
@@ -101,7 +109,7 @@ const Footer = () => {
             </a>
             <a href="tel:190" className="footer-sos-row">
               <Phone size={14} />
-              <span>PM-GO</span>
+              <span>Polícia Militar</span>
               <strong className="mono">190</strong>
             </a>
           </div>
@@ -113,8 +121,8 @@ const Footer = () => {
 
       <div className="footer-bottom">
         <div className="container footer-bottom-inner">
-          <span>© {new Date().getFullYear()} Trilhas de Goiás • Comunidade Aberta do Cerrado</span>
-          <span>246 Municípios de Goiás cobertos via API IBGE &amp; OpenStreetMap</span>
+          <span>© {new Date().getFullYear()} Trilhas Brasil • Comunidade Aberta de Ecoturismo</span>
+          <span>27 Estados &amp; 5.570 Municípios do Brasil via OpenStreetMap &amp; IBGE</span>
         </div>
       </div>
     </footer>

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import {
+  Backpack,
   Compass,
   Crown,
   Globe,
@@ -14,6 +15,7 @@ import {
   X
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import AmbientSoundToggle from './AmbientSoundToggle';
 import './Navbar.css';
 
 const Navbar = () => {
@@ -37,19 +39,22 @@ const Navbar = () => {
             <Compass size={20} strokeWidth={2.1} />
           </span>
           <span className="brand-wordmark">
-            <span className="brand-text">Trilhas de Goiás</span>
-            <span className="brand-sub">CERRADO EARTH 3D</span>
+            <span className="brand-text">Trilhas Brasil</span>
+            <span className="brand-sub">BRASIL EARTH 3D • 27 UFs</span>
           </span>
         </Link>
 
-        <button
-          type="button"
-          className="mobile-menu-toggle"
-          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          aria-label={mobileMenuOpen ? 'Fechar menu' : 'Abrir menu'}
-        >
-          {mobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
-        </button>
+        <div className="mobile-header-controls">
+          <AmbientSoundToggle compact />
+          <button
+            type="button"
+            className="mobile-menu-toggle"
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            aria-label={mobileMenuOpen ? 'Fechar menu' : 'Abrir menu'}
+          >
+            {mobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
+          </button>
+        </div>
 
         <nav className={`navbar-menu ${mobileMenuOpen ? 'active' : ''}`} aria-label="Navegação principal">
           <div className="navbar-links">
@@ -60,6 +65,10 @@ const Navbar = () => {
             <NavLink to="/trilhas" className="nav-link" onClick={closeMenu}>
               <MapIcon size={16} strokeWidth={1.9} />
               <span>Trilhas</span>
+            </NavLink>
+            <NavLink to="/planejar" className="nav-link" onClick={closeMenu}>
+              <Backpack size={16} strokeWidth={1.9} />
+              <span>Planejar</span>
             </NavLink>
             <NavLink to="/gravar" className="nav-link" onClick={closeMenu}>
               <Radio size={16} strokeWidth={1.9} />
@@ -76,6 +85,7 @@ const Navbar = () => {
           </div>
 
           <div className="navbar-actions">
+            <AmbientSoundToggle compact className="desktop-sound-toggle" />
             <NavLink to="/premium" className="nav-link nav-pro-link" onClick={closeMenu}>
               <Crown size={15} strokeWidth={2} />
               <span>PRO</span>

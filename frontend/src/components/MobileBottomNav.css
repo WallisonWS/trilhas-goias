@@ -1,0 +1,67 @@
+.mobile-bottom-nav {
+  display: none;
+}
+
+@media (max-width: 820px) {
+  .mobile-bottom-nav {
+    position: fixed;
+    left: 10px;
+    right: 10px;
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    z-index: 1080;
+    height: 62px;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    align-items: center;
+    background: rgba(6, 19, 12, 0.94);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(52, 211, 153, 0.24);
+    border-radius: 18px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.48);
+    padding: 0 4px;
+  }
+
+  .mbn-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    color: #94a3b8;
+    font-size: 0.67rem;
+    font-weight: 600;
+    padding: 6px 2px;
+    border-radius: 12px;
+    text-decoration: none;
+    transition: all 0.2s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .mbn-item.active {
+    color: #6ee7b7;
+    background: rgba(16, 185, 129, 0.18);
+  }
+
+  .mbn-item.mbn-featured.active,
+  .mbn-item.mbn-featured:hover {
+    color: #ffffff;
+    background: linear-gradient(135deg, #10b981, #059669);
+  }
+
+  .mbn-item.mbn-sos {
+    color: #fca5a5;
+  }
+
+  .mbn-item.mbn-sos.active {
+    background: rgba(220, 38, 38, 0.85);
+    color: #ffffff;
+  }
+
+  /* Leave room at bottom of scrollable pages for mobile dock */
+  .page,
+  .home,
+  .trail-details-advanced {
+    padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+  }
+}

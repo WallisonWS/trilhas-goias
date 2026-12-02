@@ -5,7 +5,10 @@ import { LineChart, Line, AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip,
 import { motion } from 'framer-motion';
 import {
   AlertTriangle,
+  BadgeCheck,
+  BedDouble,
   Camera,
+  CheckCircle2,
   Clock,
   CloudSun,
   Compass,
@@ -17,6 +20,7 @@ import {
   Heart,
   Info,
   MapPin,
+  Megaphone,
   Mountain,
   Navigation,
   Phone,
@@ -32,14 +36,22 @@ import {
   Wind
 } from 'lucide-react';
 import { formatDifficulty } from '../components/CategoryIcon';
+import PartnerStayModal from '../components/PartnerStayModal';
 import { trailAPI, reviewAPI } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { GOIAS_TRAILS, buildGPXXml, triggerGPXDownload } from '../data/goiasTrailsData';
+import {
+  STAY_TYPE_LABELS,
+  getBookingSearchUrl,
+  getGoogleMapsStaysSearchUrl,
+  getStaysForTrail
+} from '../data/goiasStaysData';
 import {
   MAP_LAYERS,
   WAYMARKED_HIKING_OVERLAY,
   detectUserLocationLive,
   fetchFootRouteOSRM,
+  fetchNearbyStaysOSM,
   fetchNearbyWikimediaPhotos,
   fetchRealtimeElevationProfile,
   fetchRealtimeWeather,
@@ -59,6 +71,10 @@ const TrailDetailsAdvanced = () => {
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('overview');
   const [isFavorite, setIsFavorite] = useState(false);
+  const [isCompleted, setIsCompleted] = useState(false);
+  const [osmStays, setOsmStays] = useState([]);
+  const [loadingOsmStays, setLoadingOsmStays] = useState(false);
+  const [partnerModalOpen, setPartnerModalOpen] = useState(false);
 
   const [elevationData, setElevationData] = useState([]);
   const [elevationStats, setElevationStats] = useState({
@@ -85,8 +101,11 @@ const TrailDetailsAdvanced = () => {
     try {
       const favs = JSON.parse(localStorage.getItem('tg_favorites') || '[]');
       setIsFavorite(favs.includes(id));
+      const done = JSON.parse(localStorage.getItem('tg_completed_trails') || '[]');
+      setIsCompleted(done.includes(id));
     } catch {
       setIsFavorite(false);
+      setIsCompleted(false);
     }
   }, [id]);
 
@@ -112,6 +131,11 @@ const TrailDetailsAdvanced = () => {
         fetchNearbyWikimediaPhotos(lat, lng, tData.nome)
           .then((pics) => setWikimediaPhotos(pics))
           .catch(() => {});
+        setLoadingOsmStays(true);
+        fetchNearbyStaysOSM(lat, lng, 20000)
+          .then((stays) => setOsmStays(stays))
+          .catch(() => setOsmStays([]))
+          .finally(() => setLoadingOsmStays(false));
         fetchRealtimeElevationProfile(pts, tData.desnivel_metros, tData.extensao_km)
           .then((profile) => {
             setElevationData(profile.points);
@@ -149,6 +173,18 @@ const TrailDetailsAdvanced = () => {
       const favs = JSON.parse(localStorage.getItem('tg_favorites') || '[]');
       const updated = next ? Array.from(new Set([...favs, id])) : favs.filter((f) => f !== id);
       localStorage.setItem('tg_favorites', JSON.stringify(updated));
+    } catch {
+      // Ignore storage errors
+    }
+  };
+
+  const handleToggleCompleted = () => {
+    const next = !isCompleted;
+    setIsCompleted(next);
+    try {
+      const done = JSON.parse(localStorage.getItem('tg_completed_trails') || '[]');
+      const updated = next ? Array.from(new Set([...done, id])) : done.filter((d) => d !== id);
+      localStorage.setItem('tg_completed_trails', JSON.stringify(updated));
     } catch {
       // Ignore storage errors
     }
@@ -251,6 +287,7 @@ const TrailDetailsAdvanced = () => {
     .slice(0, 3);
 
   const shareText = encodeURIComponent(`Confira a trilha ${trail.nome} em Goiás: ${window.location.href}`);
+  const recommendedStays = getStaysForTrail(trail);
 
   return (
     <div className="trail-details-advanced">
@@ -337,6 +374,13 @@ const TrailDetailsAdvanced = () => {
               <Link to={`/trilhas/${trail._id}/mapa`} className="btn btn-primary btn-lg">
                 <Play size={16} /> Iniciar Trilha (Mapa)
               </Link>
+              <button
+                type="button"
+                className={`btn btn-lg ${isCompleted ? 'btn-completed-checkin' : 'btn-outline'}`}
+                onClick={handleToggleCompleted}
+              >
+                <CheckCircle2 size={16} /> {isCompleted ? 'Trilha Concluída!' : 'Fiz esta Trilha'}
+              </button>
               <button type="button" className="btn btn-outline btn-lg" onClick={handleDownloadGPX}>
                 <Download size={16} /> Baixar GPX
               </button>
@@ -410,6 +454,13 @@ const TrailDetailsAdvanced = () => {
                   onClick={() => setActiveTab('photos')}
                 >
                   Fotos &amp; Satélite ({(trail.fotos?.length || 0) + wikimediaPhotos.length})
+                </button>
+                <button
+                  type="button"
+                  className={`tab ${activeTab === 'stays' ? 'active' : ''}`}
+                  onClick={() => setActiveTab('stays')}
+                >
+                  Hospedagens ({recommendedStays.length + osmStays.length})
                 </button>
                 <button
                   type="button"
@@ -558,6 +609,53 @@ const TrailDetailsAdvanced = () => {
                         </div>
                       </div>
                     )}
+
+                    {/* Quick Preview of Nearby Stays right inside Overview */}
+                    <div className="card stays-overview-card">
+                      <div className="stays-overview-head">
+                        <div>
+                          <h2>
+                            <BedDouble size={20} /> Onde Ficar Perto de {trail.nome}
+                          </h2>
+                          <p>Pousadas, chalés e campings próximos em {trail.localizacao.municipio} e região</p>
+                        </div>
+                        <button
+                          type="button"
+                          className="btn btn-primary btn-sm"
+                          onClick={() => setActiveTab('stays')}
+                        >
+                          Ver Todas ({recommendedStays.length + osmStays.length})
+                        </button>
+                      </div>
+                      <div className="stays-mini-grid">
+                        {recommendedStays.slice(0, 2).map((stay) => (
+                          <div key={stay.id} className="stay-mini-card">
+                            <div className="stay-mini-top-row">
+                              <span className="stay-badge-type">{STAY_TYPE_LABELS[stay.tipo] || stay.tipo}</span>
+                              <span className="stay-badge-price mono">{stay.faixaPreco}</span>
+                            </div>
+                            <h4>{stay.nome}</h4>
+                            <p>{stay.distanciaAprox}</p>
+                            <div className="stay-mini-links">
+                              <a
+                                href={getGoogleMapsStaysSearchUrl(stay.googleMapsQuery, lat, lng)}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                              >
+                                <ExternalLink size={13} /> Google Maps
+                              </a>
+                              <a
+                                href={getBookingSearchUrl(stay.bookingQuery || trail.localizacao.municipio)}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                              >
+                                <BedDouble size={13} /> Ver Diárias
+                              </a>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
                   </motion.div>
                 )}
 
@@ -788,6 +886,142 @@ const TrailDetailsAdvanced = () => {
                   </motion.div>
                 )}
 
+                {activeTab === 'stays' && (
+                  <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="stays-tab-content">
+                    <div className="card">
+                      <div className="stays-tab-header">
+                        <div>
+                          <h2>
+                            <BedDouble size={22} /> Hospedagens, Pousadas e Campings Próximos
+                          </h2>
+                          <p>
+                            Opções recomendadas para visitar <strong>{trail.nome}</strong> em{' '}
+                            {trail.localizacao.municipio}, {trail.localizacao.estado || 'GO'}
+                          </p>
+                        </div>
+                        <a
+                          href={getGoogleMapsStaysSearchUrl(trail.nome, lat, lng)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="btn btn-primary btn-sm"
+                        >
+                          <MapPin size={15} /> Mapa de Pousadas no Google
+                        </a>
+                      </div>
+
+                      <div className="stays-cards-list">
+                        {recommendedStays.map((stay) => (
+                          <div key={stay.id} className="stay-detail-card">
+                            <div className="stay-detail-top">
+                              <span className="stay-badge-type">{STAY_TYPE_LABELS[stay.tipo] || stay.tipo}</span>
+                              {stay.destaqueParceiro && (
+                                <span className="stay-partner-pill">
+                                  <BadgeCheck size={13} /> {stay.destaqueParceiro}
+                                </span>
+                              )}
+                              <span className="stay-badge-price mono">{stay.faixaPreco}</span>
+                            </div>
+                            <h3>{stay.nome}</h3>
+                            <p className="stay-detail-loc">
+                              <MapPin size={14} /> {stay.municipio}, {stay.estado || trail.localizacao.estado || 'GO'} • {stay.distanciaAprox}
+                            </p>
+                            <ul className="stay-detail-bullets">
+                              {stay.destaques.map((item, idx) => (
+                                <li key={idx}>{item}</li>
+                              ))}
+                            </ul>
+                            <div className="stay-detail-actions">
+                              <a
+                                href={getGoogleMapsStaysSearchUrl(stay.googleMapsQuery)}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="btn btn-primary btn-sm"
+                              >
+                                <ExternalLink size={14} /> Fotos &amp; Avaliações no Maps
+                              </a>
+                              <a
+                                href={getBookingSearchUrl(stay.bookingQuery || trail.localizacao.municipio)}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="btn btn-outline btn-sm stay-secondary-btn"
+                              >
+                                <BedDouble size={14} /> Consultar Diárias
+                              </a>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Live OpenStreetMap Nearby Stays (Real Coordinates!) */}
+                    <div className="card">
+                      <h2>
+                        <Globe size={20} /> Pousadas &amp; Campings Reais no Raio de 20 km (OpenStreetMap Ao Vivo)
+                      </h2>
+                      {loadingOsmStays ? (
+                        <p className="stay-osm-hint">Buscando hospedagens próximas às coordenadas GPS...</p>
+                      ) : osmStays.length === 0 ? (
+                        <p className="stay-osm-hint">
+                          Esta trilha fica em área preservada rural — use o botão acima para consultar todas as pousadas em{' '}
+                          {trail.localizacao.municipio} no Google Maps.
+                        </p>
+                      ) : (
+                        <div className="osm-stays-grid">
+                          {osmStays.map((s) => (
+                            <div key={s.id} className="osm-stay-row">
+                              <div>
+                                <span className="stay-badge-type">{s.tipoLabel}</span>
+                                <strong>{s.nome}</strong>
+                                <small className="mono">Aprox. {s.distKm} km da cachoeira/trilha</small>
+                              </div>
+                              <div className="osm-stay-links">
+                                <a
+                                  href={getGoogleMapsDirUrl(s.lat, s.lng)}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="btn btn-outline btn-sm stay-secondary-btn"
+                                >
+                                  <Navigation size={13} /> Rota
+                                </a>
+                                {s.website && (
+                                  <a
+                                    href={s.website.startsWith('http') ? s.website : `https://${s.website}`}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="btn btn-primary btn-sm"
+                                  >
+                                    Site
+                                  </a>
+                                )}
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Partner Lead-Gen Banner for Local Pousadas & Campings */}
+                    <div className="partner-cta-banner">
+                      <div>
+                        <span className="partner-cta-eyebrow">
+                          <Megaphone size={13} /> Para Pousadas, Chalés, Hotéis &amp; Campings
+                        </span>
+                        <h3>Tem uma hospedagem perto de {trail.nome}?</h3>
+                        <p>
+                          Apareça no topo desta página e no mapa 3D com selo verificado e link direto para o seu WhatsApp de reservas — sem intermediários.
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        className="btn btn-primary"
+                        onClick={() => setPartnerModalOpen(true)}
+                      >
+                        <Megaphone size={16} /> Anunciar minha Hospedagem
+                      </button>
+                    </div>
+                  </motion.div>
+                )}
+
                 {activeTab === 'reviews' && (
                   <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="reviews-content">
                     <div className="reviews-header">
@@ -990,8 +1224,39 @@ const TrailDetailsAdvanced = () => {
                 </div>
               </div>
 
+              <div className="card sidebar-card sidebar-stays-card">
+                <h3>
+                  <BedDouble size={18} /> Onde Ficar Perto
+                </h3>
+                {recommendedStays[0] && (
+                  <div className="sidebar-stay-preview">
+                    <strong>{recommendedStays[0].nome}</strong>
+                    <span>
+                      {STAY_TYPE_LABELS[recommendedStays[0].tipo]} • {recommendedStays[0].faixaPreco} •{' '}
+                      {recommendedStays[0].distanciaAprox}
+                    </span>
+                    <div className="sidebar-stay-btns">
+                      <button
+                        type="button"
+                        className="btn btn-primary btn-sm"
+                        onClick={() => setActiveTab('stays')}
+                      >
+                        Ver Hospedagens
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn-outline btn-sm stay-secondary-btn"
+                        onClick={() => setPartnerModalOpen(true)}
+                      >
+                        Anunciar Aqui
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+
               <div className="card sidebar-card">
-                <h3>Outras Trilhas em Goiás</h3>
+                <h3>Outras Trilhas no Brasil</h3>
                 <div className="similar-trails">
                   {similarTrails.map((sim) => (
                     <Link key={sim._id} to={`/trilhas/${sim._id}`} className="similar-trail-item">
@@ -1028,6 +1293,12 @@ const TrailDetailsAdvanced = () => {
           </div>
         </div>
       </div>
+      <PartnerStayModal
+        isOpen={partnerModalOpen}
+        onClose={() => setPartnerModalOpen(false)}
+        defaultTrailName={trail.nome}
+        defaultCity={trail.localizacao.municipio}
+      />
     </div>
   );
 };

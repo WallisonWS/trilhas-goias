@@ -95,7 +95,7 @@ const Emergency = () => {
   const mapsLink = `https://www.google.com/maps?q=${coords.lat},${coords.lng}`;
   const trailObj = trails.find((t) => t._id === selectedTrail);
   const whatsappText = encodeURIComponent(
-    `ALERTA SOS (Trilhas de Goiás) - Tipo: ${incidentType}. Trilha: ${trailObj?.nome || 'Cerrado GO'}. Localização GPS: ${coords.lat}, ${coords.lng} (${mapsLink}). ${message ? `Obs: ${message}` : ''}`
+    `ALERTA SOS (Trilhas Brasil) - Tipo: ${incidentType}. Trilha: ${trailObj?.nome || 'Brasil'}. Localização GPS: ${coords.lat}, ${coords.lng} (${mapsLink}). ${message ? `Obs: ${message}` : ''}`
   );
 
   const handleCopyCoords = async () => {

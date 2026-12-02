@@ -1,25 +1,26 @@
-# Trilhas de Goiás
+# Trilhas Brasil — Google Earth 3D HD, Cachoeiras & Hospedagens
 
-Aplicação web e API para explorar trilhas em **todo o estado de Goiás** (Chapada dos Veadeiros, Pirenópolis, Itiquira, Terra Ronca, Caldas Novas, Parque Nacional das Emas, Serra Dourada, Goiânia, Paraúna, Mambaí e Serra da Mesa) com **topografia 3D em Three.js**, **imagens reais de satélite (Google Maps / Google Earth / Esri Maxar)**, busca OSM em tempo real nos **246 municípios do IBGE**, gravação GPS `.gpx` e sistema SOS.
+Plataforma web e mobile-first para explorar **trilhas, cachoeiras, parques nacionais, cavernas e pousadas em todos os 27 estados do Brasil** (com curadoria aprofundada em **Goiás / Salto Corumbá / Chapada dos Veadeiros** + **Chapada Diamantina**, **Serra da Canastra**, **Capitólio**, **Serra dos Órgãos**, **Ilha Grande**, **Mantiqueira**, **Caparaó**, **Cânions do Sul**, **Cataratas do Iguaçu**, **Jalapão**, **Lençóis Maranhenses**, **Bonito**, **Fernando de Noronha** e **Amazônia**).
 
 - **Aplicação Web ao Vivo:** https://wallisonws.github.io/trilhas-goias/
-- **Modo Híbrido (Online + Local-First):** opera com APIs geográficas abertas sem necessidade de chave de API e com armazenamento local ou backend Node.js/Express/MongoDB.
+- **Modo Híbrido (Online + Local-First):** opera 100% no navegador com APIs geográficas abertas sem necessidade de chave de API, além de backend opcional Node.js/Express/MongoDB.
 
 ---
 
-## Funcionalidades & APIs Gratuitas Integradas
+## Principais Recursos & Tecnologia 3D
 
-- **Hero Topográfico 3D (`Three.js`):** relevo procedural da Chapada e do Cerrado em WebGL com rota GPS luminosa animada e marcadores interativos.
-- **Explorador 3D Estilo Google Earth (`/explorar`):** motor WebGL **MapLibre GL JS + AWS Terrarium DEM 3D**, giro 360°, câmera cinemática, camadas **Google Earth Híbrido**, **Google Satélite**, **Esri Maxar HD**, **OpenTopoMap** e painel intuitivo com **56+ trilhas curadas** de todo Goiás.
-- **Catálogo em Tempo Real (`/trilhas`, `/trilhas/:id`, `/trilhas/:id/mapa`):** paginado com filtros por categoria, busca OSM via **Photon + Overpass** em todos os **246 municípios do IBGE** e fotos reais geotagueadas via **Wikimedia Commons**.
-- **Clima, Altimetria DEM e Rota a Pé (`MET Norway + Open-Meteo + OSRM`):** temperatura, umidade e alertas de cabeça d’água/seca ao vivo, perfil de elevação real Copernicus DEM 90m e roteamento pedonal OSRM.
-- **Gravador GPS (`/gravar`), Emergência SOS (`/emergencia`), Fórum (`/forum`) e Perfil (`/perfil`):** exportação `.gpx` offline, envio rápido de coordenadas SOS via WhatsApp (`193`, `192`, `190`, `ICMBio`) e relatos da comunidade.
+- **Gráficos 3D Realistas (`Three.js` PBR + ACESFilmic):** terreno procedural suave de alta resolução com texturas de rocha/vegetação, estratos em paredões, rio reflexivo, cachoeira volumétrica animada, nuvens, sol/lua dinâmicos (`Amanhecer` / `Pôr do Sol` / `Noite`) e **Som Ambiente do Cerrado** (Web Audio API).
+- **Explorador 3D Estilo Google Earth (`/explorar`):** motor WebGL **MapLibre GL JS v6 + AWS Terrarium DEM 3D + Hillshade Sombreado**, tiles **Google Satélite Retina HD (`scale=2`)**, **Esri Maxar HD**, exagero altimétrico `1x/2x/3x`, **Modo Cinema**, **Tour Aéreo 3D Narrado (10 paradas pelo Brasil)**, filtro por Estado (27 UFs) e perfil altimétrico DEM instantâneo.
+- **Super Imersivo para Celular:** dock flutuante nativo (`MobileBottomNav`), bottom-sheet expansível no mapa 3D, carrosséis touch-snap horizontais, `100dvh` + `safe-area-inset` e controles compactos por ícones.
+- **Hospedagens Perto de Cada Cachoeira + Parceiros:** pousadas, chalés, hotéis fazenda e eco-campings curados por destino + descoberta ao vivo via **OpenStreetMap Overpass** em um raio de 20 km + fluxo **"Anuncie sua Hospedagem"** para atrair negócios locais.
+- **Planejador de Expedição (`/planejar`):** gerador de roteiros multi-dia pelo Brasil, calculadora de tempo/água/calorias (**Regra de Naismith**) e checklist de mochila salvo automaticamente.
+- **Catálogo Nacional (`/trilhas`) & Passaporte (`/perfil`):** **183+ trilhas curadas nos 27 estados** com fotos reais verificadas, comparador lado a lado (até 3 trilhas), busca OSM ao vivo nos **5.570 municípios do Brasil**, check-in no **Passaporte Trilhas Brasil**, gravador GPS `.gpx` e Central **SOS**.
 
 ---
 
 ## Como Rodar Localmente
 
-### Frontend (React + Vite + Three.js + Leaflet)
+### Frontend (React + Vite + Three.js + MapLibre GL v6 + Leaflet)
 ```bash
 cd frontend
 npm install
@@ -41,7 +42,7 @@ npm run dev
 ```text
 trilhas-goias/
 ├── backend/     # API REST Express + proxy /api/geo + Socket.io + MongoDB
-├── frontend/    # Aplicação React + Vite + Three.js + Leaflet + Recharts
+├── frontend/    # Aplicação React + Vite + Three.js + MapLibre 3D + Leaflet
 └── docs/        # Build estático publicado no GitHub Pages
 ```
 
