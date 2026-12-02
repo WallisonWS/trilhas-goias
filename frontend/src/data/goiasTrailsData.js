@@ -1,5 +1,5 @@
-// Authentic 56-trail Goias dataset (all macro-regions) + verified real Goias Wikimedia/Satellite imagery
-import { getSatelliteSnapshotUrl } from '../services/geoAPIs';
+// Authentic 88-trail Goias dataset (all macro-regions) + verified location-specific Wikimedia/Satellite HD imagery
+import { getSatelliteSnapshotUrl } from '../services/geoAPIs.js';
 
 export const REAL_PHOTOS = {
   chapada1:
@@ -14,40 +14,126 @@ export const REAL_PHOTOS = {
     'https://thumb.wikimedia.org/wikipedia/commons/thumb/5/58/Parque_Nacional_Chapada_dos_Veadeiros_Patr%C3%ADcia_Varella_Amorim_18.jpg/960px-Parque_Nacional_Chapada_dos_Veadeiros_Patr%C3%ADcia_Varella_Amorim_18.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
   chapada6:
     'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/63/Parque_Nacional_da_Chapada_dos_Veadeiros_-_Alvaro_Menezes_%285%29.jpg/960px-Parque_Nacional_da_Chapada_dos_Veadeiros_-_Alvaro_Menezes_%285%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
+  sertaoZen:
+    'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ec/Parque_Nacional_da_Chapada_dos_Veadeiros_Yago_Qui%C3%B1ones_Triana_%2801%29.jpg/960px-Parque_Nacional_da_Chapada_dos_Veadeiros_Yago_Qui%C3%B1ones_Triana_%2801%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
+  salto120:
+    'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/83/Chapada_dos_Veadeiros%2C_akvofalo_120_m.jpg/960px-Chapada_dos_Veadeiros%2C_akvofalo_120_m.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
+  corredeiras:
+    'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/16/Chapada_dos_Veadeiros%2C_rapidoj_de_Rio_Preto.jpg/960px-Chapada_dos_Veadeiros%2C_rapidoj_de_Rio_Preto.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
+  canion2:
+    'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9b/Canion_Chapada_dos_Veadeiros.JPG/960px-Canion_Chapada_dos_Veadeiros.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
+  cariocas:
+    'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e6/Cachoeira_carioca.JPG/960px-Cachoeira_carioca.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
   valeLua:
     'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6e/Vale_da_Lua%2C_Chapada_dos_Veadeiros%2C_Goi%C3%A1s%2C_Brasil.JPG/960px-Vale_da_Lua%2C_Chapada_dos_Veadeiros%2C_Goi%C3%A1s%2C_Brasil.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
-  santaBarbara:
-    'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1b/Cachoeira_Santa_B%C3%A1rbara_%28Cavalcante%2C_GO%2C_Brasil%29.jpg/960px-Cachoeira_Santa_B%C3%A1rbara_%28Cavalcante%2C_GO%2C_Brasil%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
+  janela:
+    'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4c/Mirante_da_Janela_-_Cachoeira_do_Abismo.jpg/960px-Mirante_da_Janela_-_Cachoeira_do_Abismo.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
   segredo:
     'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6f/Cachoeira_do_Segredo%2C_Chapada_dos_Veadeiros.jpg/960px-Cachoeira_do_Segredo%2C_Chapada_dos_Veadeiros.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
   almecegas:
     'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a4/Cachoeira_Alm%C3%A9cegas.JPG/960px-Cachoeira_Alm%C3%A9cegas.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
+  almecegas2:
+    'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/00/Cachoeira_Alm%C3%A9cegas_2%2C_Chapada_dos_Veadeiros%2C_Goi%C3%A1s%2C_Brasil.JPG/960px-Cachoeira_Alm%C3%A9cegas_2%2C_Chapada_dos_Veadeiros%2C_Goi%C3%A1s%2C_Brasil.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
+  saoBento:
+    'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/32/Cachoeira_S%C3%A3o_Bento_-_panoramio.jpg/960px-Cachoeira_S%C3%A3o_Bento_-_panoramio.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
+  loquinhas:
+    'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2f/Loquinhas_em_Alto_Paraiso.jpg/960px-Loquinhas_em_Alto_Paraiso.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
+  cachoeiraCristais2:
+    'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/71/Cachoeira_dos_Cristais.JPG/500px-Cachoeira_dos_Cristais.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
+  cristais:
+    'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0d/Flores_na_Cachoeira_dos_Cristais.jpg/960px-Flores_na_Cachoeira_dos_Cristais.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
+  macaquinhos:
+    'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3c/Vista_Cachoeira_dos_Macaquinhos.jpg/960px-Vista_Cachoeira_dos_Macaquinhos.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
+  couros:
+    'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e3/Cataratas_dos_couros_%28Debaixo%29.JPG/960px-Cataratas_dos_couros_%28Debaixo%29.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
+  santaBarbara:
+    'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1b/Cachoeira_Santa_B%C3%A1rbara_%28Cavalcante%2C_GO%2C_Brasil%29.jpg/960px-Cachoeira_Santa_B%C3%A1rbara_%28Cavalcante%2C_GO%2C_Brasil%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
+  capivara:
+    'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f6/Cachoeira_Capivara_%28Cavalcante%2C_GO%2C_Brasil%29.jpg/960px-Cachoeira_Capivara_%28Cavalcante%2C_GO%2C_Brasil%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
+  prata:
+    'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c9/Cachoeira_Rei_do_Prata%2C_a_70_Km_de_Cavalcante_GO.jpg/960px-Cachoeira_Rei_do_Prata%2C_a_70_Km_de_Cavalcante_GO.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
+  cavalcanteChapada:
+    'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6d/Parque_Nacional_da_Chapada_dos_Veadeiros_Miguelsjacob_%2805%29.jpg/960px-Parque_Nacional_da_Chapada_dos_Veadeiros_Miguelsjacob_%2805%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
+  pocoEncantado2:
+    'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d5/Cachoeira_Po%C3%A7o_Encantado_-_Chapada_dos_Veadeiros.JPG/960px-Cachoeira_Po%C3%A7o_Encantado_-_Chapada_dos_Veadeiros.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
   pireneus:
     'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/66/Morro_cabeludo_-_Parque_dos_Pireneus_-_Piren%C3%B3polis_-_Goi%C3%A1s_01.jpg/960px-Morro_cabeludo_-_Parque_dos_Pireneus_-_Piren%C3%B3polis_-_Goi%C3%A1s_01.jpg?utm_source=pt.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
   abade:
     'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ea/Augusto_Miranda_Cachoeira_Abade_Pirenopolis_GO_%2840823359742%29.jpg/960px-Augusto_Miranda_Cachoeira_Abade_Pirenopolis_GO_%2840823359742%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
+  rosario:
+    'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/66/Cachoeira_do_Ros%C3%A1rio%2C_Piren%C3%B3polis%2C_setembro_de_2026_%283%29.jpg/960px-Cachoeira_do_Ros%C3%A1rio%2C_Piren%C3%B3polis%2C_setembro_de_2026_%283%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
+  santaMaria:
+    'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2a/Reserva_Particular_do_Patrim%C3%B4nio_Natural_Fazenda_Gleba_Vargem_Grande_I_-_Liu_Id%C3%A1rraga_Orozco_%2849%29.jpg/960px-Reserva_Particular_do_Patrim%C3%B4nio_Natural_Fazenda_Gleba_Vargem_Grande_I_-_Liu_Id%C3%A1rraga_Orozco_%2849%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
+  lazaro:
+    'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/09/Cachoeira_do_Lazaro_-_Piren%C3%B3polis.JPG/960px-Cachoeira_do_Lazaro_-_Piren%C3%B3polis.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
+  meiaLua:
+    'https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5e/Augusto_Miranda_Cachoeira_Meia_Lua_Usina_Pirenopolis_GO_%2839054864440%29.jpg/960px-Augusto_Miranda_Cachoeira_Meia_Lua_Usina_Pirenopolis_GO_%2839054864440%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
+  bonsucesso:
+    'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6d/Cachoeira_A%C3%A7ude_-_Fazenda_Bonsucesso_-_Piren%C3%B3polis.jpg/960px-Cachoeira_A%C3%A7ude_-_Fazenda_Bonsucesso_-_Piren%C3%B3polis.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
+  dragoes:
+    'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/Cachoeira_Nuvens_do_Dragao.jpg/960px-Cachoeira_Nuvens_do_Dragao.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
+  vagafogo:
+    'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f4/Augusto_Miranda_Santuario_Vagafogo_Pirenopolis_GO_%2840156021314%29.jpg/960px-Augusto_Miranda_Santuario_Vagafogo_Pirenopolis_GO_%2840156021314%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
   corumba:
     'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/45/Cachoeira_Clube_Salto_do_Corumba-Corumba_GO.jpg/960px-Cachoeira_Clube_Salto_do_Corumba-Corumba_GO.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
+  corumbaCachoeira:
+    'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/91/Cachoeira_do_salto%3B_cidade_de_corumb%C3%A1_de_goi%C3%A1s_%28GO%29.jpg/960px-Cachoeira_do_salto%3B_cidade_de_corumb%C3%A1_de_goi%C3%A1s_%28GO%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
   itiquira:
     'https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5f/ITIQUIRA-GO_01.JPG/960px-ITIQUIRA-GO_01.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
+  buracoAraras:
+    'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/96/Augusto_Miranda_Buraco_Araras_Formosa_GO_%2840864358281%29.jpg/960px-Augusto_Miranda_Buraco_Araras_Formosa_GO_%2840864358281%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
+  bisnau:
+    'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6e/Cachoeira_bisnau014.jpg/500px-Cachoeira_bisnau014.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
+  cristalina:
+    'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b2/Pedra_Chap%C3%A9u_do_Sol.JPG/960px-Pedra_Chap%C3%A9u_do_Sol.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
   terraRonca:
     'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f4/Catedral_II.jpg/960px-Catedral_II.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
+  terraRonca1:
+    'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ce/Caverna_Terra_Ronca_II_-_2.JPG/960px-Caverna_Terra_Ronca_II_-_2.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
+  angelica:
+    'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/11/Macri_terra_ronca_1.JPG/960px-Macri_terra_ronca_1.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
+  cavernaSaoMateus:
+    'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bb/Sal%C3%A3o_das_Agulhas_Caverna_S%C3%A3o_Mateus.jpg/960px-Sal%C3%A3o_das_Agulhas_Caverna_S%C3%A3o_Mateus.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
+  funilMambai:
+    'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/63/Cachoeira_do_Funil%2C_Mamba%C3%AD%2C_Goi%C3%A1s.jpg/960px-Cachoeira_do_Funil%2C_Mamba%C3%AD%2C_Goi%C3%A1s.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
+  mambai:
+    'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/95/Mamba%C3%AD%2C_Cachoeira_do_Alem%C3%A3o.jpg/960px-Mamba%C3%AD%2C_Cachoeira_do_Alem%C3%A3o.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
   serraDourada:
     'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0f/Paisagem_da_Serra_Dourada.jpg/960px-Paisagem_da_Serra_Dourada.jpg?utm_source=pt.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
+  serraDouradaPedra:
+    'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ed/Serra_Dourada_-_GO.jpg/960px-Serra_Dourada_-_GO.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
+  cidadeGoias:
+    'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/81/Serra_dourada_franciellyfpm_02.jpg/960px-Serra_dourada_franciellyfpm_02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
   caldasNovas:
     'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/da/Cachoeiracaldas.JPG/960px-Cachoeiracaldas.JPG?utm_source=pt.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
   caldasCerrado:
     'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/79/Parque_Estadual_da_Serra_de_Caldas_Novas_Kmlosguimaraes_%2813%29.jpg/960px-Parque_Estadual_da_Serra_de_Caldas_Novas_Kmlosguimaraes_%2813%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
+  serraCaldasVista:
+    'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/16/PE_da_Serra_de_Caldas_Novas_-_Corel2403%28001%29.jpg/500px-PE_da_Serra_de_Caldas_Novas_-_Corel2403%28001%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
+  lagoaSanta:
+    'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c7/1994_Lagoa_Santa_-_GO_-_panoramio.jpg/960px-1994_Lagoa_Santa_-_GO_-_panoramio.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
   emas:
     'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8c/Araras_Pq_Emas.JPG/960px-Araras_Pq_Emas.JPG?utm_source=pt.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
   peamp:
     'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/94/Parque_Estadual_Altamiro_de_Moura_Pacheco.jpg/960px-Parque_Estadual_Altamiro_de_Moura_Pacheco.jpg?utm_source=pt.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
+  goianiaParque:
+    'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/15/LeandroMoura_Parque_Vaca_Brava_Goiania_GO_%2840647190065%29.jpg/960px-LeandroMoura_Parque_Vaca_Brava_Goiania_GO_%2840647190065%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
+  anapolis:
+    'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/62/Parque_Ambiental_Ipiranga_1.jpg/960px-Parque_Ambiental_Ipiranga_1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
   jaragua:
     'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b3/Jaragu%C3%A1_-_elianedecastro_%2811%29.jpg/960px-Jaragu%C3%A1_-_elianedecastro_%2811%29.jpg?utm_source=pt.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
   serraDaMesa:
     'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e3/Lago_da_Serra_da_Mesa.jpg/960px-Lago_da_Serra_da_Mesa.jpg?utm_source=pt.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
+  aruana:
+    'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c0/AugustoMiranda_Rio_Araguaia_Aruana_GO_%2826088774777%29.jpg/960px-AugustoMiranda_Rio_Araguaia_Aruana_GO_%2826088774777%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
+  bananal:
+    'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8f/Rio_Araguaia_1.jpg/960px-Rio_Araguaia_1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
   parauna:
-    'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ea/Para%C3%BAna_-_State_of_Goi%C3%A1s%2C_Brazil_-_panoramio.jpg/960px-Para%C3%BAna_-_State_of_Goi%C3%A1s%2C_Brazil_-_panoramio.jpg?utm_source=pt.wikipedia.org&utm_campaign=api&utm_content=thumbnail'
+    'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ea/Para%C3%BAna_-_State_of_Goi%C3%A1s%2C_Brazil_-_panoramio.jpg/960px-Para%C3%BAna_-_State_of_Goi%C3%A1s%2C_Brazil_-_panoramio.jpg?utm_source=pt.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
+  pontePedraGo:
+    'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d4/Ponte_de_Pedra_II%2C_Para%C3%BAna-GO_-_panoramio.jpg/960px-Ponte_de_Pedra_II%2C_Para%C3%BAna-GO_-_panoramio.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
+  iporaGo:
+    'https://thumb.wikimedia.org/wikipedia/commons/thumb/5/51/Lago_P%C3%B4r_do_Sol_-_02_-_Ipor%C3%A1_-_Go_-_panoramio.jpg/960px-Lago_P%C3%B4r_do_Sol_-_02_-_Ipor%C3%A1_-_Go_-_panoramio.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail'
 };
 
 function makeTrail({
@@ -66,7 +152,7 @@ function makeTrail({
   extensao_km = 5.0,
   desnivel_metros = 180,
   tempo_estimado_horas = 2.5,
-  fotos = [REAL_PHOTOS.chapada1, REAL_PHOTOS.chapada2],
+  fotos = [],
   caminho_veadeiros = false,
   setor_caminho = regiao,
   nivel_sinal = 'fraco',
@@ -158,7 +244,7 @@ function makeTrail({
 }
 
 const RAW_GOIAS_TRAILS = [
-  // ================= CHAPADA DOS VEADEIROS (17) =================
+  // ================= CHAPADA DOS VEADEIROS (26) =================
   makeTrail({
     id: 'sertao-zen',
     nome: 'Sertão Zen',
@@ -187,7 +273,7 @@ const RAW_GOIAS_TRAILS = [
     desnivel_metros: 340,
     tempo_estimado_horas: 6,
     nivel_sinal: 'sem_sinal',
-    fotos: [REAL_PHOTOS.chapada1, REAL_PHOTOS.chapada2],
+    fotos: [REAL_PHOTOS.sertaoZen, REAL_PHOTOS.chapada1, REAL_PHOTOS.chapada2],
     caminho_veadeiros: true,
     pontos_apoio: [{ tipo: 'guia', nome: 'ACVVP — Condutores Alto Paraíso', contato: '(62) 99999-0001', coordenadas: { type: 'Point', coordinates: [-47.5186, -14.1318] }, descricao: 'Guias credenciados para travessias na Chapada' }],
     rating: 4.9,
@@ -222,7 +308,7 @@ const RAW_GOIAS_TRAILS = [
     extensao_km: 10.0,
     desnivel_metros: 380,
     tempo_estimado_horas: 4.5,
-    fotos: [REAL_PHOTOS.chapada3, REAL_PHOTOS.chapada5],
+    fotos: [REAL_PHOTOS.salto120, REAL_PHOTOS.corredeiras, REAL_PHOTOS.chapada5],
     caminho_veadeiros: true,
     rating: 4.9,
     reviews: 289,
@@ -249,7 +335,7 @@ const RAW_GOIAS_TRAILS = [
     extensao_km: 2.2,
     desnivel_metros: 65,
     tempo_estimado_horas: 1.5,
-    fotos: [REAL_PHOTOS.valeLua, REAL_PHOTOS.chapada4],
+    fotos: [REAL_PHOTOS.valeLua],
     caminho_veadeiros: true,
     riscos: ['Cabeça d’água em chuvas na cabeceira', 'Rochas lisas'],
     rating: 4.9,
@@ -279,7 +365,7 @@ const RAW_GOIAS_TRAILS = [
     desnivel_metros: 210,
     tempo_estimado_horas: 5.0,
     nivel_sinal: 'sem_sinal',
-    fotos: [REAL_PHOTOS.chapada6, REAL_PHOTOS.chapada2],
+    fotos: [REAL_PHOTOS.canion2, REAL_PHOTOS.cariocas],
     caminho_veadeiros: true,
     rating: 4.8,
     reviews: 215,
@@ -308,7 +394,7 @@ const RAW_GOIAS_TRAILS = [
     desnivel_metros: 490,
     tempo_estimado_horas: 4.0,
     nivel_sinal: 'moderado',
-    fotos: [REAL_PHOTOS.chapada2, REAL_PHOTOS.chapada1],
+    fotos: [REAL_PHOTOS.janela],
     caminho_veadeiros: true,
     rating: 4.8,
     reviews: 178,
@@ -338,7 +424,7 @@ const RAW_GOIAS_TRAILS = [
     desnivel_metros: 680,
     tempo_estimado_horas: 12.0,
     nivel_sinal: 'sem_sinal',
-    fotos: [REAL_PHOTOS.chapada5, REAL_PHOTOS.chapada3],
+    fotos: [REAL_PHOTOS.chapada5, REAL_PHOTOS.corredeiras, REAL_PHOTOS.chapada6],
     caminho_veadeiros: true,
     rating: 5.0,
     reviews: 68,
@@ -365,7 +451,7 @@ const RAW_GOIAS_TRAILS = [
     desnivel_metros: 260,
     tempo_estimado_horas: 5.0,
     nivel_sinal: 'sem_sinal',
-    fotos: [REAL_PHOTOS.segredo, REAL_PHOTOS.chapada5],
+    fotos: [REAL_PHOTOS.segredo],
     caminho_veadeiros: true,
     rating: 4.9,
     reviews: 230,
@@ -374,7 +460,7 @@ const RAW_GOIAS_TRAILS = [
   }),
   makeTrail({
     id: 'cachoeira-almecegas',
-    nome: 'Cachoeiras Almécegas I, II e São Bento',
+    nome: 'Cachoeiras Almécegas I e II',
     categoria: 'cachoeira',
     descricao:
       'Complexo icônico na Fazenda São Bento com queda em cortina d’água de 45 metros, poço fundo esmeralda e mirante panorâmico.',
@@ -390,12 +476,34 @@ const RAW_GOIAS_TRAILS = [
     extensao_km: 4.5,
     desnivel_metros: 185,
     tempo_estimado_horas: 2.5,
-    fotos: [REAL_PHOTOS.almecegas, REAL_PHOTOS.chapada1],
+    fotos: [REAL_PHOTOS.almecegas, REAL_PHOTOS.almecegas2],
     caminho_veadeiros: true,
     rating: 4.8,
     reviews: 295,
     popularidade: 93,
     conclusoes: 890
+  }),
+  makeTrail({
+    id: 'cachoeira-sao-bento-veadeiros',
+    nome: 'Cachoeira São Bento (Fazenda São Bento)',
+    categoria: 'cachoeira',
+    descricao:
+      'Acesso curto e poço amplo e profundo muito apreciado para natação e saltos seguros às margens da GO-239 rumo a São Jorge.',
+    municipio: 'Alto Paraíso de Goiás',
+    regiao: 'Chapada dos Veadeiros',
+    lat: -14.1605,
+    lng: -47.5902,
+    dificuldade: 'facil',
+    extensao_km: 1.6,
+    desnivel_metros: 35,
+    tempo_estimado_horas: 1.0,
+    nivel_sinal: 'bom',
+    fotos: [REAL_PHOTOS.saoBento],
+    caminho_veadeiros: true,
+    rating: 4.8,
+    reviews: 245,
+    popularidade: 91,
+    conclusoes: 910
   }),
   makeTrail({
     id: 'circuito-loquinhas',
@@ -412,7 +520,7 @@ const RAW_GOIAS_TRAILS = [
     desnivel_metros: 60,
     tempo_estimado_horas: 2.0,
     nivel_sinal: 'bom',
-    fotos: [REAL_PHOTOS.chapada4, REAL_PHOTOS.almecegas],
+    fotos: [REAL_PHOTOS.loquinhas],
     caminho_veadeiros: true,
     rating: 4.8,
     reviews: 340,
@@ -434,12 +542,33 @@ const RAW_GOIAS_TRAILS = [
     desnivel_metros: 95,
     tempo_estimado_horas: 2.5,
     nivel_sinal: 'bom',
-    fotos: [REAL_PHOTOS.chapada3, REAL_PHOTOS.chapada6],
+    fotos: [REAL_PHOTOS.cachoeiraCristais2, REAL_PHOTOS.cristais],
     caminho_veadeiros: true,
     rating: 4.7,
     reviews: 210,
     popularidade: 89,
     conclusoes: 720
+  }),
+  makeTrail({
+    id: 'cachoeira-dos-macaquinhos',
+    nome: 'Complexo Cachoeira dos Macaquinhos',
+    categoria: 'cachoeira',
+    descricao:
+      'Conjunto de dez quedas em sequência pelo cânion do Rio Macaquinhos, acessível por estrada cênica ao sudeste de Alto Paraíso.',
+    municipio: 'Alto Paraíso de Goiás',
+    regiao: 'Chapada dos Veadeiros',
+    lat: -14.2314,
+    lng: -47.4285,
+    extensao_km: 6.4,
+    desnivel_metros: 230,
+    tempo_estimado_horas: 3.5,
+    nivel_sinal: 'sem_sinal',
+    fotos: [REAL_PHOTOS.macaquinhos],
+    caminho_veadeiros: true,
+    rating: 4.9,
+    reviews: 175,
+    popularidade: 92,
+    conclusoes: 460
   }),
   makeTrail({
     id: 'santa-barbara-kalunga',
@@ -461,7 +590,7 @@ const RAW_GOIAS_TRAILS = [
     extensao_km: 4.5,
     desnivel_metros: 110,
     tempo_estimado_horas: 2.5,
-    fotos: [REAL_PHOTOS.santaBarbara, REAL_PHOTOS.chapada3],
+    fotos: [REAL_PHOTOS.santaBarbara, REAL_PHOTOS.cavalcanteChapada],
     rating: 5.0,
     reviews: 364,
     popularidade: 97,
@@ -480,7 +609,7 @@ const RAW_GOIAS_TRAILS = [
     extensao_km: 6.2,
     desnivel_metros: 210,
     tempo_estimado_horas: 3.5,
-    fotos: [REAL_PHOTOS.santaBarbara, REAL_PHOTOS.chapada2],
+    fotos: [REAL_PHOTOS.capivara],
     rating: 4.9,
     reviews: 198,
     popularidade: 92,
@@ -501,7 +630,7 @@ const RAW_GOIAS_TRAILS = [
     desnivel_metros: 350,
     tempo_estimado_horas: 6.0,
     nivel_sinal: 'sem_sinal',
-    fotos: [REAL_PHOTOS.chapada6, REAL_PHOTOS.santaBarbara],
+    fotos: [REAL_PHOTOS.prata],
     rating: 4.9,
     reviews: 145,
     popularidade: 91,
@@ -522,7 +651,7 @@ const RAW_GOIAS_TRAILS = [
     desnivel_metros: 50,
     tempo_estimado_horas: 1.5,
     nivel_sinal: 'bom',
-    fotos: [REAL_PHOTOS.chapada1, REAL_PHOTOS.almecegas],
+    fotos: [REAL_PHOTOS.pocoEncantado2],
     caminho_veadeiros: true,
     rating: 4.7,
     reviews: 210,
@@ -549,7 +678,7 @@ const RAW_GOIAS_TRAILS = [
     desnivel_metros: 210,
     tempo_estimado_horas: 3.5,
     nivel_sinal: 'sem_sinal',
-    fotos: [REAL_PHOTOS.chapada4, REAL_PHOTOS.chapada6],
+    fotos: [REAL_PHOTOS.couros],
     rating: 4.9,
     reviews: 184,
     popularidade: 92,
@@ -568,7 +697,6 @@ const RAW_GOIAS_TRAILS = [
     extensao_km: 3.6,
     desnivel_metros: 145,
     tempo_estimado_horas: 2.0,
-    fotos: [REAL_PHOTOS.itiquira, REAL_PHOTOS.chapada5],
     rating: 4.8,
     reviews: 132,
     popularidade: 90,
@@ -587,14 +715,142 @@ const RAW_GOIAS_TRAILS = [
     extensao_km: 7.0,
     desnivel_metros: 240,
     tempo_estimado_horas: 3.5,
-    fotos: [REAL_PHOTOS.chapada2, REAL_PHOTOS.valeLua],
     rating: 4.8,
     reviews: 96,
     popularidade: 87,
     conclusoes: 260
   }),
+  makeTrail({
+    id: 'cachoeira-anjos-arcanjos',
+    nome: 'Cachoeira dos Anjos e Arcanjos',
+    categoria: 'cachoeira',
+    descricao:
+      'Quedas gêmeas em cânion estreito no Povoado do Moinho, um dos primeiros vilarejos históricos de Alto Paraíso de Goiás.',
+    municipio: 'Alto Paraíso de Goiás',
+    regiao: 'Chapada dos Veadeiros — Moinho',
+    lat: -14.2335,
+    lng: -47.4982,
+    extensao_km: 3.4,
+    desnivel_metros: 130,
+    tempo_estimado_horas: 2.0,
+    rating: 4.8,
+    reviews: 112,
+    popularidade: 87,
+    conclusoes: 320
+  }),
+  makeTrail({
+    id: 'cachoeira-cordovil-esmeralda',
+    nome: 'Cachoeiras do Cordovil, Poço Esmeralda e Rodeador',
+    categoria: 'cachoeira',
+    descricao:
+      'Trilha arborizada a partir do setor Fazenda Volta da Serra revelando três poços verde-esmeralda em formações quartzíticas.',
+    municipio: 'Alto Paraíso de Goiás',
+    regiao: 'Chapada dos Veadeiros',
+    lat: -14.1292,
+    lng: -47.6245,
+    extensao_km: 6.5,
+    desnivel_metros: 185,
+    tempo_estimado_horas: 3.0,
+    rating: 4.8,
+    reviews: 94,
+    popularidade: 86,
+    conclusoes: 265
+  }),
+  makeTrail({
+    id: 'cachoeira-simao-correia',
+    nome: 'Cachoeira Simão Correia',
+    categoria: 'cachoeira',
+    descricao:
+      'Paredão de queda livre com acesso por trilha em cerrado preservado próxima ao entroncamento entre Alto Paraíso e Cavalcante.',
+    municipio: 'Alto Paraíso de Goiás',
+    regiao: 'Chapada dos Veadeiros',
+    lat: -14.0725,
+    lng: -47.4288,
+    extensao_km: 5.0,
+    desnivel_metros: 195,
+    tempo_estimado_horas: 2.5,
+    rating: 4.7,
+    reviews: 62,
+    popularidade: 82,
+    conclusoes: 180
+  }),
+  makeTrail({
+    id: 'cachoeira-agua-fria-veadeiros',
+    nome: 'Cachoeira de Água Fria (Alto Paraíso)',
+    categoria: 'cachoeira',
+    descricao:
+      'Queda imponente visível do topo da Chapada próxima à estrada entre Alto Paraíso e São Jorge.',
+    municipio: 'Alto Paraíso de Goiás',
+    regiao: 'Chapada dos Veadeiros',
+    lat: -14.1205,
+    lng: -47.5592,
+    extensao_km: 4.8,
+    desnivel_metros: 210,
+    tempo_estimado_horas: 2.5,
+    rating: 4.7,
+    reviews: 78,
+    popularidade: 84,
+    conclusoes: 220
+  }),
+  makeTrail({
+    id: 'cachoeira-ave-maria-curriola',
+    nome: 'Cachoeiras Ave Maria e Curriola',
+    categoria: 'cachoeira',
+    descricao:
+      'Duas quedas isoladas de águas claras em Cavalcante dentro de áreas preservadas da Serra de Santana.',
+    municipio: 'Cavalcante',
+    regiao: 'Chapada dos Veadeiros — Cavalcante',
+    lat: -13.7825,
+    lng: -47.4215,
+    extensao_km: 7.5,
+    desnivel_metros: 240,
+    tempo_estimado_horas: 3.5,
+    nivel_sinal: 'sem_sinal',
+    rating: 4.8,
+    reviews: 71,
+    popularidade: 85,
+    conclusoes: 190
+  }),
+  makeTrail({
+    id: 'cachoeira-sao-bartolomeu',
+    nome: 'Cachoeira São Bartolomeu',
+    categoria: 'cachoeira',
+    descricao:
+      'Queda tradicional e ampla prainha de cascalho fino na zona rural de Cavalcante muito procurada para acampamento ecológico.',
+    municipio: 'Cavalcante',
+    regiao: 'Chapada dos Veadeiros — Cavalcante',
+    lat: -13.7652,
+    lng: -47.439,
+    dificuldade: 'facil',
+    extensao_km: 3.0,
+    desnivel_metros: 75,
+    tempo_estimado_horas: 1.5,
+    rating: 4.7,
+    reviews: 89,
+    popularidade: 84,
+    conclusoes: 270
+  }),
+  makeTrail({
+    id: 'cachoeira-das-araras-cavalcante',
+    nome: 'Cachoeira das Araras (Vão do Moleque)',
+    categoria: 'cachoeira',
+    descricao:
+      'Salto selvagem na descida da serra em direção ao Vão do Moleque, ponto de voo constante de araras-canindé.',
+    municipio: 'Cavalcante',
+    regiao: 'Território Kalunga — Cavalcante',
+    lat: -13.5912,
+    lng: -47.3724,
+    extensao_km: 5.8,
+    desnivel_metros: 185,
+    tempo_estimado_horas: 3.0,
+    nivel_sinal: 'sem_sinal',
+    rating: 4.9,
+    reviews: 64,
+    popularidade: 84,
+    conclusoes: 165
+  }),
 
-  // ================= SERRA DOS PIRENEUS & CORUMBÁ (8) =================
+  // ================= SERRA DOS PIRENEUS & CORUMBÁ (14) =================
   makeTrail({
     id: 'pico-dos-pireneus',
     nome: 'Pico dos Pireneus (Parque Estadual)',
@@ -617,7 +873,7 @@ const RAW_GOIAS_TRAILS = [
     desnivel_metros: 210,
     tempo_estimado_horas: 2.0,
     nivel_sinal: 'bom',
-    fotos: [REAL_PHOTOS.pireneus, REAL_PHOTOS.abade],
+    fotos: [REAL_PHOTOS.pireneus],
     rating: 4.8,
     reviews: 204,
     popularidade: 94,
@@ -644,7 +900,7 @@ const RAW_GOIAS_TRAILS = [
     extensao_km: 3.8,
     desnivel_metros: 130,
     tempo_estimado_horas: 2.0,
-    fotos: [REAL_PHOTOS.abade, REAL_PHOTOS.pireneus],
+    fotos: [REAL_PHOTOS.abade],
     rating: 4.9,
     reviews: 312,
     popularidade: 96,
@@ -671,7 +927,7 @@ const RAW_GOIAS_TRAILS = [
     desnivel_metros: 260,
     tempo_estimado_horas: 4.0,
     nivel_sinal: 'sem_sinal',
-    fotos: [REAL_PHOTOS.abade, REAL_PHOTOS.corumba],
+    fotos: [REAL_PHOTOS.dragoes],
     rating: 4.9,
     reviews: 147,
     popularidade: 90,
@@ -682,7 +938,7 @@ const RAW_GOIAS_TRAILS = [
     nome: 'Cachoeiras Santa Maria e do Lázaro',
     categoria: 'cachoeira',
     descricao:
-      'Trilha leve na Reserva Vargem Grande (Pirenópolis) ligando duas das cachoeiras mais fotogênicas e tradicionais da cidade histórica.',
+      'Trilha leve na RPPN Vargem Grande (Pirenópolis) ligando duas das cachoeiras mais fotogênicas e tradicionais da cidade histórica.',
     municipio: 'Pirenópolis',
     regiao: 'Serra dos Pireneus',
     lat: -15.8622,
@@ -692,7 +948,7 @@ const RAW_GOIAS_TRAILS = [
     desnivel_metros: 95,
     tempo_estimado_horas: 2.0,
     nivel_sinal: 'bom',
-    fotos: [REAL_PHOTOS.corumba, REAL_PHOTOS.abade],
+    fotos: [REAL_PHOTOS.lazaro, REAL_PHOTOS.santaMaria],
     rating: 4.8,
     reviews: 274,
     popularidade: 93,
@@ -711,7 +967,7 @@ const RAW_GOIAS_TRAILS = [
     extensao_km: 4.8,
     desnivel_metros: 190,
     tempo_estimado_horas: 3.0,
-    fotos: [REAL_PHOTOS.abade, REAL_PHOTOS.pireneus],
+    fotos: [REAL_PHOTOS.rosario],
     rating: 4.9,
     reviews: 221,
     popularidade: 92,
@@ -732,11 +988,53 @@ const RAW_GOIAS_TRAILS = [
     desnivel_metros: 135,
     tempo_estimado_horas: 2.5,
     nivel_sinal: 'bom',
-    fotos: [REAL_PHOTOS.pireneus, REAL_PHOTOS.corumba],
+    fotos: [REAL_PHOTOS.bonsucesso],
     rating: 4.7,
     reviews: 190,
     popularidade: 89,
     conclusoes: 740
+  }),
+  makeTrail({
+    id: 'cachoeira-meia-lua-usina',
+    nome: 'Cachoeiras da Meia Lua e Usina Velha',
+    categoria: 'cachoeira',
+    descricao:
+      'Trilha rápida no sopé da Serra dos Pireneus com degraus naturais de quartzito por onde a água desliza formando tobogãs cristalinos.',
+    municipio: 'Pirenópolis',
+    regiao: 'Serra dos Pireneus',
+    lat: -15.839,
+    lng: -48.8878,
+    dificuldade: 'facil',
+    extensao_km: 2.5,
+    desnivel_metros: 95,
+    tempo_estimado_horas: 1.5,
+    nivel_sinal: 'bom',
+    fotos: [REAL_PHOTOS.meiaLua],
+    rating: 4.8,
+    reviews: 248,
+    popularidade: 91,
+    conclusoes: 840
+  }),
+  makeTrail({
+    id: 'santuario-vagafogo-pirenopolis',
+    nome: 'Santuário de Vida Silvestre Vagafogo',
+    categoria: 'parque',
+    descricao:
+      'RPPN pioneira em Pirenópolis com trilha suspensa em mata de galeria centenária, ponte pênsil sobre o Córrego Vagafogo e gastronomia do Cerrado.',
+    municipio: 'Pirenópolis',
+    regiao: 'Serra dos Pireneus',
+    lat: -15.8265,
+    lng: -48.9935,
+    dificuldade: 'facil',
+    extensao_km: 1.9,
+    desnivel_metros: 55,
+    tempo_estimado_horas: 1.5,
+    nivel_sinal: 'bom',
+    fotos: [REAL_PHOTOS.vagafogo],
+    rating: 4.8,
+    reviews: 265,
+    popularidade: 90,
+    conclusoes: 890
   }),
   makeTrail({
     id: 'salto-corumba',
@@ -758,7 +1056,7 @@ const RAW_GOIAS_TRAILS = [
     desnivel_metros: 120,
     tempo_estimado_horas: 2.5,
     nivel_sinal: 'bom',
-    fotos: [REAL_PHOTOS.corumba, REAL_PHOTOS.pireneus],
+    fotos: [REAL_PHOTOS.corumba, REAL_PHOTOS.corumbaCachoeira],
     rating: 4.8,
     reviews: 276,
     popularidade: 91,
@@ -777,14 +1075,88 @@ const RAW_GOIAS_TRAILS = [
     extensao_km: 6.5,
     desnivel_metros: 215,
     tempo_estimado_horas: 3.0,
-    fotos: [REAL_PHOTOS.pireneus, REAL_PHOTOS.parauna],
     rating: 4.8,
     reviews: 118,
     popularidade: 88,
     conclusoes: 340
   }),
+  makeTrail({
+    id: 'cachoeira-do-paraiso-pirenopolis',
+    nome: 'Cachoeira do Paraíso (Reserva do Paraíso)',
+    categoria: 'cachoeira',
+    descricao:
+      'Quedas e poços esmeralda em fazenda preservada na saída para o Povoado de Lagolândia, com estrutura familiar e águas rasas.',
+    municipio: 'Pirenópolis',
+    regiao: 'Norte de Pirenópolis',
+    lat: -15.6542,
+    lng: -49.0628,
+    dificuldade: 'facil',
+    extensao_km: 2.4,
+    desnivel_metros: 70,
+    tempo_estimado_horas: 1.5,
+    rating: 4.7,
+    reviews: 152,
+    popularidade: 86,
+    conclusoes: 490
+  }),
+  makeTrail({
+    id: 'cachoeira-do-coqueiro-pirenopolis',
+    nome: 'Cachoeiras do Coqueiro e Garganta',
+    categoria: 'cachoeira',
+    descricao:
+      'Desfiladeiro natural no Córrego do Coqueiro em Pirenópolis com cânion estreito, duchas geladas e poço para nado.',
+    municipio: 'Pirenópolis',
+    regiao: 'Serra dos Pireneus',
+    lat: -15.8548,
+    lng: -48.948,
+    extensao_km: 3.1,
+    desnivel_metros: 105,
+    tempo_estimado_horas: 2.0,
+    rating: 4.7,
+    reviews: 116,
+    popularidade: 85,
+    conclusoes: 380
+  }),
+  makeTrail({
+    id: 'morro-do-frota-pirenopolis',
+    nome: 'Trilha do Morro do Frota (Por do Sol em Piri)',
+    categoria: 'mirante',
+    descricao:
+      'Subida íngreme saindo da cidade histórica de Pirenópolis com vista aérea das igrejas coloniais, Rio das Almas e Serra dos Pireneus.',
+    municipio: 'Pirenópolis',
+    regiao: 'Serra dos Pireneus',
+    lat: -15.8442,
+    lng: -48.9415,
+    tipo: 'mista',
+    extensao_km: 4.6,
+    desnivel_metros: 245,
+    tempo_estimado_horas: 2.0,
+    nivel_sinal: 'bom',
+    rating: 4.8,
+    reviews: 138,
+    popularidade: 88,
+    conclusoes: 510
+  }),
+  makeTrail({
+    id: 'cachoeira-da-bocaina-cocalzinho',
+    nome: 'Cachoeira da Bocaina e Mirante dos Pireneus Leste',
+    categoria: 'cachoeira',
+    descricao:
+      'Queda escondida em Cocalzinho de Goiás pela estrada do Parque dos Pireneus, cercada por cerrado rupestre intacto.',
+    municipio: 'Cocalzinho de Goiás',
+    regiao: 'Leste dos Pireneus — Cocalzinho',
+    lat: -15.7924,
+    lng: -48.7785,
+    extensao_km: 4.0,
+    desnivel_metros: 160,
+    tempo_estimado_horas: 2.5,
+    rating: 4.7,
+    reviews: 74,
+    popularidade: 82,
+    conclusoes: 210
+  }),
 
-  // ================= ENTORNO & PLANALTO CENTRAL (5) =================
+  // ================= ENTORNO & PLANALTO CENTRAL (10) =================
   makeTrail({
     id: 'salto-do-itiquira',
     nome: 'Salto do Itiquira — Mirante e Córregos',
@@ -806,7 +1178,7 @@ const RAW_GOIAS_TRAILS = [
     desnivel_metros: 190,
     tempo_estimado_horas: 2.0,
     nivel_sinal: 'bom',
-    fotos: [REAL_PHOTOS.itiquira, REAL_PHOTOS.chapada3],
+    fotos: [REAL_PHOTOS.itiquira],
     rating: 4.8,
     reviews: 410,
     popularidade: 95,
@@ -825,11 +1197,30 @@ const RAW_GOIAS_TRAILS = [
     extensao_km: 4.6,
     desnivel_metros: 165,
     tempo_estimado_horas: 2.5,
-    fotos: [REAL_PHOTOS.terraRonca, REAL_PHOTOS.itiquira],
+    fotos: [REAL_PHOTOS.buracoAraras],
     rating: 4.8,
     reviews: 95,
     popularidade: 86,
     conclusoes: 270
+  }),
+  makeTrail({
+    id: 'cachoeira-do-bisnau',
+    nome: 'Cachoeira do Bisnau e Lagoa Feia Norte',
+    categoria: 'cachoeira',
+    descricao:
+      'Salto de mais de 100 metros no paredão da Serra do Paranã próximo a Formosa, com vista panorâmica do vale verdejante do Bisnau.',
+    municipio: 'Formosa',
+    regiao: 'Entorno Norte — Formosa',
+    lat: -15.1065,
+    lng: -47.0928,
+    extensao_km: 5.5,
+    desnivel_metros: 215,
+    tempo_estimado_horas: 3.0,
+    fotos: [REAL_PHOTOS.bisnau],
+    rating: 4.8,
+    reviews: 112,
+    popularidade: 87,
+    conclusoes: 310
   }),
   makeTrail({
     id: 'cachoeira-indaia-formosa',
@@ -845,7 +1236,6 @@ const RAW_GOIAS_TRAILS = [
     extensao_km: 3.0,
     desnivel_metros: 90,
     tempo_estimado_horas: 2.0,
-    fotos: [REAL_PHOTOS.itiquira, REAL_PHOTOS.abade],
     rating: 4.7,
     reviews: 78,
     popularidade: 84,
@@ -867,7 +1257,7 @@ const RAW_GOIAS_TRAILS = [
     desnivel_metros: 130,
     tempo_estimado_horas: 2.5,
     nivel_sinal: 'bom',
-    fotos: [REAL_PHOTOS.parauna, REAL_PHOTOS.pireneus],
+    fotos: [REAL_PHOTOS.cristalina],
     rating: 4.7,
     reviews: 109,
     popularidade: 85,
@@ -887,14 +1277,90 @@ const RAW_GOIAS_TRAILS = [
     extensao_km: 8.5,
     desnivel_metros: 220,
     tempo_estimado_horas: 3.5,
-    fotos: [REAL_PHOTOS.chapada2, REAL_PHOTOS.itiquira],
     rating: 4.7,
     reviews: 62,
     popularidade: 82,
     conclusoes: 185
   }),
+  makeTrail({
+    id: 'poco-azul-padre-bernardo',
+    nome: 'Poço Azul de Padre Bernardo (Rio das Pedras)',
+    categoria: 'cachoeira',
+    descricao:
+      'Cânion de águas azul-esverdeadas encravado em fazendas entre Padre Bernardo e Mimoso de Goiás.',
+    municipio: 'Padre Bernardo',
+    regiao: 'Entorno Norte — Padre Bernardo',
+    lat: -15.1742,
+    lng: -48.2735,
+    extensao_km: 4.2,
+    desnivel_metros: 140,
+    tempo_estimado_horas: 2.5,
+    rating: 4.8,
+    reviews: 88,
+    popularidade: 85,
+    conclusoes: 260
+  }),
+  makeTrail({
+    id: 'cachoeira-pedra-caida-alexania',
+    nome: 'Cachoeira da Pedra Caída e Corumbá IV',
+    categoria: 'cachoeira',
+    descricao:
+      'Circuito de aventura e banhos em Alexânia próximo à Serra do Ouro e represamento do Lago Corumbá IV.',
+    municipio: 'Alexânia',
+    regiao: 'Entorno / Corumbá IV',
+    lat: -16.0715,
+    lng: -48.5108,
+    tipo: 'mista',
+    dificuldade: 'facil',
+    extensao_km: 4.8,
+    desnivel_metros: 110,
+    tempo_estimado_horas: 2.0,
+    rating: 4.6,
+    reviews: 67,
+    popularidade: 82,
+    conclusoes: 215
+  }),
+  makeTrail({
+    id: 'cachoeira-do-tororo-cristalina',
+    nome: 'Circuito Rio São Bartolomeu — Cristalina',
+    categoria: 'cachoeira',
+    descricao:
+      'Trilha por campos de quartzito e matas galerias no alto curso do Rio São Bartolomeu ao norte de Cristalina.',
+    municipio: 'Cristalina',
+    regiao: 'Entorno Sul — Cristalina',
+    lat: -16.6124,
+    lng: -47.5418,
+    extensao_km: 6.2,
+    desnivel_metros: 165,
+    tempo_estimado_horas: 3.0,
+    rating: 4.7,
+    reviews: 51,
+    popularidade: 81,
+    conclusoes: 145
+  }),
+  makeTrail({
+    id: 'parque-estadual-descoberto',
+    nome: 'Trilhas do Parque Estadual do Descoberto',
+    categoria: 'parque',
+    descricao:
+      'Unidade de conservação de mananciais e cerrado fechado entre Águas Lindas de Goiás e Santo Antônio do Descoberto.',
+    municipio: 'Águas Lindas de Goiás',
+    regiao: 'Entorno Metropolitano',
+    lat: -15.7924,
+    lng: -48.2485,
+    tipo: 'mista',
+    dificuldade: 'facil',
+    extensao_km: 5.5,
+    desnivel_metros: 115,
+    tempo_estimado_horas: 2.0,
+    nivel_sinal: 'bom',
+    rating: 4.6,
+    reviews: 59,
+    popularidade: 81,
+    conclusoes: 190
+  }),
 
-  // ================= CAVERNAS DO NORDESTE GOIANO (6) =================
+  // ================= CAVERNAS DO NORDESTE GOIANO (10) =================
   makeTrail({
     id: 'caverna-angelica-terra-ronca',
     nome: 'Complexo Caverna Angélica — Terra Ronca',
@@ -915,7 +1381,7 @@ const RAW_GOIAS_TRAILS = [
     desnivel_metros: 140,
     tempo_estimado_horas: 4.0,
     nivel_sinal: 'sem_sinal',
-    fotos: [REAL_PHOTOS.terraRonca, REAL_PHOTOS.chapada4],
+    fotos: [REAL_PHOTOS.angelica, REAL_PHOTOS.terraRonca],
     rating: 4.9,
     reviews: 95,
     popularidade: 89,
@@ -935,7 +1401,7 @@ const RAW_GOIAS_TRAILS = [
     desnivel_metros: 130,
     tempo_estimado_horas: 3.5,
     nivel_sinal: 'sem_sinal',
-    fotos: [REAL_PHOTOS.terraRonca, REAL_PHOTOS.chapada3],
+    fotos: [REAL_PHOTOS.terraRonca, REAL_PHOTOS.terraRonca1],
     rating: 5.0,
     reviews: 164,
     popularidade: 93,
@@ -943,10 +1409,10 @@ const RAW_GOIAS_TRAILS = [
   }),
   makeTrail({
     id: 'caverna-sao-mateus-bernardo',
-    nome: 'Cavernas São Mateus e São Bernardo',
+    nome: 'Caverna São Mateus (Salão das Agulhas)',
     categoria: 'caverna',
     descricao:
-      'Travessia espeleológica avançada cruzando dois rios subterrâneos e o famoso Salão 14 de Julho dentro do complexo Terra Ronca.',
+      'Travessia espeleológica avançada cruzando o Rio São Mateus e o famoso Salão das Agulhas dentro do complexo Terra Ronca.',
     municipio: 'São Domingos',
     regiao: 'Nordeste Goiano — Terra Ronca',
     lat: -13.6682,
@@ -956,11 +1422,69 @@ const RAW_GOIAS_TRAILS = [
     desnivel_metros: 180,
     tempo_estimado_horas: 5.0,
     nivel_sinal: 'sem_sinal',
-    fotos: [REAL_PHOTOS.terraRonca, REAL_PHOTOS.segredo],
+    fotos: [REAL_PHOTOS.cavernaSaoMateus],
     rating: 4.9,
     reviews: 71,
     popularidade: 87,
     conclusoes: 180
+  }),
+  makeTrail({
+    id: 'gruta-sao-bernardo-terra-ronca',
+    nome: 'Caverna São Bernardo e Cachoeira das Palmeiras',
+    categoria: 'caverna',
+    descricao:
+      'Segunda maior travessia subterrânea de São Domingos, repleta de pérolas de caverna, estalactites translúcidas e encontro de rios.',
+    municipio: 'São Domingos',
+    regiao: 'Nordeste Goiano — Terra Ronca',
+    lat: -13.8094,
+    lng: -46.3492,
+    dificuldade: 'dificil',
+    extensao_km: 6.0,
+    desnivel_metros: 145,
+    tempo_estimado_horas: 4.0,
+    nivel_sinal: 'sem_sinal',
+    rating: 4.9,
+    reviews: 58,
+    popularidade: 85,
+    conclusoes: 140
+  }),
+  makeTrail({
+    id: 'gruta-lapa-do-bezerra',
+    nome: 'Caverna Lapa do Bezerra (Terra Ronca Sul)',
+    categoria: 'caverna',
+    descricao:
+      'Salões secos e formações calcárias intactas no setor sul do Parque Estadual de Terra Ronca com condução obrigatória.',
+    municipio: 'São Domingos',
+    regiao: 'Nordeste Goiano — Terra Ronca',
+    lat: -13.758,
+    lng: -46.388,
+    extensao_km: 3.8,
+    desnivel_metros: 105,
+    tempo_estimado_horas: 2.5,
+    nivel_sinal: 'sem_sinal',
+    rating: 4.8,
+    reviews: 42,
+    popularidade: 81,
+    conclusoes: 98
+  }),
+  makeTrail({
+    id: 'canion-rio-palmeiras',
+    nome: 'Cânion e Cachoeiras do Rio das Palmeiras',
+    categoria: 'cachoeira',
+    descricao:
+      'Sequência de poços azulados e pequenas quedas a céu aberto no circuito externo do Parque Estadual de Terra Ronca.',
+    municipio: 'São Domingos',
+    regiao: 'Nordeste Goiano — Terra Ronca',
+    lat: -13.7942,
+    lng: -46.3645,
+    extensao_km: 5.2,
+    desnivel_metros: 155,
+    tempo_estimado_horas: 3.0,
+    nivel_sinal: 'sem_sinal',
+    rating: 4.8,
+    reviews: 49,
+    popularidade: 82,
+    conclusoes: 120
   }),
   makeTrail({
     id: 'mambai-cachoeira-funil',
@@ -980,11 +1504,30 @@ const RAW_GOIAS_TRAILS = [
     extensao_km: 5.5,
     desnivel_metros: 175,
     tempo_estimado_horas: 3.5,
-    fotos: [REAL_PHOTOS.terraRonca, REAL_PHOTOS.itiquira],
+    fotos: [REAL_PHOTOS.funilMambai],
     rating: 4.9,
     reviews: 82,
     popularidade: 87,
     conclusoes: 210
+  }),
+  makeTrail({
+    id: 'cachoeira-do-alemao-mambai',
+    nome: 'Cachoeira do Alemão (Mambaí)',
+    categoria: 'cachoeira',
+    descricao:
+      'Queda cristalina em meio a paredões calcários e vegetação exuberante no circuito aventura de Mambaí.',
+    municipio: 'Mambaí',
+    regiao: 'Nordeste Goiano — Mambaí',
+    lat: -14.4512,
+    lng: -46.1485,
+    extensao_km: 4.4,
+    desnivel_metros: 140,
+    tempo_estimado_horas: 2.5,
+    fotos: [REAL_PHOTOS.mambai],
+    rating: 4.8,
+    reviews: 63,
+    popularidade: 84,
+    conclusoes: 175
   }),
   makeTrail({
     id: 'canion-poco-azul-mambai',
@@ -1000,7 +1543,6 @@ const RAW_GOIAS_TRAILS = [
     extensao_km: 4.0,
     desnivel_metros: 115,
     tempo_estimado_horas: 2.5,
-    fotos: [REAL_PHOTOS.santaBarbara, REAL_PHOTOS.chapada5],
     rating: 4.8,
     reviews: 69,
     popularidade: 85,
@@ -1020,14 +1562,13 @@ const RAW_GOIAS_TRAILS = [
     extensao_km: 8.8,
     desnivel_metros: 290,
     tempo_estimado_horas: 3.5,
-    fotos: [REAL_PHOTOS.chapada1, REAL_PHOTOS.terraRonca],
     rating: 4.7,
     reviews: 54,
     popularidade: 83,
     conclusoes: 140
   }),
 
-  // ================= METROPOLITANA & CENTRO GOIANO (7) =================
+  // ================= METROPOLITANA & CENTRO GOIANO (12) =================
   makeTrail({
     id: 'parque-altamiro-pacheco',
     nome: 'Parque Estadual Altamiro de Moura Pacheco (PEAMP)',
@@ -1050,11 +1591,95 @@ const RAW_GOIAS_TRAILS = [
     desnivel_metros: 150,
     tempo_estimado_horas: 2.5,
     nivel_sinal: 'bom',
-    fotos: [REAL_PHOTOS.peamp, REAL_PHOTOS.jaragua],
+    fotos: [REAL_PHOTOS.peamp],
     rating: 4.7,
     reviews: 245,
     popularidade: 91,
     conclusoes: 890
+  }),
+  makeTrail({
+    id: 'parque-vaca-brava-goiania',
+    nome: 'Parque Vaca Brava — Circuito Urbano & Mata',
+    categoria: 'parque',
+    descricao:
+      'Percurso de caminhada e corrida ao redor do lago e pequeno bosque nativo em Goiânia, com excelente infraestrutura e iluminação.',
+    municipio: 'Goiânia',
+    regiao: 'Região Metropolitana de Goiânia',
+    lat: -16.7098,
+    lng: -49.2708,
+    dificuldade: 'facil',
+    extensao_km: 3.0,
+    desnivel_metros: 25,
+    tempo_estimado_horas: 1.0,
+    nivel_sinal: 'bom',
+    fotos: [REAL_PHOTOS.goianiaParque],
+    rating: 4.8,
+    reviews: 320,
+    popularidade: 92,
+    conclusoes: 1420
+  }),
+  makeTrail({
+    id: 'parque-ambiental-ipiranga-anapolis',
+    nome: 'Parque Ambiental Ipiranga — Trilhas do Cerrado',
+    categoria: 'parque',
+    descricao:
+      'Área verde no coração de Anápolis com mirante em ponte de madeira sobre o lago, nascentes e pista sombreada para corrida e caminhada.',
+    municipio: 'Anápolis',
+    regiao: 'Centro Goiano — Anápolis',
+    lat: -16.3455,
+    lng: -48.9472,
+    dificuldade: 'facil',
+    extensao_km: 3.6,
+    desnivel_metros: 40,
+    tempo_estimado_horas: 1.0,
+    nivel_sinal: 'bom',
+    fotos: [REAL_PHOTOS.anapolis],
+    rating: 4.7,
+    reviews: 194,
+    popularidade: 88,
+    conclusoes: 740
+  }),
+  makeTrail({
+    id: 'parque-joao-leite-goiania',
+    nome: 'Circuito Orla do Ribeirão João Leite (Terezópolis)',
+    categoria: 'parque',
+    descricao:
+      'Trajeto de MTB e corrida ecológica em estradas rurais contornando a reserva hídrica do PEAMP entre Goiânia e Terezópolis de Goiás.',
+    municipio: 'Terezópolis de Goiás',
+    regiao: 'Região Metropolitana de Goiânia',
+    lat: -16.5125,
+    lng: -49.1188,
+    tipo: 'mista',
+    dificuldade: 'moderada',
+    extensao_km: 12.0,
+    desnivel_metros: 190,
+    tempo_estimado_horas: 2.5,
+    nivel_sinal: 'bom',
+    fotos: [REAL_PHOTOS.peamp],
+    rating: 4.7,
+    reviews: 108,
+    popularidade: 86,
+    conclusoes: 390
+  }),
+  makeTrail({
+    id: 'trilha-morro-do-mendanha',
+    nome: 'Subida do Morro do Mendanha (Mirante Goiânia)',
+    categoria: 'mirante',
+    descricao:
+      'Um dos pontos mais altos da capital goiana (844m), trilha clássica matinal de subida intensa com vista 360° da Região Metropolitana.',
+    municipio: 'Goiânia',
+    regiao: 'Região Metropolitana de Goiânia',
+    lat: -16.6472,
+    lng: -49.3395,
+    tipo: 'mista',
+    extensao_km: 4.4,
+    desnivel_metros: 195,
+    tempo_estimado_horas: 1.8,
+    nivel_sinal: 'bom',
+    rating: 4.7,
+    reviews: 142,
+    popularidade: 86,
+    conclusoes: 520
   }),
   makeTrail({
     id: 'morro-santo-antonio-senador-canedo',
@@ -1071,7 +1696,6 @@ const RAW_GOIAS_TRAILS = [
     desnivel_metros: 215,
     tempo_estimado_horas: 2.0,
     nivel_sinal: 'bom',
-    fotos: [REAL_PHOTOS.peamp, REAL_PHOTOS.serraDourada],
     rating: 4.7,
     reviews: 185,
     popularidade: 89,
@@ -1092,7 +1716,6 @@ const RAW_GOIAS_TRAILS = [
     desnivel_metros: 75,
     tempo_estimado_horas: 1.5,
     nivel_sinal: 'bom',
-    fotos: [REAL_PHOTOS.peamp, REAL_PHOTOS.caldasCerrado],
     rating: 4.6,
     reviews: 64,
     popularidade: 81,
@@ -1113,11 +1736,31 @@ const RAW_GOIAS_TRAILS = [
     desnivel_metros: 245,
     tempo_estimado_horas: 3.0,
     nivel_sinal: 'bom',
-    fotos: [REAL_PHOTOS.serraDourada, REAL_PHOTOS.peamp],
     rating: 4.7,
     reviews: 158,
     popularidade: 87,
     conclusoes: 510
+  }),
+  makeTrail({
+    id: 'trilha-romeiros-lara-guimaraes',
+    nome: 'Parque Municipal Lara Guimarães & Rota Ciclística',
+    categoria: 'parque',
+    descricao:
+      'Lago ecológico, ciclovia sombreada e trilhas leves em Trindade com conexão rural rumo aos morros do Barro Preto.',
+    municipio: 'Trindade',
+    regiao: 'Região Metropolitana de Goiânia',
+    lat: -16.6495,
+    lng: -49.4982,
+    tipo: 'mista',
+    dificuldade: 'facil',
+    extensao_km: 5.2,
+    desnivel_metros: 65,
+    tempo_estimado_horas: 1.5,
+    nivel_sinal: 'bom',
+    rating: 4.6,
+    reviews: 81,
+    popularidade: 82,
+    conclusoes: 280
   }),
   makeTrail({
     id: 'serra-dourada-pedra-goiana',
@@ -1139,7 +1782,7 @@ const RAW_GOIAS_TRAILS = [
     extensao_km: 9.5,
     desnivel_metros: 290,
     tempo_estimado_horas: 3.5,
-    fotos: [REAL_PHOTOS.serraDourada, REAL_PHOTOS.parauna],
+    fotos: [REAL_PHOTOS.serraDourada, REAL_PHOTOS.serraDouradaPedra],
     rating: 4.7,
     reviews: 74,
     popularidade: 84,
@@ -1160,7 +1803,7 @@ const RAW_GOIAS_TRAILS = [
     desnivel_metros: 140,
     tempo_estimado_horas: 2.0,
     nivel_sinal: 'bom',
-    fotos: [REAL_PHOTOS.serraDourada, REAL_PHOTOS.abade],
+    fotos: [REAL_PHOTOS.cidadeGoias],
     rating: 4.8,
     reviews: 115,
     popularidade: 86,
@@ -1186,14 +1829,14 @@ const RAW_GOIAS_TRAILS = [
     desnivel_metros: 360,
     tempo_estimado_horas: 3.0,
     nivel_sinal: 'bom',
-    fotos: [REAL_PHOTOS.jaragua, REAL_PHOTOS.serraDourada],
+    fotos: [REAL_PHOTOS.jaragua],
     rating: 4.8,
     reviews: 112,
     popularidade: 86,
     conclusoes: 410
   }),
 
-  // ================= ÁGUAS QUENTES & SUL GOIANO (4) =================
+  // ================= ÁGUAS QUENTES & SUL GOIANO (7) =================
   makeTrail({
     id: 'parque-serra-caldas',
     nome: 'Serra de Caldas Novas — Trilha da Cascatinha (PESCAN)',
@@ -1214,7 +1857,7 @@ const RAW_GOIAS_TRAILS = [
     desnivel_metros: 165,
     tempo_estimado_horas: 2.0,
     nivel_sinal: 'bom',
-    fotos: [REAL_PHOTOS.caldasNovas, REAL_PHOTOS.caldasCerrado],
+    fotos: [REAL_PHOTOS.caldasNovas, REAL_PHOTOS.caldasCerrado, REAL_PHOTOS.serraCaldasVista],
     rating: 4.8,
     reviews: 192,
     popularidade: 90,
@@ -1234,7 +1877,7 @@ const RAW_GOIAS_TRAILS = [
     desnivel_metros: 230,
     tempo_estimado_horas: 3.0,
     nivel_sinal: 'bom',
-    fotos: [REAL_PHOTOS.caldasCerrado, REAL_PHOTOS.caldasNovas],
+    fotos: [REAL_PHOTOS.caldasCerrado],
     rating: 4.7,
     reviews: 108,
     popularidade: 86,
@@ -1255,7 +1898,7 @@ const RAW_GOIAS_TRAILS = [
     desnivel_metros: 45,
     tempo_estimado_horas: 1.5,
     nivel_sinal: 'bom',
-    fotos: [REAL_PHOTOS.caldasNovas, REAL_PHOTOS.emas],
+    fotos: [REAL_PHOTOS.lagoaSanta],
     rating: 4.7,
     reviews: 63,
     popularidade: 82,
@@ -1276,14 +1919,71 @@ const RAW_GOIAS_TRAILS = [
     desnivel_metros: 280,
     tempo_estimado_horas: 2.5,
     nivel_sinal: 'bom',
-    fotos: [REAL_PHOTOS.caldasCerrado, REAL_PHOTOS.jaragua],
     rating: 4.6,
     reviews: 84,
     popularidade: 83,
     conclusoes: 320
   }),
+  makeTrail({
+    id: 'cachoeira-boa-vista-hidrolandia',
+    nome: 'Cachoeira Boa Vista e Trilhas das Jabuticabeiras',
+    categoria: 'cachoeira',
+    descricao:
+      'Roteiro rural ao sul da Grande Goiânia em Hidrolândia, ligando cachoeiras sombreadas e estradas clássicas de cicloturismo.',
+    municipio: 'Hidrolândia',
+    regiao: 'Centro-Sul Goiano',
+    lat: -16.9522,
+    lng: -49.2185,
+    tipo: 'mista',
+    dificuldade: 'facil',
+    extensao_km: 5.0,
+    desnivel_metros: 110,
+    tempo_estimado_horas: 2.0,
+    nivel_sinal: 'bom',
+    rating: 4.7,
+    reviews: 73,
+    popularidade: 83,
+    conclusoes: 245
+  }),
+  makeTrail({
+    id: 'cachoeira-das-pedras-ipameri',
+    nome: 'Cachoeira das Pedras e Corredeiras do Corumbá (Ipameri)',
+    categoria: 'cachoeira',
+    descricao:
+      'Quedas e poços de pedra no Sudeste Goiano próximos ao encontro dos rios Corumbá e Veríssimo em Ipameri.',
+    municipio: 'Ipameri',
+    regiao: 'Sudeste Goiano',
+    lat: -17.7115,
+    lng: -48.148,
+    extensao_km: 4.5,
+    desnivel_metros: 125,
+    tempo_estimado_horas: 2.0,
+    rating: 4.7,
+    reviews: 56,
+    popularidade: 81,
+    conclusoes: 170
+  }),
+  makeTrail({
+    id: 'serra-da-jiboia-morrinhos',
+    nome: 'Trilha da Serra da Jiboia e Mirante dos Cristais',
+    categoria: 'mirante',
+    descricao:
+      'Subida rural pelas cristas serranas de Morrinhos revelando pastagens, matas ciliares e amplo horizonte sul-goiano.',
+    municipio: 'Morrinhos',
+    regiao: 'Sul Goiano',
+    lat: -17.7524,
+    lng: -49.1185,
+    tipo: 'mista',
+    extensao_km: 7.4,
+    desnivel_metros: 215,
+    tempo_estimado_horas: 2.8,
+    rating: 4.6,
+    reviews: 48,
+    popularidade: 80,
+    conclusoes: 150
+  }),
 
-  // ================= SUDOESTE GOIANO & EMAS (6) =================
+  // ================= SUDOESTE GOIANO, EMAS & OESTE (9) =================
   makeTrail({
     id: 'parque-nacional-emas',
     nome: 'Parque Nacional das Emas — Trilha do Rio Formoso',
@@ -1305,7 +2005,7 @@ const RAW_GOIAS_TRAILS = [
     desnivel_metros: 95,
     tempo_estimado_horas: 3.5,
     nivel_sinal: 'sem_sinal',
-    fotos: [REAL_PHOTOS.emas, REAL_PHOTOS.chapada1],
+    fotos: [REAL_PHOTOS.emas],
     rating: 4.9,
     reviews: 118,
     popularidade: 89,
@@ -1329,7 +2029,7 @@ const RAW_GOIAS_TRAILS = [
     extensao_km: 5.8,
     desnivel_metros: 210,
     tempo_estimado_horas: 3.0,
-    fotos: [REAL_PHOTOS.parauna, REAL_PHOTOS.serraDourada],
+    fotos: [REAL_PHOTOS.pontePedraGo, REAL_PHOTOS.parauna],
     rating: 4.8,
     reviews: 87,
     popularidade: 85,
@@ -1348,7 +2048,6 @@ const RAW_GOIAS_TRAILS = [
     extensao_km: 6.2,
     desnivel_metros: 150,
     tempo_estimado_horas: 3.5,
-    fotos: [REAL_PHOTOS.emas, REAL_PHOTOS.terraRonca],
     rating: 4.9,
     reviews: 76,
     popularidade: 85,
@@ -1367,7 +2066,6 @@ const RAW_GOIAS_TRAILS = [
     extensao_km: 6.0,
     desnivel_metros: 220,
     tempo_estimado_horas: 3.0,
-    fotos: [REAL_PHOTOS.abade, REAL_PHOTOS.parauna],
     rating: 4.8,
     reviews: 59,
     popularidade: 82,
@@ -1386,7 +2084,6 @@ const RAW_GOIAS_TRAILS = [
     extensao_km: 5.0,
     desnivel_metros: 185,
     tempo_estimado_horas: 2.5,
-    fotos: [REAL_PHOTOS.parauna, REAL_PHOTOS.emas],
     rating: 4.8,
     reviews: 44,
     popularidade: 81,
@@ -1407,14 +2104,70 @@ const RAW_GOIAS_TRAILS = [
     desnivel_metros: 80,
     tempo_estimado_horas: 2.0,
     nivel_sinal: 'bom',
-    fotos: [REAL_PHOTOS.caldasNovas, REAL_PHOTOS.peamp],
     rating: 4.6,
     reviews: 92,
     popularidade: 83,
     conclusoes: 340
   }),
+  makeTrail({
+    id: 'salto-rio-claro-rio-verde',
+    nome: 'Cachoeira do Rio Verdão e Ponte de Pedra (Rio Verde)',
+    categoria: 'cachoeira',
+    descricao:
+      'Circuito natural nas imediações do Rio Claro em Rio Verde com quedas volumosas e cânions de basalto.',
+    municipio: 'Rio Verde',
+    regiao: 'Sudoeste Goiano — Rio Verde',
+    lat: -17.7145,
+    lng: -51.0285,
+    extensao_km: 5.4,
+    desnivel_metros: 145,
+    tempo_estimado_horas: 2.5,
+    rating: 4.7,
+    reviews: 61,
+    popularidade: 82,
+    conclusoes: 195
+  }),
+  makeTrail({
+    id: 'lago-por-do-sol-ipora',
+    nome: 'Parque Lago Pôr do Sol e Trilha do Cerrado (Iporá)',
+    categoria: 'parque',
+    descricao:
+      'Cartão-postal do Oeste Goiano em Iporá, com espelho d’água cênico, mata ciliar preservada e pista de caminhada e ciclismo.',
+    municipio: 'Iporá',
+    regiao: 'Oeste Goiano — Iporá',
+    lat: -16.4342,
+    lng: -51.1198,
+    dificuldade: 'facil',
+    extensao_km: 3.8,
+    desnivel_metros: 40,
+    tempo_estimado_horas: 1.5,
+    nivel_sinal: 'bom',
+    fotos: [REAL_PHOTOS.iporaGo],
+    rating: 4.7,
+    reviews: 79,
+    popularidade: 83,
+    conclusoes: 260
+  }),
+  makeTrail({
+    id: 'cachoeira-rio-bonito-caiaponia',
+    nome: 'Salto do Rio Bonito (Caiapônia)',
+    categoria: 'cachoeira',
+    descricao:
+      'Grande queda cênica em Caiapônia cortando paredões verdes da bacia do Araguaia-Tocantins.',
+    municipio: 'Caiapônia',
+    regiao: 'Oeste Goiano',
+    lat: -16.892,
+    lng: -51.9045,
+    extensao_km: 4.2,
+    desnivel_metros: 130,
+    tempo_estimado_horas: 2.0,
+    rating: 4.8,
+    reviews: 52,
+    popularidade: 81,
+    conclusoes: 145
+  }),
 
-  // ================= NORTE & VALE DO ARAGUAIA (3) =================
+  // ================= NORTE & VALE DO ARAGUAIA (4) =================
   makeTrail({
     id: 'serra-da-mesa-niquelandia',
     nome: 'Trilha das Araras e Península de Serra da Mesa',
@@ -1435,11 +2188,32 @@ const RAW_GOIAS_TRAILS = [
     extensao_km: 12.8,
     desnivel_metros: 240,
     tempo_estimado_horas: 3.5,
-    fotos: [REAL_PHOTOS.serraDaMesa, REAL_PHOTOS.chapada6],
+    fotos: [REAL_PHOTOS.serraDaMesa],
     rating: 4.8,
     reviews: 94,
     popularidade: 86,
     conclusoes: 315
+  }),
+  makeTrail({
+    id: 'mirante-canion-serra-da-mesa-uruacu',
+    nome: 'Península do Lago Serra da Mesa (Uruaçu)',
+    categoria: 'mirante',
+    descricao:
+      'Estradões cênicos e mirantes naturais às margens oeste do Lago de Serra da Mesa em Uruaçu, perfeitos para MTB e pôr do sol.',
+    municipio: 'Uruaçu',
+    regiao: 'Norte Goiano — Serra da Mesa',
+    lat: -14.5185,
+    lng: -49.092,
+    tipo: 'mista',
+    dificuldade: 'facil',
+    extensao_km: 9.2,
+    desnivel_metros: 140,
+    tempo_estimado_horas: 2.5,
+    fotos: [REAL_PHOTOS.serraDaMesa],
+    rating: 4.7,
+    reviews: 72,
+    popularidade: 84,
+    conclusoes: 230
   }),
   makeTrail({
     id: 'trilha-araguaia-aruana',
@@ -1457,7 +2231,7 @@ const RAW_GOIAS_TRAILS = [
     tempo_estimado_horas: 2.5,
     nivel_sinal: 'bom',
     melhor_epoca: 'Junho a Agosto (praias do Araguaia)',
-    fotos: [REAL_PHOTOS.serraDaMesa, REAL_PHOTOS.emas],
+    fotos: [REAL_PHOTOS.aruana],
     rating: 4.8,
     reviews: 124,
     popularidade: 87,
@@ -1478,7 +2252,7 @@ const RAW_GOIAS_TRAILS = [
     desnivel_metros: 25,
     tempo_estimado_horas: 2.5,
     melhor_epoca: 'Maio a Setembro',
-    fotos: [REAL_PHOTOS.emas, REAL_PHOTOS.serraDaMesa],
+    fotos: [REAL_PHOTOS.bananal],
     rating: 4.8,
     reviews: 67,
     popularidade: 84,
@@ -1488,13 +2262,16 @@ const RAW_GOIAS_TRAILS = [
 
 export const GOIAS_TRAILS = RAW_GOIAS_TRAILS.map((trail) => {
   const [lng, lat] = trail.localizacao.coordenadas.coordinates;
-  const satClose = getSatelliteSnapshotUrl(lat, lng, 0.012, 800, 450);
-  const satWide = getSatelliteSnapshotUrl(lat, lng, 0.03, 800, 450);
+  const satCloseHD = getSatelliteSnapshotUrl(lat, lng, 0.0065, 960, 540);
+  const satWide = getSatelliteSnapshotUrl(lat, lng, 0.025, 960, 540);
+  const hasGroundPhoto = Array.isArray(trail.fotos) && trail.fotos.length > 0;
   return {
     ...trail,
     fonte: 'curated_goias',
-    foto_satelite: satClose,
-    fotos: [...trail.fotos, satClose, satWide]
+    foto_verificada: hasGroundPhoto,
+    foto_fonte: hasGroundPhoto ? 'Foto Real do Local' : 'Satélite Real HD (GPS)',
+    foto_satelite: satCloseHD,
+    fotos: hasGroundPhoto ? [...trail.fotos, satCloseHD, satWide] : [satCloseHD, satWide]
   };
 });
 
@@ -1502,7 +2279,7 @@ export const INITIAL_REVIEWS = {
   'sertao-zen': [
     {
       _id: 'rev-1',
-      usuario_id: { _id: 'u-1', nome: 'Mariana Souza', nivel_experiencia: 'avancado', foto_perfil: 'https://ui-avatars.com/api/?name=Mariana+Souza&background=2E7D32&color=fff' },
+      usuario_id: { _id: 'u-1', nome: 'Mariana Souza', nivel_experiencia: 'avancado', foto_perfil: 'https://ui-avatars.com/api/?name=Mariana+Souza&background=059669&color=fff' },
       avaliacao: 5,
       comentario: 'Visual absurdo do cerrado de altitude. Sair antes das 7h da manhã fez toda a diferença.',
       dicas: 'Levem pelo menos 3 litros de água por pessoa na seca e protetor solar reforçado.',
@@ -1511,7 +2288,7 @@ export const INITIAL_REVIEWS = {
     },
     {
       _id: 'rev-2',
-      usuario_id: { _id: 'u-2', nome: 'Lucas Mendes', nivel_experiencia: 'intermediario', foto_perfil: 'https://ui-avatars.com/api/?name=Lucas+Mendes&background=0277BD&color=fff' },
+      usuario_id: { _id: 'u-2', nome: 'Lucas Mendes', nivel_experiencia: 'intermediario', foto_perfil: 'https://ui-avatars.com/api/?name=Lucas+Mendes&background=0284c7&color=fff' },
       avaliacao: 5,
       comentario: 'Trilha limpa e muito bem marcada por totens de pedra. Baixar o GPX antes deu total tranquilidade perto do platô.',
       dicas: 'Parar no retorno para assistir ao entardecer nos campos de sempre-viva.',
@@ -1522,9 +2299,9 @@ export const INITIAL_REVIEWS = {
   'trilha-dos-saltos': [
     {
       _id: 'rev-3',
-      usuario_id: { _id: 'u-3', nome: 'Rafael Almeida', nivel_experiencia: 'intermediario', foto_perfil: 'https://ui-avatars.com/api/?name=Rafael+Almeida&background=FF6F00&color=fff' },
+      usuario_id: { _id: 'u-3', nome: 'Rafael Almeida', nivel_experiencia: 'intermediario', foto_perfil: 'https://ui-avatars.com/api/?name=Rafael+Almeida&background=d97706&color=fff' },
       avaliacao: 5,
-      comentario: 'As Corredeiras no final salvam a energia da subida. Vale separar o dia inteiro para curtir o Salto de 80m com calma.',
+      comentario: 'As Corredeiras no final salvam a energia da subida. Vale separar o dia inteiro para curtir o Salto de 120m com calma.',
       dicas: 'A subida final na volta é íngreme; guarde água gelada para os últimos 2 km.',
       likes: 24,
       createdAt: '2026-11-02T14:20:00.000Z'
@@ -1561,22 +2338,8 @@ export const INITIAL_FORUM_POSTS = [
   },
   {
     _id: 'post-3',
-    titulo: 'Checklist enxuto de mochila para 1 dia no Cerrado (sem peso extra)',
-    conteudo: 'O que realmente salva em qualquer trilha de Goiás: 2,5L a 3L de água, eletrólito em sachê, lanterna pequena, apito, manta térmica de 50g, repelente e bateria externa com cabo.',
-    tipo: 'dica',
-    trilha_id: null,
-    usuario_id: { _id: 'u-2', nome: 'Lucas Mendes', nivel_experiencia: 'intermediario' },
-    likes: 31,
-    liked_by: [],
-    createdAt: '2026-11-10T17:15:00.000Z',
-    comentarios: [
-      { _id: 'c-2', usuario_id: { nome: 'Carla Nogueira' }, texto: 'Lanterna de cabeça salva demais no Mirante da Janela na hora do pôr do sol!', createdAt: '2026-11-10T18:02:00.000Z' }
-    ]
-  },
-  {
-    _id: 'post-4',
-    titulo: 'Qual a melhor hora para subir o Pico dos Pireneus em Pirenópolis de bike?',
-    conteudo: 'Quero fazer o bate-volta saindo do centro de Pirenópolis bem cedinho. A estrada de terra até a base dos Três Picos está tranquila para MTB aro 29?',
+    titulo: 'Subida do Pico dos Pireneus de MTB — como está a estrada de terra?',
+    conteudo: 'Pessoal de Pirenópolis e Goiânia: alguém subiu recentemente até a base do Morro Cabeludo de bicicleta? Muitas valetas?',
     tipo: 'pergunta',
     trilha_id: { _id: 'pico-dos-pireneus', nome: 'Pico dos Pireneus (Parque Estadual)', localizacao: { municipio: 'Pirenópolis' } },
     usuario_id: { _id: 'u-5', nome: 'Gabriel Costa', nivel_experiencia: 'iniciante' },

@@ -2,18 +2,18 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { MapContainer, TileLayer, Polyline, Marker, Popup, CircleMarker } from 'react-leaflet';
 import {
-  FaArrowLeft,
-  FaCompass,
-  FaDownload,
-  FaExclamationTriangle,
-  FaLayerGroup,
-  FaPlay,
-  FaStop,
-  FaWalking,
-  FaGlobeAmericas,
-  FaDirections,
-  FaCloudSun
-} from 'react-icons/fa';
+  AlertTriangle,
+  ArrowLeft,
+  CloudSun,
+  Compass,
+  Download,
+  Footprints,
+  Globe,
+  Layers,
+  Navigation,
+  Play,
+  Square
+} from 'lucide-react';
 import { trailAPI } from '../services/api';
 import {
   GOIAS_TRAILS,
@@ -161,38 +161,41 @@ const TrailMap = () => {
       <div className="trail-map-hud">
         <div className="hud-left">
           <Link to={`/trilhas/${trail._id}`} className="btn btn-outline btn-sm hud-back-btn">
-            <FaArrowLeft /> Detalhes
+            <ArrowLeft size={15} /> Detalhes
           </Link>
           <div>
             <h1>{trail.nome}</h1>
             <small>
               {trail.localizacao?.municipio} • {trail.extensao_km} km • {trail.desnivel_metros}m desnível
-              {weather ? ` • ${weather.icon} ${weather.tempC}°C (${weather.conditionPt})` : ''}
+              {weather ? ` • ${weather.tempC}°C (${weather.conditionPt})` : ''}
             </small>
           </div>
         </div>
 
         <div className="hud-actions">
-          <button className="btn btn-sm hud-btn-neutral" onClick={cycleLayer}>
-            <FaLayerGroup /> {activeLayer.shortLabel}
+          <button type="button" className="btn btn-sm hud-btn-neutral" onClick={cycleLayer}>
+            <Layers size={15} /> {activeLayer.shortLabel}
           </button>
 
-          <button className="btn btn-sm hud-btn-neutral" onClick={handleTraceOSRM}>
-            <FaDirections /> Rota OSRM
+          <button type="button" className="btn btn-sm hud-btn-neutral" onClick={handleTraceOSRM}>
+            <Navigation size={15} /> Rota OSRM
           </button>
 
           <button
+            type="button"
             className={`btn btn-sm ${gpsActive ? 'btn-primary' : 'hud-btn-neutral'}`}
             onClick={toggleLiveGPS}
           >
-            <FaCompass /> {gpsActive ? 'GPS Ativo' : 'Ativar GPS'}
+            <Compass size={15} /> {gpsActive ? 'GPS Ativo' : 'Ativar GPS'}
           </button>
 
           <button
+            type="button"
             className={`btn btn-sm ${simulating ? 'btn-secondary' : 'btn-primary'}`}
             onClick={toggleSimulation}
           >
-            {simulating ? <FaStop /> : <FaPlay />} {simulating ? 'Parar Demo' : 'Simular Caminhada'}
+            {simulating ? <Square size={14} /> : <Play size={14} />}
+            <span>{simulating ? 'Parar Demo' : 'Simular Caminhada'}</span>
           </button>
 
           <a
@@ -201,15 +204,15 @@ const TrailMap = () => {
             rel="noopener noreferrer"
             className="btn btn-sm hud-btn-neutral"
           >
-            <FaGlobeAmericas /> Earth 3D
+            <Globe size={15} /> Earth 3D
           </a>
 
-          <button className="btn btn-sm hud-btn-neutral" onClick={handleDownloadGPX}>
-            <FaDownload /> GPX
+          <button type="button" className="btn btn-sm hud-btn-neutral" onClick={handleDownloadGPX}>
+            <Download size={15} /> GPX
           </button>
 
           <Link to="/emergencia" className="btn btn-danger btn-sm">
-            <FaExclamationTriangle /> SOS
+            <AlertTriangle size={15} /> SOS
           </Link>
         </div>
       </div>
@@ -226,10 +229,10 @@ const TrailMap = () => {
           {activeLayer.labelsUrl && <TileLayer url={activeLayer.labelsUrl} zIndex={5} />}
           <TileLayer url={WAYMARKED_HIKING_OVERLAY.url} opacity={0.7} zIndex={6} />
 
-          <Polyline positions={routePoints} color="#FF9800" weight={5} opacity={0.95} />
+          <Polyline positions={routePoints} color="#f59e0b" weight={5} opacity={0.95} />
 
           {osrmRoute?.coordinates && (
-            <Polyline positions={osrmRoute.coordinates} color="#00E5FF" weight={4} dashArray="8 6" />
+            <Polyline positions={osrmRoute.coordinates} color="#0ea5e9" weight={4} dashArray="8 6" />
           )}
 
           <Marker position={routePoints[0]}>
@@ -251,7 +254,7 @@ const TrailMap = () => {
           )}
 
           {(trail.waypoints || []).map((wp, idx) => (
-            <CircleMarker key={idx} center={[wp.lat, wp.lng]} radius={7} color="#0277BD" fillOpacity={0.9}>
+            <CircleMarker key={idx} center={[wp.lat, wp.lng]} radius={7} color="#0284c7" fillOpacity={0.9}>
               <Popup>
                 <strong>{wp.nome}</strong>
                 <br />
@@ -261,7 +264,7 @@ const TrailMap = () => {
           ))}
 
           {userPos && (
-            <CircleMarker center={userPos} radius={10} color="#2E7D32" fillColor="#4CAF50" fillOpacity={1}>
+            <CircleMarker center={userPos} radius={10} color="#065f46" fillColor="#10b981" fillOpacity={1}>
               <Popup>
                 <strong>Sua posição</strong>
               </Popup>
@@ -273,28 +276,28 @@ const TrailMap = () => {
           <div className="map-telemetry-pill">
             {simulating ? (
               <>
-                <FaWalking />
+                <Footprints size={15} />
                 <span>
                   Progresso: {progressPct}% • Percorrido: {coveredKm.toFixed(2)} km
                 </span>
               </>
             ) : osrmRoute ? (
               <>
-                <FaDirections />
+                <Navigation size={15} />
                 <span>
                   Acesso a pé OSRM: {osrmRoute.distanceKm} km (~{osrmRoute.durationMin} min)
                 </span>
               </>
             ) : weather ? (
               <>
-                <FaCloudSun />
+                <CloudSun size={15} />
                 <span>
-                  {weather.icon} {weather.tempC}°C • {weather.humidity}% UR • {activeLayer.shortLabel}
+                  {weather.tempC}°C • {weather.humidity}% UR • {activeLayer.shortLabel}
                 </span>
               </>
             ) : (
               <>
-                <FaWalking />
+                <Footprints size={15} />
                 <span>GPS conectado • {activeLayer.shortLabel}</span>
               </>
             )}

@@ -1,12 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import {
-  FaCommentAlt,
-  FaComments,
-  FaHeart,
-  FaPaperPlane,
-  FaPlus,
-  FaUsers
-} from 'react-icons/fa';
+import { Heart, MessageSquare, Plus, Send, Users } from 'lucide-react';
 import Chat from '../components/Chat';
 import { useAuth } from '../context/AuthContext';
 import { forumAPI, trailAPI } from '../services/api';
@@ -82,7 +75,7 @@ const Forum = () => {
       <div className="container">
         <div className="page-header">
           <h1 className="page-title">
-            <FaComments /> Comunidade Trilhas de Goiás
+            <MessageSquare size={28} /> Comunidade Trilhas de Goiás
           </h1>
           <p className="page-subtitle">
             Relatos de condições atuais, alertas de cabeça d'água, dicas de equipamento e chat em tempo real
@@ -91,16 +84,18 @@ const Forum = () => {
 
         <div className="forum-tabs">
           <button
+            type="button"
             className={`tab-button ${activeTab === 'posts' ? 'active' : ''}`}
             onClick={() => setActiveTab('posts')}
           >
-            <FaUsers /> Posts da Comunidade
+            <Users size={16} /> Posts da Comunidade
           </button>
           <button
+            type="button"
             className={`tab-button ${activeTab === 'chat' ? 'active' : ''}`}
             onClick={() => setActiveTab('chat')}
           >
-            <FaComments /> Chat Geral
+            <MessageSquare size={16} /> Chat Geral
           </button>
         </div>
 
@@ -129,6 +124,7 @@ const Forum = () => {
                 <div className="posts-filter-pills">
                   {POST_TYPES.map((t) => (
                     <button
+                      type="button"
                       key={t.key || 'all'}
                       className={`filter-pill ${filterTipo === t.key ? 'active' : ''}`}
                       onClick={() => setFilterTipo(t.key)}
@@ -137,8 +133,8 @@ const Forum = () => {
                     </button>
                   ))}
                 </div>
-                <button className="btn btn-primary btn-sm" onClick={() => setShowNewForm(!showNewForm)}>
-                  <FaPlus /> {showNewForm ? 'Fechar' : 'Nova Publicação'}
+                <button type="button" className="btn btn-primary btn-sm" onClick={() => setShowNewForm(!showNewForm)}>
+                  <Plus size={15} /> {showNewForm ? 'Fechar' : 'Nova Publicação'}
                 </button>
               </div>
 
@@ -201,7 +197,7 @@ const Forum = () => {
                   </div>
 
                   <button type="submit" className="btn btn-primary">
-                    <FaPaperPlane /> Publicar no Fórum
+                    <Send size={15} /> Publicar no Fórum
                   </button>
                 </form>
               )}
@@ -251,14 +247,14 @@ const Forum = () => {
                           className={`post-action-btn ${post._localLiked ? 'liked' : ''}`}
                           onClick={() => handleLike(post._id)}
                         >
-                          <FaHeart /> {post.likes || 0}
+                          <Heart size={14} /> {post.likes || 0}
                         </button>
                         <button
                           type="button"
                           className="post-action-btn"
                           onClick={() => setOpenCommentsId(openCommentsId === post._id ? null : post._id)}
                         >
-                          <FaCommentAlt /> {(post.comentarios || []).length} comentários
+                          <MessageSquare size={14} /> {(post.comentarios || []).length} comentários
                         </button>
                       </div>
 

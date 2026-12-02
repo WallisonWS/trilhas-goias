@@ -1,17 +1,18 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  FaAward,
-  FaDownload,
-  FaEdit,
-  FaHeart,
-  FaHiking,
-  FaMapMarkerAlt,
-  FaRoute,
-  FaSave,
-  FaSignOutAlt,
-  FaUser
-} from 'react-icons/fa';
+  Award,
+  Download,
+  Edit3,
+  Footprints,
+  Heart,
+  LogOut,
+  MapPin,
+  Route,
+  Save,
+  User
+} from 'lucide-react';
+import { formatDifficulty } from '../components/CategoryIcon';
 import { useAuth } from '../context/AuthContext';
 import { emergencyAPI, forumAPI, recordingAPI, trailAPI } from '../services/api';
 import './Profile.css';
@@ -76,14 +77,14 @@ const Profile = () => {
       <div className="profile-page page">
         <div className="container">
           <div className="card profile-guest-card">
-            <FaHiking className="guest-icon" />
+            <Footprints size={44} className="guest-icon" />
             <h1>Acesse seu Perfil de Trilheiro</h1>
             <p>
               Salve suas trilhas favoritas em Goiás, exporte gravações GPS em GPX e acompanhe suas conquistas no Cerrado.
             </p>
             <div className="guest-actions">
-              <button className="btn btn-primary btn-lg" onClick={loginAsDemo}>
-                <FaUser /> Entrar em Modo Explorador (1 clique)
+              <button type="button" className="btn btn-primary btn-lg" onClick={loginAsDemo}>
+                <User size={18} /> Entrar em Modo Explorador (1 clique)
               </button>
               <Link to="/login" className="btn btn-outline btn-lg">
                 Fazer Login
@@ -151,8 +152,8 @@ const Profile = () => {
               <p className="profile-meta">
                 <span>{user.email}</span> •{' '}
                 <span className="badge badge-success">{user.nivel_experiencia || 'intermediario'}</span> •{' '}
-                <span>
-                  <FaMapMarkerAlt /> {user.cidade || 'Goiás, Brasil'}
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                  <MapPin size={14} /> {user.cidade || 'Goiás, Brasil'}
                 </span>
               </p>
               {savedMsg && <span className="saved-pill">{savedMsg}</span>}
@@ -160,11 +161,11 @@ const Profile = () => {
           </div>
 
           <div className="profile-hero-actions">
-            <button className="btn btn-outline btn-sm edit-toggle-btn" onClick={() => setEditing(!editing)}>
-              <FaEdit /> {editing ? 'Cancelar' : 'Editar Perfil'}
+            <button type="button" className="btn btn-outline btn-sm edit-toggle-btn" onClick={() => setEditing(!editing)}>
+              <Edit3 size={14} /> {editing ? 'Cancelar' : 'Editar Perfil'}
             </button>
-            <button className="btn btn-danger btn-sm" onClick={logout}>
-              <FaSignOutAlt /> Sair
+            <button type="button" className="btn btn-danger btn-sm" onClick={logout}>
+              <LogOut size={14} /> Sair
             </button>
           </div>
         </div>
@@ -206,7 +207,7 @@ const Profile = () => {
               </div>
             </div>
             <button type="submit" className="btn btn-primary btn-sm">
-              <FaSave /> Salvar Alterações
+              <Save size={14} /> Salvar Alterações
             </button>
           </form>
         )}
@@ -214,23 +215,23 @@ const Profile = () => {
         {/* KPI Cards */}
         <div className="profile-kpis">
           <div className="card kpi-card">
-            <FaHeart className="kpi-icon fav" />
-            <strong>{favoriteTrails.length}</strong>
+            <Heart size={24} className="kpi-icon fav" />
+            <strong className="mono">{favoriteTrails.length}</strong>
             <span>Trilhas Favoritas</span>
           </div>
           <div className="card kpi-card">
-            <FaRoute className="kpi-icon rec" />
-            <strong>{recordings.length}</strong>
+            <Route size={24} className="kpi-icon rec" />
+            <strong className="mono">{recordings.length}</strong>
             <span>Gravações GPS</span>
           </div>
           <div className="card kpi-card">
-            <FaHiking className="kpi-icon km" />
-            <strong>{totalKm.toFixed(1)} km</strong>
+            <Footprints size={24} className="kpi-icon km" />
+            <strong className="mono">{totalKm.toFixed(1)} km</strong>
             <span>Km Registrados</span>
           </div>
           <div className="card kpi-card">
-            <FaAward className="kpi-icon badge-ic" />
-            <strong>
+            <Award size={24} className="kpi-icon badge-ic" />
+            <strong className="mono">
               {unlockedCount}/{badges.length}
             </strong>
             <span>Conquistas do Cerrado</span>
@@ -240,7 +241,7 @@ const Profile = () => {
         {/* Badges */}
         <div className="card section-block">
           <h2>
-            <FaAward /> Conquistas do Cerrado
+            <Award size={20} /> Conquistas do Cerrado
           </h2>
           <div className="badges-grid">
             {badges.map((b) => (
@@ -257,7 +258,7 @@ const Profile = () => {
           {/* Favorites */}
           <div className="card">
             <h2>
-              <FaHeart /> Minhas Trilhas Favoritas
+              <Heart size={18} /> Minhas Trilhas Favoritas
             </h2>
             {favoriteTrails.length === 0 ? (
               <div className="empty-mini">
@@ -276,7 +277,7 @@ const Profile = () => {
                         {t.localizacao?.municipio} • {t.extensao_km} km
                       </span>
                     </div>
-                    <span className="badge badge-info">{t.dificuldade}</span>
+                    <span className="badge badge-info">{formatDifficulty(t.dificuldade)}</span>
                   </Link>
                 ))}
               </div>
@@ -286,7 +287,7 @@ const Profile = () => {
           {/* Recorded GPS tracks */}
           <div className="card">
             <h2>
-              <FaRoute /> Minhas Gravações GPS
+              <Route size={18} /> Minhas Gravações GPS
             </h2>
             {recordings.length === 0 ? (
               <div className="empty-mini">
@@ -312,7 +313,7 @@ const Profile = () => {
                       className="btn btn-outline btn-sm edit-toggle-btn"
                       onClick={() => recordingAPI.downloadGPX(rec)}
                     >
-                      <FaDownload /> GPX
+                      <Download size={14} /> GPX
                     </button>
                   </div>
                 ))}

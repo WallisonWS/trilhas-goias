@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { Compass, Lock, Mail } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { FaEnvelope, FaLock, FaHiking } from 'react-icons/fa';
 import './Auth.css';
 
 const Login = () => {
@@ -11,7 +11,7 @@ const Login = () => {
   });
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
-  
+
   const { login } = useAuth();
   const navigate = useNavigate();
 
@@ -44,9 +44,9 @@ const Login = () => {
       <div className="auth-container">
         <div className="auth-card card">
           <div className="auth-header">
-            <FaHiking className="auth-icon" />
+            <Compass size={48} className="auth-icon" />
             <h1 className="auth-title">Bem-vindo de volta!</h1>
-            <p className="auth-subtitle">Entre para continuar sua jornada</p>
+            <p className="auth-subtitle">Entre para continuar sua jornada em Goiás</p>
           </div>
 
           {error && (
@@ -58,7 +58,7 @@ const Login = () => {
           <form onSubmit={handleSubmit} className="auth-form">
             <div className="form-group">
               <label className="form-label">
-                <FaEnvelope /> Email
+                <Mail size={15} /> Email
               </label>
               <input
                 type="email"
@@ -73,7 +73,7 @@ const Login = () => {
 
             <div className="form-group">
               <label className="form-label">
-                <FaLock /> Senha
+                <Lock size={15} /> Senha
               </label>
               <input
                 type="password"
@@ -87,8 +87,8 @@ const Login = () => {
               />
             </div>
 
-            <button 
-              type="submit" 
+            <button
+              type="submit"
               className="btn btn-primary btn-block"
               disabled={loading}
             >

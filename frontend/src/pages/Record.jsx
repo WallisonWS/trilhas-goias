@@ -1,6 +1,17 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { MapContainer, TileLayer, Polyline, CircleMarker, Popup, useMap } from 'react-leaflet';
-import { FaPlay, FaPause, FaStop, FaCompass, FaWalking, FaDownload, FaRoute } from 'react-icons/fa';
+import {
+  ChevronDown,
+  Compass,
+  Download,
+  Footprints,
+  Pause,
+  Play,
+  Route,
+  ShieldAlert,
+  Square,
+  User
+} from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { recordingAPI } from '../services/api';
 import { GOIAS_TRAILS, calculateHaversineKm, buildGPXXml, triggerGPXDownload } from '../data/goiasTrailsData';
@@ -193,41 +204,42 @@ const Record = () => {
             attribution="&copy; OpenStreetMap contributors"
           />
           <MapController />
-          {path.length > 1 && <Polyline positions={path} color="#E65100" weight={5} opacity={0.9} />}
+          {path.length > 1 && <Polyline positions={path} color="#d97706" weight={5} opacity={0.9} />}
           {currentPosition && (
-            <CircleMarker center={currentPosition} radius={9} color="#2E7D32" fillColor="#4CAF50" fillOpacity={1}>
+            <CircleMarker center={currentPosition} radius={9} color="#065f46" fillColor="#10b981" fillOpacity={1}>
               <Popup>Posição atual</Popup>
             </CircleMarker>
           )}
         </MapContainer>
 
-        <button className="center-map-btn" onClick={getUserLocation}>
+        <button type="button" className="center-map-btn" onClick={getUserLocation}>
           Centralizar mapa
         </button>
 
-        <button className="compass-btn" onClick={getUserLocation} title="Atualizar GPS">
-          <FaCompass />
+        <button type="button" className="compass-btn" onClick={getUserLocation} title="Atualizar GPS">
+          <Compass size={22} />
         </button>
 
         <div className="zoom-controls-record">
-          <button className="zoom-btn" onClick={() => setMapZoom((z) => Math.min(z + 1, 18))}>
+          <button type="button" className="zoom-btn" onClick={() => setMapZoom((z) => Math.min(z + 1, 18))}>
             +
           </button>
-          <button className="zoom-btn" onClick={() => setMapZoom((z) => Math.max(z - 1, 6))}>
+          <button type="button" className="zoom-btn" onClick={() => setMapZoom((z) => Math.max(z - 1, 6))}>
             −
           </button>
         </div>
       </div>
 
       <div className="activity-type-bar">
-        <button className="activity-type-btn" onClick={() => setShowTypeSelector(!showTypeSelector)}>
-          <FaWalking /> {activityType} ▼
+        <button type="button" className="activity-type-btn" onClick={() => setShowTypeSelector(!showTypeSelector)}>
+          <Footprints size={16} /> <span>{activityType}</span> <ChevronDown size={15} />
         </button>
 
         {showTypeSelector && (
           <div className="activity-type-dropdown">
             {['Trekking', 'Caminhada', 'Ciclismo', 'Trail Running'].map((act) => (
               <button
+                type="button"
                 key={act}
                 onClick={() => {
                   setActivityType(act);
@@ -250,24 +262,25 @@ const Record = () => {
               value={trackName}
               onChange={(e) => setTrackName(e.target.value)}
               style={{
-                padding: '0.45rem 0.9rem',
+                padding: '0.48rem 0.95rem',
                 borderRadius: '999px',
                 border: '1px solid #cbd5e1',
-                background: 'rgba(255,255,255,0.95)',
-                width: '250px',
+                background: 'rgba(255,255,255,0.96)',
+                width: '260px',
                 textAlign: 'center'
               }}
             />
             <div style={{ display: 'flex', gap: '0.6rem', flexWrap: 'wrap', justifyContent: 'center' }}>
-              <button className="start-recording-btn" onClick={startRecording}>
+              <button type="button" className="start-recording-btn" onClick={startRecording}>
                 Começar GPS
               </button>
               <button
+                type="button"
                 className="btn btn-secondary"
                 style={{ borderRadius: '999px', padding: '0.75rem 1.25rem', fontWeight: 700 }}
                 onClick={startDemoSimulation}
               >
-                <FaRoute /> Simular Demo (Cerrado)
+                <Route size={16} /> Simular Demo (Cerrado)
               </button>
             </div>
             {lastSaved && (
@@ -283,9 +296,9 @@ const Record = () => {
                   className="btn btn-primary btn-sm"
                   onClick={() => triggerGPXDownload(lastSaved.nome, buildGPXXml(lastSaved.nome, lastSaved.pontos_gps, lastSaved.descricao))}
                 >
-                  <FaDownload /> Baixar GPX
+                  <Download size={14} /> Baixar GPX
                 </button>
-                <Link to="/perfil" className="btn btn-outline btn-sm" style={{ color: '#2E7D32', borderColor: '#2E7D32' }}>
+                <Link to="/perfil" className="btn btn-outline btn-sm">
                   Ver no Perfil
                 </Link>
               </div>
@@ -294,14 +307,15 @@ const Record = () => {
         ) : (
           <div className="recording-controls">
             <button
+              type="button"
               className={`control-btn ${isPaused ? 'paused' : 'recording'}`}
               onClick={pauseRecording}
               title={isPaused ? 'Retomar' : 'Pausar'}
             >
-              {isPaused ? <FaPlay /> : <FaPause />}
+              {isPaused ? <Play size={22} /> : <Pause size={22} />}
             </button>
-            <button className="control-btn stop" onClick={stopRecording} title="Finalizar e Salvar">
-              <FaStop />
+            <button type="button" className="control-btn stop" onClick={stopRecording} title="Finalizar e Salvar">
+              <Square size={20} />
             </button>
           </div>
         )}
@@ -310,19 +324,19 @@ const Record = () => {
       {isRecording && (
         <div className="stats-overlay">
           <div className="stat-item">
-            <span className="stat-value">{stats.distance}</span>
+            <span className="stat-value mono">{stats.distance}</span>
             <span className="stat-label">km</span>
           </div>
           <div className="stat-item">
-            <span className="stat-value">{stats.duration}</span>
+            <span className="stat-value mono">{stats.duration}</span>
             <span className="stat-label">min</span>
           </div>
           <div className="stat-item">
-            <span className="stat-value">{stats.speed}</span>
+            <span className="stat-value mono">{stats.speed}</span>
             <span className="stat-label">km/h</span>
           </div>
           <div className="stat-item">
-            <span className="stat-value">{stats.elevation}</span>
+            <span className="stat-value mono">{stats.elevation}</span>
             <span className="stat-label">m</span>
           </div>
         </div>
@@ -330,7 +344,7 @@ const Record = () => {
 
       <div className="bottom-nav-record">
         <Link to="/explorar" className="nav-item">
-          <FaCompass />
+          <Compass size={20} />
           <span>Explorar</span>
         </Link>
         <div className="nav-item active">
@@ -340,11 +354,11 @@ const Record = () => {
           <span>Gravar trilha</span>
         </div>
         <Link to="/perfil" className="nav-item">
-          <FaWalking />
+          <User size={20} />
           <span>Perfil</span>
         </Link>
         <Link to="/emergencia" className="nav-item">
-          <FaRoute />
+          <ShieldAlert size={20} />
           <span>SOS</span>
         </Link>
       </div>

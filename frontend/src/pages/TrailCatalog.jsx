@@ -1,14 +1,21 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
-  FaFilter,
-  FaSearch,
-  FaSatellite,
-  FaCamera,
-  FaCompass,
-  FaGlobeAmericas,
-  FaSync
-} from 'react-icons/fa';
+  Camera,
+  Clock,
+  Compass,
+  Filter,
+  Footprints,
+  Globe,
+  Map as MapIcon,
+  MapPin,
+  Mountain,
+  RefreshCw,
+  Satellite,
+  Search,
+  Star
+} from 'lucide-react';
+import CategoryIcon, { CATEGORY_LABELS, formatDifficulty } from '../components/CategoryIcon';
 import { trailAPI } from '../services/api';
 import {
   detectUserLocationLive,
@@ -22,32 +29,33 @@ import './TrailCatalog.css';
 const PAGE_SIZE = 12;
 
 const CATEGORY_CHIPS = [
-  { id: '', label: 'Todas' },
-  { id: 'cachoeira', label: '💧 Cachoeiras' },
-  { id: 'trilha', label: '🥾 Trilhas' },
-  { id: 'parque', label: '🏞️ Parques' },
-  { id: 'caverna', label: '🕳️ Cavernas' },
-  { id: 'mirante', label: '🔭 Mirantes' }
+  { id: '', label: CATEGORY_LABELS[''] },
+  { id: 'cachoeira', label: CATEGORY_LABELS.cachoeira },
+  { id: 'trilha', label: CATEGORY_LABELS.trilha },
+  { id: 'parque', label: CATEGORY_LABELS.parque },
+  { id: 'caverna', label: CATEGORY_LABELS.caverna },
+  { id: 'mirante', label: CATEGORY_LABELS.mirante }
 ];
 
 const TrailCatalog = () => {
   const [searchParams] = useSearchParams();
   const [trails, setTrails] = useState([]);
+  const [totalCuratedCount, setTotalCuratedCount] = useState(92);
   const [liveTrails, setLiveTrails] = useState([]);
   const [curatedMunicipalities, setCuratedMunicipalities] = useState([]);
   const [ibgeMunicipalities, setIbgeMunicipalities] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchingLive, setSearchingLive] = useState(false);
   const [liveStatus, setLiveStatus] = useState('');
-  const [imageMode, setImageMode] = useState('photo'); // 'photo' | 'satellite'
+  const [imageMode, setImageMode] = useState('photo');
   const [sortByProximity, setSortByProximity] = useState(false);
   const [userPos, setUserPos] = useState(null);
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const [filters, setFilters] = useState({
-    search: '',
+    search: searchParams.get('search') || searchParams.get('busca') || '',
     tipo: '',
     dificuldade: '',
-    categoria: '',
+    categoria: searchParams.get('categoria') || '',
     municipio: searchParams.get('municipio') || ''
   });
 
@@ -56,6 +64,7 @@ const TrailCatalog = () => {
       .getAll()
       .then((res) => {
         const all = res.data?.data || [];
+        if (all.length > 0) setTotalCuratedCount(all.length);
         const uniq = Array.from(new Set(all.map((t) => t.localizacao?.municipio).filter(Boolean))).sort((a, b) =>
           a.localeCompare(b, 'pt-BR')
         );
@@ -103,7 +112,7 @@ const TrailCatalog = () => {
       const found = await searchLiveGoiasPlaces(queryText, munText);
       setLiveTrails(found);
       if (found.length > 0) {
-        setLiveStatus(`${found.length} trilhas/cachoeiras carregadas ao vivo em ${munText || 'Goiás'}`);
+        setLiveStatus(`${found.length} trilhas e cachoeiras carregadas ao vivo em ${munText || 'Goiás'}`);
       } else {
         setLiveStatus(`Nenhum ponto OSM extra retornado para "${queryText || munText}"`);
       }
@@ -163,9 +172,11 @@ const TrailCatalog = () => {
     <div className="trail-catalog page">
       <div className="container">
         <div className="page-header">
-          <h1 className="page-title">Catálogo de Trilhas de Goiás</h1>
+          <h1 className="page-title">
+            <MapIcon size={30} /> Catálogo de Trilhas de Goiás
+          </h1>
           <p className="page-subtitle">
-            56 trilhas curadas + busca ao vivo OpenStreetMap em todos os {ibgeMunicipalities.length || 246} municípios do IBGE
+            {totalCuratedCount} trilhas curadas + descoberta ao vivo via OpenStreetMap em todos os {ibgeMunicipalities.length || 246} municípios do IBGE
           </p>
         </div>
 
@@ -173,7 +184,7 @@ const TrailCatalog = () => {
         <div className="filters-section card">
           <div className="filters-top-bar">
             <div className="filters-header" style={{ marginBottom: 0 }}>
-              <FaFilter /> Filtros & Busca Ao Vivo
+              <Filter size={18} /> Filtros &amp; Busca Ao Vivo
             </div>
 
             <div className="catalog-mode-toggles">
@@ -182,24 +193,24 @@ const TrailCatalog = () => {
                 className={`mode-pill ${imageMode === 'photo' ? 'active' : ''}`}
                 onClick={() => setImageMode('photo')}
               >
-                <FaCamera /> Fotos Reais de Goiás
+                <Camera size={14} /> Fotos Reais + Satélite
               </button>
               <button
                 type="button"
                 className={`mode-pill ${imageMode === 'satellite' ? 'active' : ''}`}
                 onClick={() => setImageMode('satellite')}
               >
-                <FaSatellite /> Vista Satélite (Maps/Earth)
+                <Satellite size={14} /> Modo Satélite HD
               </button>
               <button
                 type="button"
                 className={`mode-pill ${sortByProximity ? 'active' : ''}`}
                 onClick={handleSortByGPS}
               >
-                <FaCompass /> Mais Próximas (GPS)
+                <Compass size={14} /> Mais Próximas (GPS)
               </button>
               <Link to="/explorar" className="mode-pill earth-jump-pill">
-                <FaGlobeAmericas /> Abrir em 3D (Google Earth)
+                <Globe size={14} /> Abrir em 3D (Google Earth)
               </Link>
             </div>
           </div>
@@ -212,7 +223,8 @@ const TrailCatalog = () => {
                 className={`mode-pill ${filters.categoria === chip.id ? 'active' : ''}`}
                 onClick={() => setFilters({ ...filters, categoria: chip.id })}
               >
-                {chip.label}
+                {chip.id && <CategoryIcon category={chip.id} size={14} />}
+                <span>{chip.label}</span>
               </button>
             ))}
           </div>
@@ -220,7 +232,7 @@ const TrailCatalog = () => {
           <div className="filters-grid">
             <div className="form-group">
               <label className="form-label">
-                <FaSearch /> Buscar
+                <Search size={14} /> Buscar
               </label>
               <input
                 type="text"
@@ -233,11 +245,11 @@ const TrailCatalog = () => {
             </div>
 
             <div className="form-group">
-              <label className="form-label">Tipo</label>
+              <label className="form-label">Modalidade</label>
               <select name="tipo" value={filters.tipo} onChange={handleFilterChange} className="form-select">
-                <option value="">Todos</option>
+                <option value="">Todas</option>
                 <option value="pedestre">Pedestre</option>
-                <option value="ciclismo">Ciclismo</option>
+                <option value="ciclismo">Ciclismo / MTB</option>
                 <option value="mista">Mista</option>
               </select>
             </div>
@@ -271,7 +283,7 @@ const TrailCatalog = () => {
                   <optgroup label="Municípios com Trilhas Curadas">
                     {curatedMunicipalities.map((m) => (
                       <option key={`cur-${m}`} value={m}>
-                        ★ {m}
+                        {m}
                       </option>
                     ))}
                   </optgroup>
@@ -296,10 +308,12 @@ const TrailCatalog = () => {
               onClick={() => runLiveSearch(filters.search, filters.municipio, false)}
               disabled={searchingLive}
             >
-              <FaSync className={searchingLive ? 'spin-icon' : ''} />{' '}
-              {searchingLive
-                ? 'Buscando no OpenStreetMap...'
-                : `Buscar Trilhas em Tempo Real em ${filters.municipio || filters.search || 'Todo Goiás'}`}
+              <RefreshCw size={15} className={searchingLive ? 'spin-icon' : ''} />
+              <span>
+                {searchingLive
+                  ? 'Buscando no OpenStreetMap...'
+                  : `Buscar Trilhas em Tempo Real em ${filters.municipio || filters.search || 'Todo Goiás'}`}
+              </span>
             </button>
             {liveStatus && <span className="live-status-text">{liveStatus}</span>}
           </div>
@@ -313,17 +327,19 @@ const TrailCatalog = () => {
           </div>
         ) : combinedTrails.length === 0 ? (
           <div className="empty-state">
-            <div className="empty-state-icon">🏔️</div>
+            <div className="empty-state-icon">
+              <Mountain size={30} />
+            </div>
             <h3 className="empty-state-title">Nenhuma trilha curada neste filtro</h3>
             <p className="empty-state-text">
-              Clique em Buscar em Tempo Real acima para consultar cachoeiras, parques e trilhas do OpenStreetMap neste município.
+              Clique em Buscar Trilhas em Tempo Real acima para consultar cachoeiras, parques e trilhas do OpenStreetMap neste município.
             </p>
           </div>
         ) : (
           <>
             <div className="results-count">
-              Exibindo <strong>{displayedTrails.length}</strong> de <strong>{combinedTrails.length}</strong> trilhas • Modo{' '}
-              <strong>{imageMode === 'satellite' ? 'Vista Satélite Real' : 'Fotos Reais de Goiás'}</strong>
+              Exibindo <strong>{displayedTrails.length}</strong> de <strong>{combinedTrails.length}</strong> trilhas •{' '}
+              <strong>{imageMode === 'satellite' ? 'Vista Aérea Satélite HD' : 'Fotos Reais Verificadas'}</strong>
               {sortByProximity && userPos ? ` • Ordenadas a partir de ${userPos.city}` : ''}
             </div>
             <div className="trails-grid">
@@ -336,6 +352,7 @@ const TrailCatalog = () => {
                     ? trail.foto_satelite || trail.fotos?.[0]
                     : trail.fotos?.[0] || trail.foto_satelite;
                 const isLive = String(trail._id || '').startsWith('live-');
+                const showGroundBadge = imageMode === 'photo' && trail.foto_verificada;
                 const distKm =
                   userPos && lat != null && lng != null
                     ? haversineDistanceKm(userPos.lat, userPos.lng, lat, lng).toFixed(0)
@@ -358,7 +375,18 @@ const TrailCatalog = () => {
                         )}
                         <div className="trail-badges">
                           <span className={`badge badge-${getDifficultyColor(trail.dificuldade)}`}>
-                            {trail.dificuldade}
+                            {formatDifficulty(trail.dificuldade)}
+                          </span>
+                          <span className="badge badge-dark">
+                            {showGroundBadge ? (
+                              <>
+                                <Camera size={11} /> Foto Real
+                              </>
+                            ) : (
+                              <>
+                                <Satellite size={11} /> Satélite HD
+                              </>
+                            )}
                           </span>
                           {isLive && <span className="badge badge-info">OSM Tempo Real</span>}
                           {distKm && <span className="badge badge-dark">{distKm} km de você</span>}
@@ -367,13 +395,22 @@ const TrailCatalog = () => {
                       <div className="trail-content">
                         <h3 className="trail-name">{trail.nome}</h3>
                         <p className="trail-location">
-                          📍 {trail.localizacao.municipio}, {trail.localizacao.estado}
+                          <MapPin size={14} />
+                          <span>
+                            {trail.localizacao.municipio}, {trail.localizacao.estado}
+                          </span>
                         </p>
                         <p className="trail-description">{trail.descricao.substring(0, 108)}...</p>
                         <div className="trail-stats">
-                          <span>🥾 {trail.extensao_km}km</span>
-                          <span>⏱️ {trail.tempo_estimado_horas}h</span>
-                          <span>⭐ {(trail.estatisticas?.media_avaliacoes || 4.7).toFixed(1)}</span>
+                          <span>
+                            <Footprints size={14} /> {trail.extensao_km} km
+                          </span>
+                          <span>
+                            <Clock size={14} /> {trail.tempo_estimado_horas}h
+                          </span>
+                          <span>
+                            <Star size={14} /> {(trail.estatisticas?.media_avaliacoes || 4.7).toFixed(1)}
+                          </span>
                         </div>
                       </div>
                     </Link>
@@ -381,7 +418,7 @@ const TrailCatalog = () => {
                     {lat != null && lng != null && (
                       <div className="trail-card-footer-actions">
                         <Link to={`/trilhas/${trail._id}/mapa`} className="card-mini-btn">
-                          Mapa Satélite
+                          <Satellite size={13} /> Mapa Satélite
                         </Link>
                         <a
                           href={getGoogleEarthUrl(lat, lng)}
@@ -389,7 +426,7 @@ const TrailCatalog = () => {
                           rel="noopener noreferrer"
                           className="card-mini-btn earth"
                         >
-                          <FaGlobeAmericas /> Google Earth 3D
+                          <Globe size={13} /> Google Earth 3D
                         </a>
                       </div>
                     )}

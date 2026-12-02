@@ -1,18 +1,19 @@
 import React, { useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
 import {
-  FaHiking,
-  FaMap,
-  FaCompass,
-  FaDotCircle,
-  FaComments,
-  FaExclamationTriangle,
-  FaUser,
-  FaSignOutAlt,
-  FaBars,
-  FaTimes
-} from 'react-icons/fa';
+  Compass,
+  Crown,
+  Globe,
+  LogOut,
+  Map as MapIcon,
+  Menu,
+  MessageSquare,
+  Radio,
+  ShieldAlert,
+  User,
+  X
+} from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
 import './Navbar.css';
 
 const Navbar = () => {
@@ -29,64 +30,83 @@ const Navbar = () => {
   const closeMenu = () => setMobileMenuOpen(false);
 
   return (
-    <nav className="navbar">
+    <header className="navbar">
       <div className="container navbar-container">
         <Link to="/" className="navbar-brand" onClick={closeMenu}>
-          <FaHiking className="brand-icon" />
-          <span className="brand-text">Trilhas de Goiás</span>
+          <span className="brand-badge">
+            <Compass size={20} strokeWidth={2.1} />
+          </span>
+          <span className="brand-wordmark">
+            <span className="brand-text">Trilhas de Goiás</span>
+            <span className="brand-sub">CERRADO EARTH 3D</span>
+          </span>
         </Link>
 
         <button
+          type="button"
           className="mobile-menu-toggle"
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          aria-label="Abrir menu"
+          aria-label={mobileMenuOpen ? 'Fechar menu' : 'Abrir menu'}
         >
-          {mobileMenuOpen ? <FaTimes /> : <FaBars />}
+          {mobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
         </button>
 
-        <div className={`navbar-menu ${mobileMenuOpen ? 'active' : ''}`}>
+        <nav className={`navbar-menu ${mobileMenuOpen ? 'active' : ''}`} aria-label="Navegação principal">
           <div className="navbar-links">
             <NavLink to="/explorar" className="nav-link" onClick={closeMenu}>
-              <FaCompass /> Explorar Mapa
+              <Globe size={16} strokeWidth={1.9} />
+              <span>Explorar 3D</span>
             </NavLink>
             <NavLink to="/trilhas" className="nav-link" onClick={closeMenu}>
-              <FaMap /> Trilhas
+              <MapIcon size={16} strokeWidth={1.9} />
+              <span>Trilhas</span>
             </NavLink>
             <NavLink to="/gravar" className="nav-link" onClick={closeMenu}>
-              <FaDotCircle /> Gravar GPS
+              <Radio size={16} strokeWidth={1.9} />
+              <span>Gravar GPS</span>
             </NavLink>
             <NavLink to="/forum" className="nav-link" onClick={closeMenu}>
-              <FaComments /> Fórum
+              <MessageSquare size={16} strokeWidth={1.9} />
+              <span>Fórum</span>
             </NavLink>
             <NavLink to="/emergencia" className="nav-link nav-sos" onClick={closeMenu}>
-              <FaExclamationTriangle /> SOS
+              <ShieldAlert size={16} strokeWidth={2.1} />
+              <span>SOS</span>
             </NavLink>
           </div>
 
           <div className="navbar-actions">
+            <NavLink to="/premium" className="nav-link nav-pro-link" onClick={closeMenu}>
+              <Crown size={15} strokeWidth={2} />
+              <span>PRO</span>
+            </NavLink>
+
             {isAuthenticated ? (
               <>
-                <Link to="/perfil" className="nav-link" onClick={closeMenu}>
-                  <FaUser /> {user?.nome}
+                <Link to="/perfil" className="nav-link nav-user-link" onClick={closeMenu}>
+                  <User size={16} />
+                  <span>{user?.nome?.split(' ')[0] || 'Perfil'}</span>
                 </Link>
-                <button onClick={handleLogout} className="btn btn-outline btn-sm">
-                  <FaSignOutAlt /> Sair
+                <button type="button" onClick={handleLogout} className="btn btn-outline btn-sm nav-auth-btn">
+                  <LogOut size={15} />
+                  <span>Sair</span>
                 </button>
               </>
             ) : (
               <>
                 <Link to="/perfil" className="nav-link" onClick={closeMenu}>
-                  <FaUser /> Perfil
+                  <User size={16} />
+                  <span>Perfil</span>
                 </Link>
-                <Link to="/login" className="btn btn-outline btn-sm" onClick={closeMenu}>
+                <Link to="/login" className="btn btn-outline btn-sm nav-auth-btn" onClick={closeMenu}>
                   Entrar
                 </Link>
               </>
             )}
           </div>
-        </div>
+        </nav>
       </div>
-    </nav>
+    </header>
   );
 };
 

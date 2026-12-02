@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { Compass, Lock, Mail, User } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { FaUser, FaEnvelope, FaLock, FaHiking } from 'react-icons/fa';
 import './Auth.css';
 
 const Register = () => {
@@ -17,15 +17,15 @@ const Register = () => {
   });
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
-  
+
   const { register } = useAuth();
   const navigate = useNavigate();
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    
+
     if (name === 'tipos') {
-      const tipos = Array.from(e.target.selectedOptions, option => option.value);
+      const tipos = Array.from(e.target.selectedOptions, (option) => option.value);
       setFormData({
         ...formData,
         preferencias: { ...formData.preferencias, tipos }
@@ -44,14 +44,12 @@ const Register = () => {
     setLoading(true);
     setError('');
 
-    // Validate passwords match
     if (formData.senha !== formData.confirmarSenha) {
       setError('As senhas não coincidem');
       setLoading(false);
       return;
     }
 
-    // Prepare data for API
     const { confirmarSenha, ...userData } = formData;
 
     const result = await register(userData);
@@ -70,7 +68,7 @@ const Register = () => {
       <div className="auth-container">
         <div className="auth-card card">
           <div className="auth-header">
-            <FaHiking className="auth-icon" />
+            <Compass size={48} className="auth-icon" />
             <h1 className="auth-title">Junte-se a nós!</h1>
             <p className="auth-subtitle">Crie sua conta e comece a explorar</p>
           </div>
@@ -84,7 +82,7 @@ const Register = () => {
           <form onSubmit={handleSubmit} className="auth-form">
             <div className="form-group">
               <label className="form-label">
-                <FaUser /> Nome Completo
+                <User size={15} /> Nome Completo
               </label>
               <input
                 type="text"
@@ -99,7 +97,7 @@ const Register = () => {
 
             <div className="form-group">
               <label className="form-label">
-                <FaEnvelope /> Email
+                <Mail size={15} /> Email
               </label>
               <input
                 type="email"
@@ -114,7 +112,7 @@ const Register = () => {
 
             <div className="form-group">
               <label className="form-label">
-                <FaLock /> Senha
+                <Lock size={15} /> Senha
               </label>
               <input
                 type="password"
@@ -130,7 +128,7 @@ const Register = () => {
 
             <div className="form-group">
               <label className="form-label">
-                <FaLock /> Confirmar Senha
+                <Lock size={15} /> Confirmar Senha
               </label>
               <input
                 type="password"
@@ -161,8 +159,8 @@ const Register = () => {
               </select>
             </div>
 
-            <button 
-              type="submit" 
+            <button
+              type="submit"
               className="btn btn-primary btn-block"
               disabled={loading}
             >

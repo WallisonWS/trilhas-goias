@@ -1,16 +1,16 @@
 import React, { useState, useEffect } from 'react';
 import {
-  FaExclamationTriangle,
-  FaMapMarkerAlt,
-  FaPhoneAlt,
-  FaWhatsapp,
-  FaCopy,
-  FaPlus,
-  FaTrash,
-  FaCheckCircle,
-  FaTimesCircle,
-  FaShieldAlt
-} from 'react-icons/fa';
+  AlertTriangle,
+  CheckCircle2,
+  Copy,
+  MapPin,
+  MessageCircle,
+  Phone,
+  Plus,
+  Shield,
+  Trash2,
+  XCircle
+} from 'lucide-react';
 import { emergencyAPI, trailAPI } from '../services/api';
 import { GOIAS_EMERGENCY_CONTACTS } from '../data/goiasTrailsData';
 import './Emergency.css';
@@ -66,9 +66,7 @@ const Emergency = () => {
           source: 'GPS ao vivo'
         });
       },
-      () => {
-        // Keep Alto Paraiso fallback when permission denied
-      },
+      () => {},
       { enableHighAccuracy: true, timeout: 5000 }
     );
   };
@@ -145,7 +143,7 @@ const Emergency = () => {
       <div className="container">
         <div className="page-header">
           <h1 className="page-title sos-heading">
-            <FaExclamationTriangle /> Sistema de Emergência SOS
+            <AlertTriangle size={30} /> Sistema de Emergência SOS
           </h1>
           <p className="page-subtitle">
             Compartilhe sua posição GPS exata, acione contatos de confiança e acesse telefones de resgate em Goiás
@@ -165,25 +163,24 @@ const Emergency = () => {
               </div>
             </div>
             <div className="active-sos-actions">
-              <button className="btn btn-primary btn-sm" onClick={() => handleResolve(activeAlert._id)}>
-                <FaCheckCircle /> Estou Seguro (Resolver)
+              <button type="button" className="btn btn-primary btn-sm" onClick={() => handleResolve(activeAlert._id)}>
+                <CheckCircle2 size={15} /> Estou Seguro (Resolver)
               </button>
-              <button className="btn btn-outline-dark btn-sm" onClick={() => handleCancel(activeAlert._id)}>
-                <FaTimesCircle /> Cancelar Alerta
+              <button type="button" className="btn btn-outline-dark btn-sm" onClick={() => handleCancel(activeAlert._id)}>
+                <XCircle size={15} /> Cancelar Alerta
               </button>
             </div>
           </div>
         )}
 
         <div className="emergency-grid">
-          {/* Left Column: SOS Trigger & GPS */}
           <div className="emergency-main">
             <div className="card gps-card">
               <div className="card-head-row">
                 <h2>
-                  <FaMapMarkerAlt /> Sua Localização Atual
+                  <MapPin size={20} /> Sua Localização Atual
                 </h2>
-                <button className="btn btn-outline btn-sm" onClick={detectGPS}>
+                <button type="button" className="btn btn-outline btn-sm" onClick={detectGPS}>
                   Atualizar GPS
                 </button>
               </div>
@@ -191,14 +188,14 @@ const Emergency = () => {
               <div className="coords-box">
                 <div>
                   <span className="coords-label">Coordenadas ({coords.source})</span>
-                  <div className="coords-value">
+                  <div className="coords-value mono">
                     {coords.lat}, {coords.lng}
                   </div>
                   {coords.accuracy && <small>Precisão estimada: ±{coords.accuracy}m</small>}
                 </div>
                 <div className="coords-buttons">
-                  <button className="btn btn-secondary btn-sm" onClick={handleCopyCoords}>
-                    <FaCopy /> {copied ? 'Copiado!' : 'Copiar Local'}
+                  <button type="button" className="btn btn-secondary btn-sm" onClick={handleCopyCoords}>
+                    <Copy size={14} /> {copied ? 'Copiado!' : 'Copiar Local'}
                   </button>
                   <a
                     href={`https://wa.me/?text=${whatsappText}`}
@@ -206,7 +203,7 @@ const Emergency = () => {
                     rel="noreferrer"
                     className="btn btn-whatsapp btn-sm"
                   >
-                    <FaWhatsapp /> Enviar via WhatsApp
+                    <MessageCircle size={15} /> Enviar via WhatsApp
                   </a>
                 </div>
               </div>
@@ -280,12 +277,11 @@ const Emergency = () => {
                 />
               </div>
 
-              <button className="btn-sos-giant" onClick={handleTriggerSOS} disabled={sending}>
-                <FaExclamationTriangle /> {sending ? 'ENVIANDO ALERTA...' : 'DISPARAR ALERTA SOS'}
+              <button type="button" className="btn-sos-giant" onClick={handleTriggerSOS} disabled={sending}>
+                <AlertTriangle size={20} /> {sending ? 'ENVIANDO ALERTA...' : 'DISPARAR ALERTA SOS'}
               </button>
             </div>
 
-            {/* History */}
             <div className="card">
               <h2>Histórico de Emergências ({emergencies.length})</h2>
               {emergencies.length === 0 ? (
@@ -318,11 +314,10 @@ const Emergency = () => {
             </div>
           </div>
 
-          {/* Right Column: Contacts & Official Numbers */}
           <div className="emergency-sidebar">
             <div className="card">
               <h2>
-                <FaPhoneAlt /> Resgate Oficial — Goiás
+                <Phone size={20} /> Resgate Oficial — Goiás
               </h2>
               <div className="official-contacts">
                 {GOIAS_EMERGENCY_CONTACTS.map((c) => (
@@ -331,7 +326,7 @@ const Emergency = () => {
                       <strong>{c.nome}</strong>
                       <p>{c.descricao}</p>
                     </div>
-                    <a href={`tel:${c.numero.replace(/[^0-9]/g, '')}`} className="official-call-badge">
+                    <a href={`tel:${c.numero.replace(/[^0-9]/g, '')}`} className="official-call-badge mono">
                       {c.numero}
                     </a>
                   </div>
@@ -341,7 +336,7 @@ const Emergency = () => {
 
             <div className="card">
               <h2>
-                <FaShieldAlt /> Meus Contatos de Segurança
+                <Shield size={20} /> Meus Contatos de Segurança
               </h2>
               <form onSubmit={handleAddContact} className="contact-form">
                 <input
@@ -370,7 +365,7 @@ const Emergency = () => {
                   <option value="Companheiro de trilha">Companheiro de trilha</option>
                 </select>
                 <button type="submit" className="btn btn-primary btn-sm">
-                  <FaPlus /> Adicionar Contato
+                  <Plus size={15} /> Adicionar Contato
                 </button>
               </form>
 
@@ -394,7 +389,7 @@ const Emergency = () => {
                           title="Enviar GPS por WhatsApp"
                           className="btn btn-whatsapp btn-sm"
                         >
-                          <FaWhatsapp />
+                          <MessageCircle size={15} />
                         </a>
                         <button
                           type="button"
@@ -402,7 +397,7 @@ const Emergency = () => {
                           onClick={() => handleRemoveContact(ct.id)}
                           aria-label="Remover contato"
                         >
-                          <FaTrash />
+                          <Trash2 size={15} />
                         </button>
                       </div>
                     </div>

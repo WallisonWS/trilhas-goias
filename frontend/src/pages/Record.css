@@ -1,6 +1,6 @@
 .record-page {
   position: fixed;
-  top: 0;
+  top: 68px;
   left: 0;
   right: 0;
   bottom: 0;
@@ -136,9 +136,9 @@
 /* Activity Type Bar */
 .activity-type-bar {
   position: absolute;
-  bottom: 180px;
-  left: 0;
-  right: 0;
+  top: 18px;
+  left: 50%;
+  transform: translateX(-50%);
   z-index: 999;
   display: flex;
   justify-content: center;
@@ -147,32 +147,32 @@
 
 .activity-type-btn {
   background: white;
-  border: none;
+  border: 1px solid #dce5df;
   border-radius: 25px;
-  padding: 12px 24px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  padding: 10px 22px;
+  box-shadow: 0 4px 12px rgba(6, 19, 12, 0.14);
   display: flex;
   align-items: center;
   gap: 8px;
-  font-weight: 500;
-  color: #212121;
+  font-weight: 600;
+  color: #0f172a;
   cursor: pointer;
-  transition: all 0.3s ease;
+  transition: all 0.25s ease;
   position: relative;
 }
 
 .activity-type-btn:hover {
-  background-color: #f5f5f5;
+  background-color: #f5f8f6;
 }
 
 .activity-type-dropdown {
   position: absolute;
-  bottom: 60px;
+  top: 52px;
   left: 50%;
   transform: translateX(-50%);
   background: white;
   border-radius: 12px;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
   overflow: hidden;
   min-width: 200px;
 }

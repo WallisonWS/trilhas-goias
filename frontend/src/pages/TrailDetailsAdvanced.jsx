@@ -4,27 +4,34 @@ import { MapContainer, TileLayer, Polyline, Marker, Popup } from 'react-leaflet'
 import { LineChart, Line, AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { motion } from 'framer-motion';
 import {
-  FaClock,
-  FaRuler,
-  FaMountain,
-  FaDownload,
-  FaShare,
-  FaHeart,
-  FaStar,
-  FaMapMarkerAlt,
-  FaCamera,
-  FaChartLine,
-  FaCompass,
-  FaCloudSun,
-  FaExclamationTriangle,
-  FaPrint,
-  FaRoute,
-  FaPlay,
-  FaGlobeAmericas,
-  FaSatellite,
-  FaStreetView,
-  FaDirections
-} from 'react-icons/fa';
+  AlertTriangle,
+  Camera,
+  Clock,
+  CloudSun,
+  Compass,
+  Download,
+  Droplets,
+  ExternalLink,
+  Footprints,
+  Globe,
+  Heart,
+  Info,
+  MapPin,
+  Mountain,
+  Navigation,
+  Phone,
+  Play,
+  Printer,
+  Route,
+  Satellite,
+  Share2,
+  Shield,
+  Sparkles,
+  Star,
+  TrendingUp,
+  Wind
+} from 'lucide-react';
+import { formatDifficulty } from '../components/CategoryIcon';
 import { trailAPI, reviewAPI } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { GOIAS_TRAILS, buildGPXXml, triggerGPXDownload } from '../data/goiasTrailsData';
@@ -64,7 +71,7 @@ const TrailDetailsAdvanced = () => {
 
   const [weather, setWeather] = useState(null);
   const [wikimediaPhotos, setWikimediaPhotos] = useState([]);
-  const [mapViewMode, setMapViewMode] = useState('leaflet'); // 'leaflet' | 'google_embed'
+  const [mapViewMode, setMapViewMode] = useState('leaflet');
   const [leafletLayerKey, setLeafletLayerKey] = useState('google_hybrid');
   const [osrmRoute, setOsrmRoute] = useState(null);
   const [osrmStatus, setOsrmStatus] = useState('');
@@ -127,12 +134,12 @@ const TrailDetailsAdvanced = () => {
 
   const getDifficultyColor = (difficulty) => {
     const colors = {
-      facil: '#4CAF50',
-      moderada: '#FF9800',
-      dificil: '#F44336',
-      muito_dificil: '#B71C1C'
+      facil: '#059669',
+      moderada: '#d97706',
+      dificil: '#dc2626',
+      muito_dificil: '#991b1b'
     };
-    return colors[difficulty] || '#757575';
+    return colors[difficulty] || '#475569';
   };
 
   const handleToggleFavorite = () => {
@@ -230,9 +237,9 @@ const TrailDetailsAdvanced = () => {
   const coords = trail.localizacao?.coordenadas?.coordinates || [-47.5186, -14.1318];
   const lng = coords[0];
   const lat = coords[1];
-  const heroBg = trail.fotos?.[0] || trail.foto_satelite || getSatelliteSnapshotUrl(lat, lng, 0.012);
-  const satCloseUrl = getSatelliteSnapshotUrl(lat, lng, 0.008, 800, 450);
-  const satWideUrl = getSatelliteSnapshotUrl(lat, lng, 0.032, 800, 450);
+  const heroBg = trail.fotos?.[0] || trail.foto_satelite || getSatelliteSnapshotUrl(lat, lng, 0.008);
+  const satCloseUrl = getSatelliteSnapshotUrl(lat, lng, 0.0065, 960, 540);
+  const satWideUrl = getSatelliteSnapshotUrl(lat, lng, 0.025, 960, 540);
   const activeLayer = MAP_LAYERS[leafletLayerKey] || MAP_LAYERS.google_hybrid;
 
   const similarTrails = GOIAS_TRAILS.filter((t) => t._id !== trail._id)
@@ -247,11 +254,11 @@ const TrailDetailsAdvanced = () => {
 
   return (
     <div className="trail-details-advanced">
-      {/* Hero Section with Real Image */}
+      {/* Hero Section */}
       <div
         className="trail-hero"
         style={{
-          backgroundImage: `linear-gradient(rgba(0,0,0,0.35), rgba(0,0,0,0.68)), url(${heroBg})`
+          backgroundImage: `linear-gradient(rgba(6,19,12,0.34), rgba(6,19,12,0.78)), url(${heroBg})`
         }}
       >
         <div className="container">
@@ -273,11 +280,22 @@ const TrailDetailsAdvanced = () => {
 
             <div className="trail-meta">
               <span className="trail-location">
-                <FaMapMarkerAlt /> {trail.localizacao.municipio}, {trail.localizacao.estado}
+                <MapPin size={15} /> {trail.localizacao.municipio}, {trail.localizacao.estado}
               </span>
               <span className="trail-type">{trail.tipo}</span>
               <span className="trail-difficulty" style={{ backgroundColor: getDifficultyColor(trail.dificuldade) }}>
-                {trail.dificuldade}
+                {formatDifficulty(trail.dificuldade)}
+              </span>
+              <span className="trail-location">
+                {trail.foto_verificada ? (
+                  <>
+                    <Camera size={14} /> Foto Real do Local
+                  </>
+                ) : (
+                  <>
+                    <Satellite size={14} /> Satélite Real HD (GPS)
+                  </>
+                )}
               </span>
               {trail.caminho_veadeiros && (
                 <span className="trail-badge-special">Caminho dos Veadeiros</span>
@@ -286,28 +304,28 @@ const TrailDetailsAdvanced = () => {
 
             <div className="trail-quick-stats">
               <div className="quick-stat">
-                <FaRuler />
+                <Footprints size={26} />
                 <div>
                   <strong>{trail.extensao_km} km</strong>
                   <span>Distância</span>
                 </div>
               </div>
               <div className="quick-stat">
-                <FaClock />
+                <Clock size={26} />
                 <div>
                   <strong>{trail.tempo_estimado_horas}h</strong>
                   <span>Duração</span>
                 </div>
               </div>
               <div className="quick-stat">
-                <FaMountain />
+                <Mountain size={26} />
                 <div>
                   <strong>{elevationStats.gain || trail.desnivel_metros}m</strong>
                   <span>Desnível</span>
                 </div>
               </div>
               <div className="quick-stat">
-                <FaStar />
+                <Star size={26} />
                 <div>
                   <strong>{(trail.estatisticas?.media_avaliacoes || 4.8).toFixed(1)}</strong>
                   <span>{trail.estatisticas?.total_avaliacoes || 0} avaliações</span>
@@ -317,10 +335,10 @@ const TrailDetailsAdvanced = () => {
 
             <div className="trail-actions">
               <Link to={`/trilhas/${trail._id}/mapa`} className="btn btn-primary btn-lg">
-                <FaPlay /> Iniciar Trilha (Mapa)
+                <Play size={16} /> Iniciar Trilha (Mapa)
               </Link>
-              <button className="btn btn-outline btn-lg" onClick={handleDownloadGPX}>
-                <FaDownload /> Baixar GPX
+              <button type="button" className="btn btn-outline btn-lg" onClick={handleDownloadGPX}>
+                <Download size={16} /> Baixar GPX
               </button>
               <a
                 href={getGoogleEarthUrl(lat, lng)}
@@ -328,7 +346,7 @@ const TrailDetailsAdvanced = () => {
                 rel="noopener noreferrer"
                 className="btn btn-outline btn-lg"
               >
-                <FaGlobeAmericas /> Google Earth 3D
+                <Globe size={16} /> Google Earth 3D
               </a>
               <a
                 href={getGoogleMapsDirUrl(lat, lng)}
@@ -336,20 +354,21 @@ const TrailDetailsAdvanced = () => {
                 rel="noopener noreferrer"
                 className="btn btn-outline btn-lg"
               >
-                <FaDirections /> Google Maps
+                <Navigation size={16} /> Google Maps
               </a>
-              <button className="btn btn-icon-only" onClick={handleToggleFavorite} title="Favoritar trilha">
-                <FaHeart className={isFavorite ? 'favorited' : ''} />
+              <button type="button" className="btn btn-icon-only" onClick={handleToggleFavorite} title="Favoritar trilha">
+                <Heart size={18} className={isFavorite ? 'favorited' : ''} />
               </button>
               <button
+                type="button"
                 className="btn btn-icon-only"
                 onClick={handleShare}
                 title={copiedLink ? 'Link copiado!' : 'Compartilhar'}
               >
-                <FaShare />
+                <Share2 size={18} />
               </button>
-              <button className="btn btn-icon-only" onClick={() => window.print()} title="Imprimir resumo">
-                <FaPrint />
+              <button type="button" className="btn btn-icon-only" onClick={() => window.print()} title="Imprimir resumo">
+                <Printer size={18} />
               </button>
             </div>
           </motion.div>
@@ -365,30 +384,35 @@ const TrailDetailsAdvanced = () => {
               {/* Tabs */}
               <div className="trail-tabs">
                 <button
+                  type="button"
                   className={`tab ${activeTab === 'overview' ? 'active' : ''}`}
                   onClick={() => setActiveTab('overview')}
                 >
                   Visão Geral
                 </button>
                 <button
+                  type="button"
                   className={`tab ${activeTab === 'map' ? 'active' : ''}`}
                   onClick={() => setActiveTab('map')}
                 >
-                  Mapa & Satélite
+                  Mapa &amp; Satélite
                 </button>
                 <button
+                  type="button"
                   className={`tab ${activeTab === 'elevation' ? 'active' : ''}`}
                   onClick={() => setActiveTab('elevation')}
                 >
                   Elevação Real
                 </button>
                 <button
+                  type="button"
                   className={`tab ${activeTab === 'photos' ? 'active' : ''}`}
                   onClick={() => setActiveTab('photos')}
                 >
-                  Fotos & Satélite ({(trail.fotos?.length || 0) + wikimediaPhotos.length})
+                  Fotos &amp; Satélite ({(trail.fotos?.length || 0) + wikimediaPhotos.length})
                 </button>
                 <button
+                  type="button"
                   className={`tab ${activeTab === 'reviews' ? 'active' : ''}`}
                   onClick={() => setActiveTab('reviews')}
                 >
@@ -396,7 +420,6 @@ const TrailDetailsAdvanced = () => {
                 </button>
               </div>
 
-              {/* Tab Content */}
               <div className="tab-content">
                 {activeTab === 'overview' && (
                   <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="overview-content">
@@ -405,10 +428,9 @@ const TrailDetailsAdvanced = () => {
                       <p className="trail-description">{trail.descricao}</p>
                     </div>
 
-                    {/* Statistics Grid */}
                     <div className="stats-grid">
                       <div className="stat-card card">
-                        <FaChartLine className="stat-icon" />
+                        <TrendingUp size={28} className="stat-icon" />
                         <h3>Altimetria Real ({elevationStats.source.includes('DEM') ? 'Copernicus DEM' : 'Estimativa'})</h3>
                         <div className="stat-items">
                           <div className="stat-item">
@@ -431,13 +453,13 @@ const TrailDetailsAdvanced = () => {
                       </div>
 
                       <div className="stat-card card">
-                        <FaCloudSun className="stat-icon" />
-                        <h3>Clima em Tempo Real & Época</h3>
+                        <CloudSun size={28} className="stat-icon" />
+                        <h3>Clima em Tempo Real &amp; Época</h3>
                         <div className="stat-items">
                           <div className="stat-item">
                             <span>Agora</span>
                             <strong>
-                              {weather ? `${weather.icon} ${weather.tempC}°C (${weather.conditionPt})` : trail.clima?.temperatura_media || '21-28°C'}
+                              {weather ? `${weather.tempC}°C (${weather.conditionPt})` : trail.clima?.temperatura_media || '21-28°C'}
                             </strong>
                           </div>
                           <div className="stat-item">
@@ -457,11 +479,10 @@ const TrailDetailsAdvanced = () => {
                       </div>
                     </div>
 
-                    {/* Safety Information */}
                     {trail.seguranca && (
                       <div className="card safety-card">
                         <h2>
-                          <FaExclamationTriangle /> Informações de Segurança
+                          <AlertTriangle size={20} /> Informações de Segurança
                         </h2>
 
                         <div className="safety-grid">
@@ -510,7 +531,6 @@ const TrailDetailsAdvanced = () => {
                       </div>
                     )}
 
-                    {/* Support Points */}
                     {trail.pontos_apoio && trail.pontos_apoio.length > 0 && (
                       <div className="card">
                         <h2>Pontos de Apoio</h2>
@@ -518,18 +538,18 @@ const TrailDetailsAdvanced = () => {
                           {trail.pontos_apoio.map((ponto, idx) => (
                             <div key={idx} className="support-point">
                               <div className="support-icon">
-                                {ponto.tipo === 'guia' && '🧭'}
-                                {ponto.tipo === 'pousada' && '🏠'}
-                                {ponto.tipo === 'abastecimento' && '🍽️'}
-                                {ponto.tipo === 'primeiros_socorros' && '🏥'}
-                                {ponto.tipo === 'apoio' && 'ℹ️'}
+                                {ponto.tipo === 'guia' && <Compass size={22} />}
+                                {ponto.tipo === 'pousada' && <MapPin size={22} />}
+                                {ponto.tipo === 'abastecimento' && <Droplets size={22} />}
+                                {ponto.tipo === 'primeiros_socorros' && <Shield size={22} />}
+                                {ponto.tipo === 'apoio' && <Info size={22} />}
                               </div>
                               <div className="support-info">
                                 <h4>{ponto.nome}</h4>
                                 <p>{ponto.descricao}</p>
                                 {ponto.contato && (
                                   <a href={`tel:${ponto.contato}`} className="support-contact">
-                                    📞 {ponto.contato}
+                                    <Phone size={14} /> {ponto.contato}
                                   </a>
                                 )}
                               </div>
@@ -551,14 +571,14 @@ const TrailDetailsAdvanced = () => {
                             className={`btn btn-sm ${mapViewMode === 'leaflet' ? 'btn-primary' : 'btn-outline'}`}
                             onClick={() => setMapViewMode('leaflet')}
                           >
-                            <FaSatellite /> Mapa Interativo (Leaflet)
+                            <Satellite size={15} /> Mapa Interativo (Leaflet)
                           </button>
                           <button
                             type="button"
                             className={`btn btn-sm ${mapViewMode === 'google_embed' ? 'btn-primary' : 'btn-outline'}`}
                             onClick={() => setMapViewMode('google_embed')}
                           >
-                            <FaGlobeAmericas /> Google Maps Satélite
+                            <Globe size={15} /> Google Maps Satélite
                           </button>
                           <a
                             href={getGoogleStreetViewUrl(lat, lng)}
@@ -566,7 +586,7 @@ const TrailDetailsAdvanced = () => {
                             rel="noopener noreferrer"
                             className="btn btn-sm btn-outline"
                           >
-                            <FaStreetView /> Street View 360°
+                            <ExternalLink size={15} /> Street View 360°
                           </a>
                         </div>
 
@@ -610,12 +630,12 @@ const TrailDetailsAdvanced = () => {
                           <TileLayer url={WAYMARKED_HIKING_OVERLAY.url} opacity={0.65} zIndex={6} />
 
                           {trail.rota && trail.rota.length > 1 && (
-                            <Polyline positions={trail.rota} color="#FF9800" weight={5} opacity={0.95} />
+                            <Polyline positions={trail.rota} color="#f59e0b" weight={5} opacity={0.95} />
                           )}
                           {osrmRoute?.coordinates && (
                             <Polyline
                               positions={osrmRoute.coordinates}
-                              color="#00E5FF"
+                              color="#0ea5e9"
                               weight={4}
                               dashArray="8 6"
                             />
@@ -633,13 +653,13 @@ const TrailDetailsAdvanced = () => {
 
                       <div className="map-controls">
                         <Link to={`/trilhas/${trail._id}/mapa`} className="map-control-btn">
-                          <FaRoute /> Abrir Tela Cheia
+                          <Route size={15} /> Abrir Tela Cheia
                         </Link>
                         <button type="button" className="map-control-btn" onClick={handleTraceOSRM}>
-                          <FaDirections /> Rota a Pé (OSRM)
+                          <Navigation size={15} /> Rota a Pé (OSRM)
                         </button>
                         <button type="button" className="map-control-btn" onClick={handleDownloadGPX}>
-                          <FaDownload /> Baixar GPX Offline
+                          <Download size={15} /> Baixar GPX Offline
                         </button>
                         <a
                           href={getGoogleEarthUrl(lat, lng)}
@@ -647,7 +667,7 @@ const TrailDetailsAdvanced = () => {
                           rel="noopener noreferrer"
                           className="map-control-btn"
                         >
-                          <FaGlobeAmericas /> Abrir no Google Earth 3D
+                          <Globe size={15} /> Abrir no Google Earth 3D
                         </a>
                       </div>
                     </div>
@@ -663,8 +683,8 @@ const TrailDetailsAdvanced = () => {
                         <AreaChart data={elevationData}>
                           <defs>
                             <linearGradient id="colorElevation" x1="0" y1="0" x2="0" y2="1">
-                              <stop offset="5%" stopColor="#2E7D32" stopOpacity={0.8} />
-                              <stop offset="95%" stopColor="#2E7D32" stopOpacity={0.1} />
+                              <stop offset="5%" stopColor="#059669" stopOpacity={0.8} />
+                              <stop offset="95%" stopColor="#059669" stopOpacity={0.1} />
                             </linearGradient>
                           </defs>
                           <CartesianGrid strokeDasharray="3 3" />
@@ -677,7 +697,7 @@ const TrailDetailsAdvanced = () => {
                           <Area
                             type="monotone"
                             dataKey="elevation"
-                            stroke="#2E7D32"
+                            stroke="#059669"
                             fillOpacity={1}
                             fill="url(#colorElevation)"
                           />
@@ -712,7 +732,7 @@ const TrailDetailsAdvanced = () => {
                           <XAxis dataKey="distance" />
                           <YAxis />
                           <Tooltip />
-                          <Line type="monotone" dataKey="grade" stroke="#FF6F00" strokeWidth={2} />
+                          <Line type="monotone" dataKey="grade" stroke="#d97706" strokeWidth={2} />
                         </LineChart>
                       </ResponsiveContainer>
                     </div>
@@ -723,7 +743,7 @@ const TrailDetailsAdvanced = () => {
                   <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="photos-content">
                     <div className="photos-header">
                       <h2>
-                        <FaSatellite /> Capturas Aéreas de Satélite (Maps / Earth)
+                        <Satellite size={20} /> Capturas Aéreas de Satélite (Maps / Earth)
                       </h2>
                       <a
                         href={getGoogleEarthUrl(lat, lng)}
@@ -731,7 +751,7 @@ const TrailDetailsAdvanced = () => {
                         rel="noopener noreferrer"
                         className="btn btn-primary btn-sm"
                       >
-                        <FaGlobeAmericas /> Explorar em 3D no Google Earth
+                        <Globe size={15} /> Explorar em 3D no Google Earth
                       </a>
                     </div>
 
@@ -748,7 +768,7 @@ const TrailDetailsAdvanced = () => {
 
                     <div className="photos-header">
                       <h2>
-                        <FaCamera /> Fotos Reais de Goiás & Wikimedia Commons
+                        <Camera size={20} /> Fotos Reais de Goiás &amp; Wikimedia Commons
                       </h2>
                     </div>
 
@@ -772,7 +792,7 @@ const TrailDetailsAdvanced = () => {
                   <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="reviews-content">
                     <div className="reviews-header">
                       <h2>Avaliações da Comunidade</h2>
-                      <button className="btn btn-primary" onClick={() => setShowReviewForm(!showReviewForm)}>
+                      <button type="button" className="btn btn-primary" onClick={() => setShowReviewForm(!showReviewForm)}>
                         {showReviewForm ? 'Fechar' : 'Escrever Avaliação'}
                       </button>
                     </div>
@@ -826,8 +846,9 @@ const TrailDetailsAdvanced = () => {
                           <span className="rating-number">{(trail.estatisticas?.media_avaliacoes || 4.8).toFixed(1)}</span>
                           <div className="rating-stars">
                             {[...Array(5)].map((_, i) => (
-                              <FaStar
+                              <Star
                                 key={i}
+                                size={18}
                                 className={
                                   i < Math.round(trail.estatisticas?.media_avaliacoes || 4.8) ? 'star-filled' : 'star-empty'
                                 }
@@ -852,14 +873,17 @@ const TrailDetailsAdvanced = () => {
                             </div>
                             <div className="review-rating">
                               {[...Array(5)].map((_, i) => (
-                                <FaStar key={i} className={i < review.avaliacao ? 'star-filled' : 'star-empty'} />
+                                <Star key={i} size={15} className={i < review.avaliacao ? 'star-filled' : 'star-empty'} />
                               ))}
                             </div>
                           </div>
                           <p className="review-text">{review.comentario}</p>
                           {review.dicas && (
                             <div className="review-tips">
-                              <strong>💡 Dica:</strong> {review.dicas}
+                              <strong>
+                                <Sparkles size={14} /> Dica:
+                              </strong>{' '}
+                              {review.dicas}
                             </div>
                           )}
                           <div className="review-footer">
@@ -867,7 +891,7 @@ const TrailDetailsAdvanced = () => {
                               {new Date(review.createdAt).toLocaleDateString('pt-BR')}
                             </span>
                             <span className="review-like">
-                              <FaHeart /> {review.likes || 0}
+                              <Heart size={14} /> {review.likes || 0}
                             </span>
                           </div>
                         </div>
@@ -880,15 +904,14 @@ const TrailDetailsAdvanced = () => {
 
             {/* Right Column - Sidebar */}
             <div className="trail-sidebar">
-              {/* Download & Satellite Options */}
               <div className="card sidebar-card">
-                <h3>Download & Google Earth</h3>
+                <h3>Download &amp; Google Earth</h3>
                 <div className="download-options">
-                  <button className="download-btn" onClick={handleDownloadGPX}>
-                    <FaDownload /> Baixar GPX
+                  <button type="button" className="download-btn" onClick={handleDownloadGPX}>
+                    <Download size={16} /> Baixar GPX
                   </button>
-                  <button className="download-btn" onClick={() => window.print()}>
-                    <FaPrint /> PDF (Imprimir)
+                  <button type="button" className="download-btn" onClick={() => window.print()}>
+                    <Printer size={16} /> PDF (Imprimir)
                   </button>
                   <a
                     href={getGoogleEarthUrl(lat, lng)}
@@ -896,7 +919,7 @@ const TrailDetailsAdvanced = () => {
                     rel="noopener noreferrer"
                     className="download-btn"
                   >
-                    <FaGlobeAmericas /> Earth 3D
+                    <Globe size={16} /> Earth 3D
                   </a>
                   <a
                     href={getGoogleStreetViewUrl(lat, lng)}
@@ -904,19 +927,18 @@ const TrailDetailsAdvanced = () => {
                     rel="noopener noreferrer"
                     className="download-btn"
                   >
-                    <FaStreetView /> Street View
+                    <ExternalLink size={16} /> Street View
                   </a>
                 </div>
               </div>
 
-              {/* Real-Time Weather Widget */}
               <div className="card sidebar-card weather-widget">
                 <h3>
-                  <FaCloudSun /> Clima ao Vivo em {trail.localizacao.municipio}
+                  <CloudSun size={18} /> Clima ao Vivo em {trail.localizacao.municipio}
                 </h3>
                 <div className="weather-info">
-                  <div className="weather-temp">
-                    {weather ? `${weather.icon} ${weather.tempC}°C` : 'Carregando...'}
+                  <div className="weather-temp mono">
+                    {weather ? `${weather.tempC}°C` : '--°C'}
                   </div>
                   <div className="weather-desc">
                     {weather ? weather.conditionPt : 'Consultando estação meteorológica'}
@@ -924,8 +946,12 @@ const TrailDetailsAdvanced = () => {
                   {weather && (
                     <>
                       <div className="weather-details">
-                        <span>💧 Umidade: {weather.humidity}%</span>
-                        <span>💨 Vento: {weather.windKmh} km/h</span>
+                        <span>
+                          <Droplets size={14} /> Umidade: {weather.humidity}%
+                        </span>
+                        <span>
+                          <Wind size={14} /> Vento: {weather.windKmh} km/h
+                        </span>
                       </div>
                       <small className="weather-provider-note">
                         {weather.provider} • {weather.updatedAt}
@@ -936,13 +962,12 @@ const TrailDetailsAdvanced = () => {
                 </div>
               </div>
 
-              {/* Quick Info */}
               <div className="card sidebar-card">
                 <h3>Informações Rápidas</h3>
                 <div className="quick-info">
                   <div className="info-row">
                     <span>Coordenadas</span>
-                    <strong>
+                    <strong className="mono">
                       {lat.toFixed(4)}, {lng.toFixed(4)}
                     </strong>
                   </div>
@@ -952,7 +977,7 @@ const TrailDetailsAdvanced = () => {
                   </div>
                   <div className="info-row">
                     <span>Dificuldade</span>
-                    <strong style={{ color: getDifficultyColor(trail.dificuldade) }}>{trail.dificuldade}</strong>
+                    <strong style={{ color: getDifficultyColor(trail.dificuldade) }}>{formatDifficulty(trail.dificuldade)}</strong>
                   </div>
                   <div className="info-row">
                     <span>Sinalização</span>
@@ -960,12 +985,11 @@ const TrailDetailsAdvanced = () => {
                   </div>
                   <div className="info-row">
                     <span>Altitude máx.</span>
-                    <strong>{elevationStats.maxElevation} m</strong>
+                    <strong className="mono">{elevationStats.maxElevation} m</strong>
                   </div>
                 </div>
               </div>
 
-              {/* Similar / Nearby Goiás Trails */}
               <div className="card sidebar-card">
                 <h3>Outras Trilhas em Goiás</h3>
                 <div className="similar-trails">
@@ -983,7 +1007,6 @@ const TrailDetailsAdvanced = () => {
                 </div>
               </div>
 
-              {/* Share */}
               <div className="card sidebar-card">
                 <h3>Compartilhar</h3>
                 <div className="share-buttons">

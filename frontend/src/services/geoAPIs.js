@@ -257,8 +257,8 @@ function classifyOsmItem(tags = {}) {
 
 function buildLiveTrailObject({ id, name, lat, lng, municipio, fonte, tags = {}, rota = [] }) {
   const cls = classifyOsmItem(tags);
-  const satClose = getSatelliteSnapshotUrl(lat, lng, 0.011, 800, 450);
-  const satWide = getSatelliteSnapshotUrl(lat, lng, 0.030, 800, 450);
+  const satClose = getSatelliteSnapshotUrl(lat, lng, 0.007, 960, 540);
+  const satWide = getSatelliteSnapshotUrl(lat, lng, 0.025, 960, 540);
 
   let computedKm = cls.ext;
   if (rota.length > 1) {
@@ -314,6 +314,8 @@ function buildLiveTrailObject({ id, name, lat, lng, municipio, fonte, tags = {},
       acessibilidade: 'Trilha em área natural mapeada no OSM'
     },
     foto_satelite: satClose,
+    foto_verificada: false,
+    foto_fonte: 'Satélite Real HD (OSM GPS)',
     fotos: [satClose, satWide],
     caminho_veadeiros: /alto paraíso|cavalcante|colinas|são joão/i.test(municipio || ''),
     disponivel_offline: false,

@@ -1,8 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { io } from 'socket.io-client';
+import { Send, Wifi } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { chatAPI } from '../services/api';
-import { FaPaperPlane, FaWifi } from 'react-icons/fa';
 import './Chat.css';
 
 const DEFAULT_CHAT_SEED = [
@@ -11,7 +11,7 @@ const DEFAULT_CHAT_SEED = [
     usuario_id: {
       _id: 'u-1',
       nome: 'Mariana Souza',
-      foto_perfil: 'https://ui-avatars.com/api/?name=Mariana+Souza&background=2E7D32&color=fff'
+      foto_perfil: 'https://ui-avatars.com/api/?name=Mariana+Souza&background=059669&color=fff'
     },
     mensagem: 'Alguém indo para Alto Paraíso ou São Jorge neste fim de semana?',
     createdAt: '2026-11-30T10:15:00.000Z'
@@ -21,7 +21,7 @@ const DEFAULT_CHAT_SEED = [
     usuario_id: {
       _id: 'u-2',
       nome: 'Lucas Mendes',
-      foto_perfil: 'https://ui-avatars.com/api/?name=Lucas+Mendes&background=0277BD&color=fff'
+      foto_perfil: 'https://ui-avatars.com/api/?name=Lucas+Mendes&background=0284c7&color=fff'
     },
     mensagem: 'Estou saindo de Goiânia sexta cedo rumo aos Cânions. Lembrete: baixar GPX offline antes da estrada!',
     createdAt: '2026-11-30T10:22:00.000Z'
@@ -137,8 +137,8 @@ const Chat = ({ roomId, roomType = 'geral', roomName = 'Chat' }) => {
       <div className="chat-header">
         <div>
           <h3>{roomName}</h3>
-          <small style={{ opacity: 0.85, display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-            <FaWifi /> {socketOnline ? 'Conectado ao servidor em tempo real' : 'Modo local / offline ativo'}
+          <small style={{ opacity: 0.9, display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+            <Wifi size={14} /> {socketOnline ? 'Conectado ao servidor em tempo real' : 'Modo local / offline ativo'}
           </small>
         </div>
         <span className="chat-room-type">{roomType}</span>
@@ -154,7 +154,7 @@ const Chat = ({ roomId, roomType = 'geral', roomName = 'Chat' }) => {
                 <img
                   src={
                     message.usuario_id?.foto_perfil ||
-                    'https://ui-avatars.com/api/?name=Trilheiro&background=2E7D32&color=fff'
+                    'https://ui-avatars.com/api/?name=Trilheiro&background=059669&color=fff'
                   }
                   alt={message.usuario_id?.nome || 'Trilheiro'}
                 />
@@ -193,7 +193,7 @@ const Chat = ({ roomId, roomType = 'geral', roomName = 'Chat' }) => {
           />
           <div className="chat-actions">
             <button type="submit" className="btn btn-primary btn-send" disabled={!newMessage.trim()}>
-              <FaPaperPlane />
+              <Send size={15} />
             </button>
           </div>
         </div>
