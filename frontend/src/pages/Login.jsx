@@ -12,7 +12,7 @@ const Login = () => {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
-  const { login } = useAuth();
+  const { login, loginAsDemo } = useAuth();
   const navigate = useNavigate();
 
   const handleChange = (e) => {
@@ -46,7 +46,7 @@ const Login = () => {
           <div className="auth-header">
             <Compass size={48} className="auth-icon" />
             <h1 className="auth-title">Bem-vindo de volta!</h1>
-            <p className="auth-subtitle">Entre para continuar sua jornada em Goiás</p>
+            <p className="auth-subtitle">Entre para continuar sua jornada pelo Brasil</p>
           </div>
 
           {error && (
@@ -93,6 +93,18 @@ const Login = () => {
               disabled={loading}
             >
               {loading ? 'Entrando...' : 'Entrar'}
+            </button>
+
+            <button
+              type="button"
+              className="btn btn-outline btn-block"
+              style={{ marginTop: '0.65rem' }}
+              onClick={() => {
+                loginAsDemo();
+                navigate('/perfil');
+              }}
+            >
+              Entrar em Modo Explorador (1 clique)
             </button>
           </form>
 

@@ -88,7 +88,7 @@ const Profile = () => {
             <Footprints size={44} className="guest-icon" />
             <h1>Acesse seu Perfil de Trilheiro</h1>
             <p>
-              Salve suas trilhas favoritas em Goiás, exporte gravações GPS em GPX e acompanhe suas conquistas no Cerrado.
+              Salve suas trilhas favoritas pelo Brasil, exporte gravações GPS em GPX e colecione os 6 carimbos nacionais.
             </p>
             <div className="guest-actions">
               <button type="button" className="btn btn-primary btn-lg" onClick={loginAsDemo}>
@@ -151,17 +151,24 @@ const Profile = () => {
     }
   ];
   const unlockedStampsCount = passportStamps.filter((s) => s.unlocked).length;
+  let emergencyContactsCount = 0;
+  try {
+    emergencyContactsCount = JSON.parse(localStorage.getItem('tg_emergency_contacts') || '[]').length;
+  } catch {
+    emergencyContactsCount = 0;
+  }
+
   const badges = [
     {
       id: 'b1',
-      titulo: 'Primeiro Passo no Cerrado',
+      titulo: 'Primeiro Passo no Brasil',
       desc: 'Entrou na comunidade Trilhas Brasil',
       unlocked: true
     },
     {
       id: 'b2',
-      titulo: 'Colecionador dos Veadeiros',
-      desc: 'Favoritou pelo menos 1 trilha em Goiás',
+      titulo: 'Colecionador de Trilhas',
+      desc: 'Favoritou pelo menos 1 trilha ou cachoeira',
       unlocked: favoriteTrails.length >= 1
     },
     {
@@ -174,13 +181,13 @@ const Profile = () => {
       id: 'b4',
       titulo: 'Guardião Prevenido',
       desc: 'Configurou contatos ou testou o sistema SOS',
-      unlocked: sosCount >= 1 || JSON.parse(localStorage.getItem('tg_emergency_contacts') || '[]').length >= 1
+      unlocked: sosCount >= 1 || emergencyContactsCount >= 1
     },
     {
       id: 'b5',
       titulo: 'Voz da Comunidade',
       desc: 'Participou do fórum com publicações',
-      unlocked: forumCount > 4
+      unlocked: forumCount > 5
     }
   ];
 
@@ -320,7 +327,7 @@ const Profile = () => {
         {/* Badges */}
         <div className="card section-block">
           <h2>
-            <Award size={20} /> Conquistas do Cerrado
+            <Award size={20} /> Conquistas Trilhas Brasil
           </h2>
           <div className="badges-grid">
             {badges.map((b) => (
@@ -353,7 +360,7 @@ const Profile = () => {
                     <div>
                       <strong>{t.nome}</strong>
                       <span>
-                        {t.localizacao?.municipio} • {t.extensao_km} km
+                        {t.localizacao?.municipio}, {t.localizacao?.estado || 'GO'} • {t.extensao_km} km
                       </span>
                     </div>
                     <span className="badge badge-info">{formatDifficulty(t.dificuldade)}</span>

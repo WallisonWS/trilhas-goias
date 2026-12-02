@@ -21,6 +21,7 @@ import {
   Megaphone,
   Moon,
   Mountain,
+  Newspaper,
   Radio,
   Route,
   Satellite,
@@ -42,6 +43,11 @@ import {
   fetchRealtimeWeather,
   haversineDistanceKm
 } from '../services/geoAPIs';
+import {
+  fetchLiveInmetAlerts,
+  fetchLiveTrailNews,
+  formatRelativePt
+} from '../services/liveFeedAPI';
 import CerradoTerrain3D from '../components/CerradoTerrain3D';
 import AmbientSoundToggle from '../components/AmbientSoundToggle';
 import PartnerStayModal from '../components/PartnerStayModal';
@@ -135,6 +141,8 @@ const Home = () => {
   const [hubWeather, setHubWeather] = useState([]);
   const [lightingMode, setLightingMode] = useState('dusk');
   const [partnerModalOpen, setPartnerModalOpen] = useState(false);
+  const [liveNews, setLiveNews] = useState([]);
+  const [inmetAlerts, setInmetAlerts] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -145,6 +153,9 @@ const Home = () => {
         return { ...hub, weather: w };
       })
     ).then((items) => setHubWeather(items));
+
+    fetchLiveTrailNews().then((items) => setLiveNews(items.slice(0, 3))).catch(() => {});
+    fetchLiveInmetAlerts().then((items) => setInmetAlerts(items.slice(0, 3))).catch(() => {});
   }, []);
 
   const loadHomeData = async () => {
@@ -619,6 +630,78 @@ const Home = () => {
                 </div>
               </div>
             ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Live Daily Trail News & Official INMET Alerts Strip */}
+      <section className="home-live-news-section">
+        <div className="container">
+          <div className="section-header">
+            <div>
+              <span className="section-eyebrow">
+                <Radio size={13} style={{ verticalAlign: 'middle', marginRight: 5 }} />
+                Ao Vivo Hoje no Brasil • Atualizado Diariamente
+              </span>
+              <h2 className="section-title">Notícias de Trilhas &amp; Alertas INMET no Fórum</h2>
+              <p className="section-subtitle">
+                Cobertura ao vivo de parques nacionais, montanhismo, clima e alertas oficiais do INMET para sua segurança
+              </p>
+            </div>
+            <div className="home-live-news-ctas">
+              <Link to="/forum?tab=noticias" className="btn btn-primary btn-sm">
+                <Newspaper size={15} /> Abrir Notícias Ao Vivo
+              </Link>
+              <Link to="/forum?tab=parques" className="btn btn-outline btn-sm home-parks-btn">
+                <CloudSun size={15} /> Boletim 12 Polos
+              </Link>
+            </div>
+          </div>
+
+          {inmetAlerts.length > 0 && (
+            <Link to="/forum?tab=noticias" className="home-inmet-ticker">
+              <span className="home-inmet-badge">
+                <ShieldAlert size={14} /> INMET AO VIVO ({inmetAlerts.length})
+              </span>
+              <span className="home-inmet-text">
+                {inmetAlerts[0].severidade}: {inmetAlerts[0].titulo} ({inmetAlerts[0].ufs.slice(0, 6).join(', ')})
+              </span>
+              <ArrowRight size={15} />
+            </Link>
+          )}
+
+          <div className="home-news-grid">
+            {liveNews.length === 0 ? (
+              <div className="card home-news-placeholder">
+                <p>Sincronizando notícias ao vivo de AltaMontanha, ((o))eco e Agência Brasil...</p>
+                <Link to="/forum?tab=noticias" className="btn btn-primary btn-sm">
+                  Acessar Central Ao Vivo
+                </Link>
+              </div>
+            ) : (
+              liveNews.map((item) => (
+                <article key={item.id} className="card home-news-card">
+                  <div className="home-news-meta">
+                    <span className="home-news-source">{item.source}</span>
+                    <span className="mono home-news-time">{formatRelativePt(item.publishedMs)}</span>
+                  </div>
+                  <h3>
+                    <a href={item.link} target="_blank" rel="noopener noreferrer">
+                      {item.title}
+                    </a>
+                  </h3>
+                  {item.summary && <p>{item.summary.slice(0, 145)}...</p>}
+                  <div className="home-news-footer">
+                    <a href={item.link} target="_blank" rel="noopener noreferrer" className="home-news-link">
+                      <ExternalLink size={13} /> Ler matéria
+                    </a>
+                    <Link to="/forum?tab=noticias" className="home-news-link forum">
+                      Ver no Fórum <ArrowRight size={13} />
+                    </Link>
+                  </div>
+                </article>
+              ))
+            )}
           </div>
         </div>
       </section>

@@ -77,6 +77,17 @@ const Navbar = () => {
             <NavLink to="/forum" className="nav-link" onClick={closeMenu}>
               <MessageSquare size={16} strokeWidth={1.9} />
               <span>Fórum</span>
+              <span
+                aria-hidden="true"
+                style={{
+                  width: 7,
+                  height: 7,
+                  borderRadius: '50%',
+                  background: '#10b981',
+                  boxShadow: '0 0 0 3px rgba(16,185,129,0.28)',
+                  display: 'inline-block'
+                }}
+              />
             </NavLink>
             <NavLink to="/emergencia" className="nav-link nav-sos" onClick={closeMenu}>
               <ShieldAlert size={16} strokeWidth={2.1} />

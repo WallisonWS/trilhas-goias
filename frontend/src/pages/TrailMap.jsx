@@ -239,7 +239,7 @@ const TrailMap = () => {
             <Popup>
               <strong>Início: {trail.nome}</strong>
               <br />
-              {trail.localizacao?.municipio}
+              {trail.localizacao?.municipio}, {trail.localizacao?.estado || 'GO'}
             </Popup>
           </Marker>
 

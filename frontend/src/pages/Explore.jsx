@@ -222,7 +222,8 @@ function trailsToPointsGeoJSON(list) {
         properties: {
           id: t._id,
           nome: t.nome,
-          municipio: t.localizacao?.municipio || 'Goiás',
+          municipio: t.localizacao?.municipio || 'Brasil',
+          estado: t.localizacao?.estado || 'GO',
           categoria: t.categoria || 'trilha',
           km: t.extensao_km || 0,
           isLive: String(t._id || '').startsWith('live-')

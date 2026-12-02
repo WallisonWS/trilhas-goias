@@ -3,30 +3,84 @@ import { io } from 'socket.io-client';
 import { Send, Wifi } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { chatAPI } from '../services/api';
+import {
+  publishLiveCommunityEvent,
+  subscribeLiveCommunityEvents
+} from '../services/liveFeedAPI';
 import './Chat.css';
 
-const DEFAULT_CHAT_SEED = [
-  {
-    _id: 'seed-chat-1',
-    usuario_id: {
-      _id: 'u-1',
-      nome: 'Mariana Souza',
-      foto_perfil: 'https://ui-avatars.com/api/?name=Mariana+Souza&background=059669&color=fff'
-    },
-    mensagem: 'Alguém indo para Alto Paraíso ou São Jorge neste fim de semana?',
-    createdAt: '2026-11-30T10:15:00.000Z'
-  },
-  {
-    _id: 'seed-chat-2',
-    usuario_id: {
-      _id: 'u-2',
-      nome: 'Lucas Mendes',
-      foto_perfil: 'https://ui-avatars.com/api/?name=Lucas+Mendes&background=0284c7&color=fff'
-    },
-    mensagem: 'Estou saindo de Goiânia sexta cedo rumo aos Cânions. Lembrete: baixar GPX offline antes da estrada!',
-    createdAt: '2026-11-30T10:22:00.000Z'
-  }
-];
+function buildRoomSeed(roomId) {
+  const now = Date.now();
+  const seedsByRoom = {
+    corumba_go: [
+      {
+        _id: 'seed-corumba-1',
+        usuario_id: { _id: 'u-1', nome: 'Mariana Souza (GO)', foto_perfil: 'https://ui-avatars.com/api/?name=Mariana+Souza&background=059669&color=fff' },
+        mensagem: 'Alguém indo para o Salto Corumbá ou Pirenópolis neste fim de semana? Queda principal está incrível!',
+        createdAt: new Date(now - 38 * 60000).toISOString()
+      },
+      {
+        _id: 'seed-corumba-2',
+        usuario_id: { _id: 'u-2', nome: 'Lucas Mendes (GO)', foto_perfil: 'https://ui-avatars.com/api/?name=Lucas+Mendes&background=0284c7&color=fff' },
+        mensagem: 'Saio sábado cedo pela BR-414! Dica: levem sapatilha aquática para a Gruta e o Poço Rico.',
+        createdAt: new Date(now - 14 * 60000).toISOString()
+      }
+    ],
+    chapadas: [
+      {
+        _id: 'seed-chapadas-1',
+        usuario_id: { _id: 'u-3', nome: 'Rafael Dias (BA)', foto_perfil: 'https://ui-avatars.com/api/?name=Rafael+Dias&background=0d9488&color=fff' },
+        mensagem: 'Chapada Diamantina com tempo aberto hoje em Lençóis! Ideal para o Morro do Pai Inácio e Cachoeira do Mosquito.',
+        createdAt: new Date(now - 42 * 60000).toISOString()
+      },
+      {
+        _id: 'seed-chapadas-2',
+        usuario_id: { _id: 'u-4', nome: 'Ana Clara (GO)', foto_perfil: 'https://ui-avatars.com/api/?name=Ana+Clara&background=d97706&color=fff' },
+        mensagem: 'Em São Jorge (Veadeiros) a portaria abriu às 8h tranquila. Baixem sempre o GPX offline antes da trilha!',
+        createdAt: new Date(now - 19 * 60000).toISOString()
+      }
+    ],
+    serras_sul: [
+      {
+        _id: 'seed-sul-1',
+        usuario_id: { _id: 'u-5', nome: 'Camila Ferreira (MG)', foto_perfil: 'https://ui-avatars.com/api/?name=Camila+Ferreira&background=7c3aed&color=fff' },
+        mensagem: 'Quem vai para Ibitipoca ou Canastra essa semana, confiram os alertas do INMET na aba Notícias Ao Vivo!',
+        createdAt: new Date(now - 31 * 60000).toISOString()
+      },
+      {
+        _id: 'seed-sul-2',
+        usuario_id: { _id: 'u-6', nome: 'Pedro Antunes (RS)', foto_perfil: 'https://ui-avatars.com/api/?name=Pedro+Antunes&background=0284c7&color=fff' },
+        mensagem: 'Em Cambará do Sul e Canela o vento na borda do cânion está forte — levem corta-vento.',
+        createdAt: new Date(now - 11 * 60000).toISOString()
+      }
+    ]
+  };
+
+  return (
+    seedsByRoom[roomId] || [
+      {
+        _id: 'seed-chat-1',
+        usuario_id: {
+          _id: 'u-1',
+          nome: 'Mariana Souza (GO)',
+          foto_perfil: 'https://ui-avatars.com/api/?name=Mariana+Souza&background=059669&color=fff'
+        },
+        mensagem: 'Alguém indo para Salto Corumbá, Veadeiros ou Chapada Diamantina neste fim de semana?',
+        createdAt: new Date(now - 36 * 60000).toISOString()
+      },
+      {
+        _id: 'seed-chat-2',
+        usuario_id: {
+          _id: 'u-2',
+          nome: 'Lucas Mendes (MG)',
+          foto_perfil: 'https://ui-avatars.com/api/?name=Lucas+Mendes&background=0284c7&color=fff'
+        },
+        mensagem: 'Estou organizando grupo para a Janela do Céu em Ibitipoca! Lembrete: baixar GPX offline e checar o boletim do INMET antes de sair.',
+        createdAt: new Date(now - 15 * 60000).toISOString()
+      }
+    ]
+  );
+}
 
 const Chat = ({ roomId, roomType = 'geral', roomName = 'Chat' }) => {
   const [messages, setMessages] = useState([]);
@@ -35,17 +89,26 @@ const Chat = ({ roomId, roomType = 'geral', roomName = 'Chat' }) => {
   const [socketOnline, setSocketOnline] = useState(false);
   const [typing, setTyping] = useState([]);
   const [loading, setLoading] = useState(true);
-  const messagesEndRef = useRef(null);
+  const messagesListRef = useRef(null);
   const typingTimeoutRef = useRef(null);
 
   const { user, loginAsDemo } = useAuth();
   const currentUserId = user?._id || user?.id || 'demo-user-goias';
 
   useEffect(() => {
+    setLoading(true);
     loadMessages();
 
+    const unsubBroadcast = subscribeLiveCommunityEvents((ev) => {
+      if (ev.type === 'chat_message' && ev.payload?.roomId === roomId) {
+        loadMessages();
+      }
+    });
+
     const backendUrl = import.meta.env.VITE_API_URL?.replace('/api', '');
-    if (!backendUrl) return undefined;
+    if (!backendUrl) {
+      return () => unsubBroadcast();
+    }
 
     const newSocket = io(backendUrl, { reconnectionAttempts: 2, timeout: 3000 });
     setSocket(newSocket);
@@ -68,22 +131,25 @@ const Chat = ({ roomId, roomType = 'geral', roomName = 'Chat' }) => {
     });
 
     return () => {
+      unsubBroadcast();
       newSocket.emit('leave-chat', roomId);
       newSocket.disconnect();
     };
   }, [roomId]);
 
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    if (messagesListRef.current) {
+      messagesListRef.current.scrollTop = messagesListRef.current.scrollHeight;
+    }
   }, [messages]);
 
   const loadMessages = async () => {
     try {
       const response = await chatAPI.getMessages(roomId);
       const list = response.data?.data || [];
-      setMessages(list.length > 0 ? list : DEFAULT_CHAT_SEED);
+      setMessages(list.length > 0 ? list : buildRoomSeed(roomId));
     } catch {
-      setMessages(DEFAULT_CHAT_SEED);
+      setMessages(buildRoomSeed(roomId));
     } finally {
       setLoading(false);
     }
@@ -110,6 +176,7 @@ const Chat = ({ roomId, roomType = 'geral', roomName = 'Chat' }) => {
       });
       if (res.data?.data && !socketOnline) {
         setMessages((prev) => [...prev, res.data.data]);
+        publishLiveCommunityEvent('chat_message', { roomId });
       }
       setNewMessage('');
       if (socket && socketOnline && user) {
@@ -127,7 +194,7 @@ const Chat = ({ roomId, roomType = 'geral', roomName = 'Chat' }) => {
     return (
       <div className="chat-loading">
         <div className="spinner"></div>
-        <p>Carregando chat...</p>
+        <p>Carregando chat ao vivo...</p>
       </div>
     );
   }
@@ -137,14 +204,17 @@ const Chat = ({ roomId, roomType = 'geral', roomName = 'Chat' }) => {
       <div className="chat-header">
         <div>
           <h3>{roomName}</h3>
-          <small style={{ opacity: 0.9, display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-            <Wifi size={14} /> {socketOnline ? 'Conectado ao servidor em tempo real' : 'Modo local / offline ativo'}
+          <small style={{ opacity: 0.92, display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+            <Wifi size={14} />{' '}
+            {socketOnline
+              ? 'Conectado ao servidor em tempo real'
+              : 'Chat Ao Vivo sincronizado (pronto para envio imediato)'}
           </small>
         </div>
         <span className="chat-room-type">{roomType}</span>
       </div>
 
-      <div className="chat-messages">
+      <div className="chat-messages" ref={messagesListRef}>
         {messages.map((message) => {
           const msgUserId = message.usuario_id?._id || message.usuario_id?.id;
           const isOwn = Boolean(user && msgUserId === currentUserId);
@@ -169,7 +239,6 @@ const Chat = ({ roomId, roomType = 'geral', roomName = 'Chat' }) => {
             </div>
           );
         })}
-        <div ref={messagesEndRef} />
       </div>
 
       {typing.length > 0 && (
@@ -187,7 +256,7 @@ const Chat = ({ roomId, roomType = 'geral', roomName = 'Chat' }) => {
               setNewMessage(e.target.value);
               handleTyping();
             }}
-            placeholder="Digite sua mensagem para a comunidade..."
+            placeholder="Digite sua mensagem ao vivo para a comunidade..."
             className="chat-input"
             maxLength={1000}
           />

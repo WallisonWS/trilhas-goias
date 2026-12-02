@@ -3107,46 +3107,72 @@ export const INITIAL_REVIEWS = {
   ]
 };
 
+const hoursAgoIso = (h) => new Date(Date.now() - h * 3600000).toISOString();
+
 export const INITIAL_FORUM_POSTS = [
   {
-    _id: 'post-1',
-    titulo: 'Condições atuais da Trilha Sertão Zen',
-    conteudo: 'Fiz a subida ontem saindo às 6h20 de Alto Paraíso. O capim está verdinho e a cachoeira lá em cima voltou a ter bom volume. Sem sinal de celular durante todo o platô — baixem o GPX antes.',
+    _id: 'post-corumba-live',
+    titulo: 'Salto Corumbá hoje: 7 quedas com ótimo volume e trilha da gruta limpa',
+    conteudo: 'Estive cedo no Salto Corumbá (Corumbá de Goiás). A trilha das 7 quedas está bem sinalizada, água cristalina no Poço Rico e estrutura do hotel/camping funcionando normalmente. Cheguem antes das 9h para pegar o mirante vazio.',
     tipo: 'relato',
-    trilha_id: { _id: 'sertao-zen', nome: 'Sertão Zen', localizacao: { municipio: 'Alto Paraíso de Goiás' } },
+    trilha_id: { _id: 'salto-corumba', nome: 'Salto Corumbá — 7 Quedas e Gruta', localizacao: { municipio: 'Corumbá de Goiás', estado: 'GO' } },
     usuario_id: { _id: 'u-1', nome: 'Mariana Souza', nivel_experiencia: 'avancado' },
-    likes: 27,
+    likes: 41,
     liked_by: [],
-    createdAt: '2026-11-18T11:20:00.000Z',
+    createdAt: hoursAgoIso(2),
     comentarios: [
-      { _id: 'c-1', usuario_id: { nome: 'Thiago Ribeiro' }, texto: 'Valeu pelo relato! Estava em dúvida se já tinha água lá no alto.', createdAt: '2026-11-18T13:05:00.000Z' }
+      { _id: 'c-10', usuario_id: { nome: 'Thiago Ribeiro' }, texto: 'Top demais! Vou passar o fim de semana no camping de lá com o pessoal.', createdAt: hoursAgoIso(1) }
     ]
   },
   {
-    _id: 'post-2',
-    titulo: 'Alerta de chuva na cabeceira — cuidado com cabeça d’água em Cânions e Cariocas',
-    conteudo: 'Quem for para São Jorge nesta semana, fique de olho no céu ao redor das nascentes. Mesmo com sol no poço, chuva forte rio acima pode elevar o nível rapidamente em minutos.',
-    tipo: 'alerta',
-    trilha_id: { _id: 'canions-cariocas', nome: 'Cânions I, II e Cachoeira das Cariocas', localizacao: { municipio: 'Alto Paraíso de Goiás' } },
-    usuario_id: { _id: 'u-4', nome: 'Brigada Voluntária Veadeiros', nivel_experiencia: 'avancado' },
-    likes: 54,
+    _id: 'post-ibitipoca-live',
+    titulo: 'Circuito Janela do Céu (Ibitipoca/MG) — ingresso limitado e dica de saída',
+    conteudo: 'Lembrete para quem vai ao Parque Estadual do Ibitipoca nesta semana: os ingressos online esgotam cedo nos feriados. Saia da portaria às 7h30 levando pelo menos 2,5 L de água e corta-vento para o mirante da Lombada.',
+    tipo: 'dica',
+    trilha_id: { _id: 'janela-do-ceu-ibitipoca-mg', nome: 'Circuito Janela do Céu — Parque Estadual do Ibitipoca', localizacao: { municipio: 'Lima Duarte', estado: 'MG' } },
+    usuario_id: { _id: 'u-6', nome: 'Camila Ferreira (MG)', nivel_experiencia: 'avancado' },
+    likes: 33,
     liked_by: [],
-    createdAt: '2026-11-15T08:40:00.000Z',
+    createdAt: hoursAgoIso(6),
     comentarios: []
   },
   {
-    _id: 'post-3',
-    titulo: 'Subida do Pico dos Pireneus de MTB — como está a estrada de terra?',
-    conteudo: 'Pessoal de Pirenópolis e Goiânia: alguém subiu recentemente até a base do Morro Cabeludo de bicicleta? Muitas valetas?',
-    tipo: 'pergunta',
-    trilha_id: { _id: 'pico-dos-pireneus', nome: 'Pico dos Pireneus (Parque Estadual)', localizacao: { municipio: 'Pirenópolis' } },
-    usuario_id: { _id: 'u-5', nome: 'Gabriel Costa', nivel_experiencia: 'iniciante' },
-    likes: 12,
+    _id: 'post-2',
+    titulo: 'Alerta de chuva nas cabeceiras — atenção à cabeça d’água em cachoeiras',
+    conteudo: 'Com as pancadas de verão no Centro-Oeste e Sudeste, fiquem atentos à cor da água e a nuvens escuras nas cabeceiras (Veadeiros, Canastra, Capitólio e Mantiqueira). Se a água turvar ou subir rápido, saiam imediatamente do leito.',
+    tipo: 'alerta',
+    trilha_id: { _id: 'canions-cariocas', nome: 'Cânions I, II e Cachoeira das Cariocas', localizacao: { municipio: 'Alto Paraíso de Goiás', estado: 'GO' } },
+    usuario_id: { _id: 'u-4', nome: 'Brigada Voluntária Trilhas Brasil', nivel_experiencia: 'avancado' },
+    likes: 68,
     liked_by: [],
-    createdAt: '2026-11-05T09:50:00.000Z',
+    createdAt: hoursAgoIso(11),
+    comentarios: []
+  },
+  {
+    _id: 'post-diamantina-live',
+    titulo: 'Travessia Vale do Pati e Cachoeira do Mosquito (BA) — como está o acesso?',
+    conteudo: 'Alguém fez a trilha da Cachoeira do Mosquito ou o Pai Inácio nos últimos dias? Estou montando roteiro de 4 dias na Chapada Diamantina com base em Lençóis.',
+    tipo: 'pergunta',
+    trilha_id: { _id: 'cachoeira-do-mosquito-lencois-ba', nome: 'Cachoeira do Mosquito — Lençóis', localizacao: { municipio: 'Lençóis', estado: 'BA' } },
+    usuario_id: { _id: 'u-5', nome: 'Gabriel Costa', nivel_experiencia: 'intermediario' },
+    likes: 19,
+    liked_by: [],
+    createdAt: hoursAgoIso(20),
     comentarios: [
-      { _id: 'c-3', usuario_id: { nome: 'Rodrigo Faria' }, texto: 'Subi domingo às 6h: tem algumas costelas de vaca na serra, mas com MTB dá para ir tranquilo.', createdAt: '2026-11-05T11:12:00.000Z' }
+      { _id: 'c-3', usuario_id: { nome: 'Rodrigo Faria' }, texto: 'Acesso tranquilo de carro comum até a fazenda do Mosquito! Só chegue antes das 10h para pegar o sol batendo direto no poço.', createdAt: hoursAgoIso(16) }
     ]
+  },
+  {
+    _id: 'post-sul-live',
+    titulo: 'Cânion Itaimbezinho e Cascata do Caracol (RS) — neblina abre depois das 10h',
+    conteudo: 'Para quem vai aos Aparados da Serra (Cambará do Sul) ou Canela esta semana: confira o boletim de vento e neblina na aba Boletim dos Parques antes de subir a serra.',
+    tipo: 'relato',
+    trilha_id: { _id: 'canion-itaimbezinho-cambara-rs', nome: 'Cânion Itaimbezinho — Trilha do Vértice e Cotovelo', localizacao: { municipio: 'Cambará do Sul', estado: 'RS' } },
+    usuario_id: { _id: 'u-7', nome: 'Rafael Silveira (RS)', nivel_experiencia: 'avancado' },
+    likes: 24,
+    liked_by: [],
+    createdAt: hoursAgoIso(28),
+    comentarios: []
   }
 ];
 
@@ -3193,7 +3219,7 @@ export function buildGPXXml(name, points, description = '') {
     .join('\n');
 
   return `<?xml version="1.0" encoding="UTF-8"?>
-<gpx version="1.1" creator="Trilhas de Goias" xmlns="http://www.topografix.com/GPX/1/1">
+<gpx version="1.1" creator="Trilhas Brasil" xmlns="http://www.topografix.com/GPX/1/1">
   <metadata>
     <name>${escapeXml(name)}</name>
     <desc>${escapeXml(description)}</desc>

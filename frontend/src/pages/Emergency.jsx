@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import {
   AlertTriangle,
   CheckCircle2,
@@ -7,12 +8,14 @@ import {
   MessageCircle,
   Phone,
   Plus,
+  Radio,
   Shield,
   Trash2,
   XCircle
 } from 'lucide-react';
 import { emergencyAPI, trailAPI } from '../services/api';
 import { GOIAS_EMERGENCY_CONTACTS } from '../data/goiasTrailsData';
+import { fetchLiveInmetAlerts } from '../services/liveFeedAPI';
 import './Emergency.css';
 
 const INCIDENT_TYPES = [
@@ -39,10 +42,12 @@ const Emergency = () => {
   const [newContact, setNewContact] = useState({ nome: '', telefone: '', relacao: 'Familiar' });
   const [copied, setCopied] = useState(false);
   const [sending, setSending] = useState(false);
+  const [inmetAlerts, setInmetAlerts] = useState([]);
 
   useEffect(() => {
     detectGPS();
     loadData();
+    fetchLiveInmetAlerts().then((list) => setInmetAlerts(list.slice(0, 4))).catch(() => {});
   }, []);
 
   const loadData = async () => {
@@ -315,6 +320,40 @@ const Emergency = () => {
           </div>
 
           <div className="emergency-sidebar">
+            {inmetAlerts.length > 0 && (
+              <div className="card" style={{ borderLeft: '4px solid #f59e0b', marginBottom: '1rem' }}>
+                <h2 style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <Radio size={18} style={{ color: '#d97706' }} /> Alertas Oficiais INMET Hoje ({inmetAlerts.length})
+                </h2>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem', marginTop: '0.75rem' }}>
+                  {inmetAlerts.map((a) => (
+                    <div
+                      key={a.id}
+                      style={{
+                        padding: '0.65rem 0.75rem',
+                        borderRadius: 10,
+                        background: a.level === 'danger' ? '#fef2f2' : '#fffbeb',
+                        border: `1px solid ${a.level === 'danger' ? '#fecaca' : '#fde68a'}`
+                      }}
+                    >
+                      <div style={{ display: 'flex', justifyContent: 'space-between', gap: 6, marginBottom: 4 }}>
+                        <strong style={{ fontSize: '0.88rem' }}>{a.titulo}</strong>
+                        <span className={`badge ${a.level === 'danger' ? 'badge-danger' : 'badge-warning'}`}>
+                          {a.severidade}
+                        </span>
+                      </div>
+                      <small style={{ display: 'block', color: '#475569', fontWeight: 600 }}>
+                        Estados: {a.ufs.join(', ')}
+                      </small>
+                    </div>
+                  ))}
+                </div>
+                <Link to="/forum?tab=noticias" className="btn btn-outline btn-sm" style={{ marginTop: '0.75rem' }}>
+                  Ver todos os alertas &amp; boletim no Fórum
+                </Link>
+              </div>
+            )}
+
             <div className="card">
               <h2>
                 <Phone size={20} /> Resgate Oficial — Brasil

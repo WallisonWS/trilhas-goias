@@ -145,11 +145,11 @@ const AmbientSoundToggle = ({ compact = false, className = '' }) => {
       type="button"
       className={`ambient-sound-btn ${playing ? 'playing' : ''} ${compact ? 'compact' : ''} ${className}`}
       onClick={handleToggle}
-      title={playing ? 'Silenciar som ambiente do Cerrado' : 'Ativar som ambiente de cachoeira e brisa do Cerrado'}
-      aria-label={playing ? 'Desligar áudio do Cerrado' : 'Ligar áudio ambiente do Cerrado'}
+      title={playing ? 'Silenciar som ambiente da natureza' : 'Ativar som ambiente de cachoeira e pássaros'}
+      aria-label={playing ? 'Desligar áudio da natureza' : 'Ligar áudio ambiente da natureza'}
     >
       {playing ? <Volume2 size={15} /> : <VolumeX size={15} />}
-      {!compact && <span>{playing ? 'Som: Cachoeira ON' : 'Som do Cerrado'}</span>}
+      {!compact && <span>{playing ? 'Som: Cachoeira ON' : 'Som da Natureza'}</span>}
     </button>
   );
 };
