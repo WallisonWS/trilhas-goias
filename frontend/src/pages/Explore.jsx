@@ -30,6 +30,7 @@ import {
   Satellite,
   Search,
   Sliders,
+  Star,
   Sun,
   Sunset,
   Timer,
@@ -714,7 +715,9 @@ const Explore = () => {
           .setHTML(
             `<div class="earth-popup-box"><strong>${escapeHtml(trail.nome)}</strong><span>${escapeHtml(
               trail.localizacao?.municipio || 'Brasil'
-            )}, ${escapeHtml(trail.localizacao?.estado || 'GO')} • ${escapeHtml(trail.extensao_km || 0)} km</span></div>`
+            )}, ${escapeHtml(trail.localizacao?.estado || 'GO')} • ★ ${escapeHtml(
+              Number(trail.estatisticas?.media_avaliacoes || 4.8).toFixed(1)
+            )} • ${escapeHtml(trail.extensao_km || 0)} km</span></div>`
           )
           .addTo(map);
       });
@@ -1258,8 +1261,10 @@ const Explore = () => {
                     </span>
                     <div className="earth-item-meta">
                       <span>
-                        <Footprints size={11} /> {trail.extensao_km}km
+                        <Star size={11} style={{ color: '#fbbf24', fill: '#fbbf24' }} />{' '}
+                        {Number(trail.estatisticas?.media_avaliacoes || 4.8).toFixed(1)} ({trail.estatisticas?.total_avaliacoes || 42})
                       </span>
+                      <span>• {trail.extensao_km}km</span>
                       <span>• {formatDifficulty(trail.dificuldade)}</span>
                       {dist && <span>• {dist} km</span>}
                     </div>
@@ -1549,6 +1554,11 @@ const Explore = () => {
               {selectedTrail.localizacao?.municipio}, {selectedTrail.localizacao?.estado || 'GO'} • {selectedTrail.localizacao?.regiao}
             </small>
             <h3>{selectedTrail.nome}</h3>
+            <Link to={`/trilhas/${selectedTrail._id}?tab=reviews`} className="knowledge-rating-link">
+              <Star size={13} style={{ color: '#fbbf24', fill: '#fbbf24' }} />
+              <strong>{Number(selectedTrail.estatisticas?.media_avaliacoes || 4.8).toFixed(1)}</strong>
+              <span>({selectedTrail.estatisticas?.total_avaliacoes || 48} avaliações) • Ler relatos →</span>
+            </Link>
             <p className="knowledge-desc">{selectedTrail.descricao.slice(0, 120)}...</p>
 
             <div className="knowledge-stats">

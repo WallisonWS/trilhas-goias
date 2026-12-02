@@ -1136,3 +1136,21 @@
     display: none;
   }
 }
+
+.knowledge-rating-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-bottom: 0.45rem;
+  font-size: 0.78rem;
+  color: #fde68a;
+  text-decoration: none;
+}
+
+.knowledge-rating-link strong {
+  color: #ffffff;
+}
+
+.knowledge-rating-link:hover {
+  text-decoration: underline;
+}

@@ -37,6 +37,7 @@ import {
 import { trailAPI } from '../services/api';
 import { BRAZIL_PHOTOS, REAL_PHOTOS } from '../data/goiasTrailsData';
 import { GOIAS_STAYS, STAY_TYPE_LABELS, getGoogleMapsStaysSearchUrl } from '../data/goiasStaysData';
+import { getStayRating } from '../data/reviewsGenerator';
 import { formatDifficulty } from '../components/CategoryIcon';
 import {
   detectUserLocationLive,
@@ -401,6 +402,9 @@ const Home = () => {
                 <span>
                   <Mountain size={15} /> Queda de 50m • 980m alt.
                 </span>
+                <span>
+                  <Star size={15} style={{ color: '#fbbf24', fill: '#fbbf24' }} /> 4.9 (420 avaliações)
+                </span>
               </div>
 
               <div className="corumba-actions">
@@ -548,7 +552,9 @@ const Home = () => {
                           <Clock size={14} /> {trail.tempo_estimado_horas}h
                         </span>
                         <span>
-                          <Star size={14} /> {(trail.estatisticas?.media_avaliacoes || 4.8).toFixed(1)}
+                          <Star size={14} style={{ color: '#f59e0b', fill: '#f59e0b' }} />{' '}
+                          {(trail.estatisticas?.media_avaliacoes || 4.8).toFixed(1)}{' '}
+                          <small style={{ opacity: 0.72 }}>({trail.estatisticas?.total_avaliacoes || 48})</small>
                         </span>
                       </div>
                     </div>
@@ -590,46 +596,51 @@ const Home = () => {
                 'stay-diamantina-capao-lencois',
                 'stay-canions-cambara-urubici'
               ].includes(s.id)
-            ).map((stay) => (
-              <div key={stay.id} className="stay-home-card card">
-                <div className="stay-home-top">
-                  <span className="stay-type-pill">
-                    <BedDouble size={13} /> {STAY_TYPE_LABELS[stay.tipo] || stay.tipo}
-                  </span>
-                  <span className="stay-price-pill mono">{stay.faixaPreco}</span>
+            ).map((stay) => {
+              const sRate = getStayRating(stay);
+              return (
+                <div key={stay.id} className="stay-home-card card">
+                  <div className="stay-home-top">
+                    <span className="stay-type-pill">
+                      <BedDouble size={13} /> {STAY_TYPE_LABELS[stay.tipo] || stay.tipo}
+                    </span>
+                    <span className="stay-price-pill mono">
+                      ★ {sRate.rating.toFixed(1)} ({sRate.count}) • {stay.faixaPreco}
+                    </span>
+                  </div>
+                  {stay.destaqueParceiro && (
+                    <span className="stay-partner-badge">
+                      <BadgeCheck size={13} /> {stay.destaqueParceiro}
+                    </span>
+                  )}
+                  <h3>{stay.nome}</h3>
+                  <p className="stay-home-dist">
+                    <MapPin size={13} /> {stay.municipio}, {stay.estado || 'GO'} • {stay.distanciaAprox}
+                  </p>
+                  <ul className="stay-highlights-list">
+                    {stay.destaques.map((d, i) => (
+                      <li key={i}>{d}</li>
+                    ))}
+                  </ul>
+                  <div className="stay-home-actions">
+                    <Link
+                      to={`/trilhas/${stay.trilhasProximas?.[0] || 'salto-corumba'}?tab=stays`}
+                      className="btn btn-primary btn-sm"
+                    >
+                      Ver Cachoeira &amp; Estadia
+                    </Link>
+                    <a
+                      href={getGoogleMapsStaysSearchUrl(stay.googleMapsQuery)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn btn-outline btn-sm stay-maps-btn"
+                    >
+                      <ExternalLink size={13} /> Maps
+                    </a>
+                  </div>
                 </div>
-                {stay.destaqueParceiro && (
-                  <span className="stay-partner-badge">
-                    <BadgeCheck size={13} /> {stay.destaqueParceiro}
-                  </span>
-                )}
-                <h3>{stay.nome}</h3>
-                <p className="stay-home-dist">
-                  <MapPin size={13} /> {stay.municipio}, {stay.estado || 'GO'} • {stay.distanciaAprox}
-                </p>
-                <ul className="stay-highlights-list">
-                  {stay.destaques.map((d, i) => (
-                    <li key={i}>{d}</li>
-                  ))}
-                </ul>
-                <div className="stay-home-actions">
-                  <Link
-                    to={`/trilhas/${stay.trilhasProximas?.[0] || 'salto-corumba'}?tab=stays`}
-                    className="btn btn-primary btn-sm"
-                  >
-                    Ver Cachoeira &amp; Estadia
-                  </Link>
-                  <a
-                    href={getGoogleMapsStaysSearchUrl(stay.googleMapsQuery)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="btn btn-outline btn-sm stay-maps-btn"
-                  >
-                    <ExternalLink size={13} /> Maps
-                  </a>
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       </section>

@@ -57,6 +57,7 @@ const TrailCatalog = () => {
   const [liveStatus, setLiveStatus] = useState('');
   const [imageMode, setImageMode] = useState('photo');
   const [sortByProximity, setSortByProximity] = useState(false);
+  const [sortByRating, setSortByRating] = useState(false);
   const [userPos, setUserPos] = useState(null);
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const [filters, setFilters] = useState({
@@ -187,6 +188,13 @@ const TrailCatalog = () => {
         const db = cb ? haversineDistanceKm(userPos.lat, userPos.lng, cb[1], cb[0]) : 9999;
         return da - db;
       });
+    } else if (sortByRating) {
+      list = [...list].sort((a, b) => {
+        const ra = Number(a.estatisticas?.media_avaliacoes || 4.7);
+        const rb = Number(b.estatisticas?.media_avaliacoes || 4.7);
+        if (rb !== ra) return rb - ra;
+        return Number(b.estatisticas?.total_avaliacoes || 0) - Number(a.estatisticas?.total_avaliacoes || 0);
+      });
     }
     return list;
   })();
@@ -232,9 +240,22 @@ const TrailCatalog = () => {
               <button
                 type="button"
                 className={`mode-pill ${sortByProximity ? 'active' : ''}`}
-                onClick={handleSortByGPS}
+                onClick={() => {
+                  setSortByRating(false);
+                  handleSortByGPS();
+                }}
               >
                 <Compass size={14} /> Mais Próximas (GPS)
+              </button>
+              <button
+                type="button"
+                className={`mode-pill ${sortByRating ? 'active' : ''}`}
+                onClick={() => {
+                  setSortByProximity(false);
+                  setSortByRating((prev) => !prev);
+                }}
+              >
+                <Star size={14} /> Melhor Avaliadas
               </button>
               <Link to="/explorar" className="mode-pill earth-jump-pill">
                 <Globe size={14} /> Abrir em 3D (Google Earth)
@@ -459,7 +480,9 @@ const TrailCatalog = () => {
                             <Clock size={14} /> {trail.tempo_estimado_horas}h
                           </span>
                           <span>
-                            <Star size={14} /> {(trail.estatisticas?.media_avaliacoes || 4.7).toFixed(1)}
+                            <Star size={14} style={{ color: '#f59e0b', fill: '#f59e0b' }} />{' '}
+                            {(trail.estatisticas?.media_avaliacoes || 4.8).toFixed(1)}{' '}
+                            <small style={{ opacity: 0.72 }}>({trail.estatisticas?.total_avaliacoes || 42})</small>
                           </span>
                         </div>
                       </div>
@@ -467,6 +490,9 @@ const TrailCatalog = () => {
 
                     {lat != null && lng != null && (
                       <div className="trail-card-footer-actions">
+                        <Link to={`/trilhas/${trail._id}?tab=reviews`} className="card-mini-btn">
+                          <Star size={13} /> Avaliações
+                        </Link>
                         <Link to={`/trilhas/${trail._id}/mapa`} className="card-mini-btn">
                           <Satellite size={13} /> Mapa
                         </Link>

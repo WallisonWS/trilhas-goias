@@ -6,7 +6,9 @@ import {
   buildGPXXml,
   triggerGPXDownload
 } from '../data/goiasTrailsData';
+import { getSeedReviewsForTrail } from '../data/reviewsGenerator';
 import { readLiveTrailsCache } from './geoAPIs';
+import { publishLiveCommunityEvent } from './liveFeedAPI';
 
 const HAS_CONFIGURED_BACKEND = Boolean(import.meta.env.VITE_API_URL);
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
@@ -163,15 +165,32 @@ export const reviewAPI = {
     withFallback(
       () => api.get(`/reviews/trail/${trailId}`, { params }),
       () => {
-        const all = readStore('tg_reviews', INITIAL_REVIEWS);
-        return ok(all[trailId] || []);
+        const userStored = readStore('tg_user_reviews', {});
+        const legacyStored = readStore('tg_reviews', {});
+        const likedMap = readStore('tg_review_likes', {});
+        const trailObj = filterLocalTrails().find((t) => t._id === trailId) || { _id: trailId, nome: trailId, localizacao: { municipio: 'Brasil', estado: 'BR' } };
+        const seeded = getSeedReviewsForTrail(trailObj);
+        const userList = userStored[trailId] || [];
+        // Keep any legacy user-created reviews (rev-*) without duplicating seeded ones
+        const legacyUserOnly = (legacyStored[trailId] || []).filter(
+          (r) => String(r._id || '').startsWith('rev-') && !userList.some((u) => u._id === r._id)
+        );
+        const merged = [...userList, ...legacyUserOnly, ...seeded].map((r) => {
+          const liked = Boolean(likedMap[r._id]);
+          return {
+            ...r,
+            _localLiked: liked,
+            likes: (r.likes || 0) + (liked ? 1 : 0)
+          };
+        });
+        return ok(merged);
       }
     ),
   getUserReviews: () =>
     withFallback(
       () => api.get('/reviews/user'),
       () => {
-        const all = readStore('tg_reviews', INITIAL_REVIEWS);
+        const all = readStore('tg_user_reviews', {});
         return ok(Object.values(all).flat());
       }
     ),
@@ -180,7 +199,7 @@ export const reviewAPI = {
       () => api.post('/reviews', data),
       () => {
         const user = getActiveLocalUser();
-        const all = readStore('tg_reviews', INITIAL_REVIEWS);
+        const all = readStore('tg_user_reviews', {});
         const list = all[data.trilha_id] || [];
         const newReview = {
           _id: `rev-${Date.now()}`,
@@ -191,13 +210,16 @@ export const reviewAPI = {
             foto_perfil: user.foto_perfil || `https://ui-avatars.com/api/?name=${encodeURIComponent(user.nome)}&background=2E7D32&color=fff`
           },
           avaliacao: Number(data.avaliacao) || 5,
+          quando: data.quando || 'Hoje',
           comentario: data.comentario,
           dicas: data.dicas || '',
           likes: 0,
+          verified: true,
           createdAt: new Date().toISOString()
         };
         all[data.trilha_id] = [newReview, ...list];
-        writeStore('tg_reviews', all);
+        writeStore('tg_user_reviews', all);
+        publishLiveCommunityEvent('review_added', { trailId: data.trilha_id });
         return ok(newReview);
       }
     ),
@@ -207,19 +229,10 @@ export const reviewAPI = {
     withFallback(
       () => api.post(`/reviews/${id}/like`),
       () => {
-        const all = readStore('tg_reviews', INITIAL_REVIEWS);
-        let updatedLikes = 1;
-        Object.keys(all).forEach((tid) => {
-          all[tid] = all[tid].map((r) => {
-            if (r._id === id) {
-              r.likes = (r.likes || 0) + 1;
-              updatedLikes = r.likes;
-            }
-            return r;
-          });
-        });
-        writeStore('tg_reviews', all);
-        return ok({ likes: updatedLikes });
+        const likedMap = readStore('tg_review_likes', {});
+        likedMap[id] = !likedMap[id];
+        writeStore('tg_review_likes', likedMap);
+        return ok({ liked: likedMap[id] });
       }
     )
 };

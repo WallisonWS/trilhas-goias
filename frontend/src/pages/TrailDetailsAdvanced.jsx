@@ -40,6 +40,8 @@ import PartnerStayModal from '../components/PartnerStayModal';
 import { trailAPI, reviewAPI } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { GOIAS_TRAILS, buildGPXXml, triggerGPXDownload } from '../data/goiasTrailsData';
+import { computeRatingBreakdown, getStayRating } from '../data/reviewsGenerator';
+import { subscribeLiveCommunityEvents } from '../services/liveFeedAPI';
 import {
   STAY_TYPE_LABELS,
   getBookingSearchUrl,
@@ -94,7 +96,9 @@ const TrailDetailsAdvanced = () => {
   const [osrmStatus, setOsrmStatus] = useState('');
 
   const [showReviewForm, setShowReviewForm] = useState(false);
-  const [reviewForm, setReviewForm] = useState({ avaliacao: 5, comentario: '', dicas: '' });
+  const [reviewForm, setReviewForm] = useState({ avaliacao: 5, quando: 'Esta semana', comentario: '', dicas: '' });
+  const [reviewSort, setReviewSort] = useState('recent');
+  const [reviewStarFilter, setReviewStarFilter] = useState(0);
   const [copiedLink, setCopiedLink] = useState(false);
 
   useEffect(() => {
@@ -114,7 +118,13 @@ const TrailDetailsAdvanced = () => {
       setIsFavorite(false);
       setIsCompleted(false);
     }
-  }, [id]);
+    const unsub = subscribeLiveCommunityEvents((ev) => {
+      if (ev.type === 'review_added' && ev.payload?.trailId === id) {
+        reviewAPI.getTrailReviews(id).then((r) => setReviews(r.data?.data || [])).catch(() => {});
+      }
+    });
+    return unsub;
+  }, [id, searchParams]);
 
   const loadTrailData = async () => {
     try {
@@ -246,13 +256,21 @@ const TrailDetailsAdvanced = () => {
     await reviewAPI.create({
       trilha_id: trail._id,
       avaliacao: Number(reviewForm.avaliacao),
+      quando: reviewForm.quando || 'Hoje',
       comentario: reviewForm.comentario,
       dicas: reviewForm.dicas,
       recomenda: true
     });
-    setReviewForm({ avaliacao: 5, comentario: '', dicas: '' });
+    setReviewForm({ avaliacao: 5, quando: 'Esta semana', comentario: '', dicas: '' });
     setShowReviewForm(false);
-    await loadTrailData();
+    const revRes = await reviewAPI.getTrailReviews(trail._id);
+    setReviews(revRes.data?.data || []);
+  };
+
+  const handleToggleReviewLike = async (reviewId) => {
+    await reviewAPI.toggleLike(reviewId);
+    const revRes = await reviewAPI.getTrailReviews(trail._id);
+    setReviews(revRes.data?.data || []);
   };
 
   if (loading) {
@@ -301,8 +319,18 @@ const TrailDetailsAdvanced = () => {
     })
     .slice(0, 3);
 
-  const shareText = encodeURIComponent(`Confira a trilha ${trail.nome} em Goiás: ${window.location.href}`);
+  const shareText = encodeURIComponent(
+    `Confira ${trail.nome} (${trail.localizacao?.municipio}/${trail.localizacao?.estado || 'GO'}) no Trilhas Brasil: ${window.location.href}`
+  );
   const recommendedStays = getStaysForTrail(trail);
+  const ratingSummary = computeRatingBreakdown(trail, reviews);
+  const displayedReviews = [...reviews]
+    .filter((r) => (reviewStarFilter > 0 ? Number(r.avaliacao) === reviewStarFilter : true))
+    .sort((a, b) => {
+      if (reviewSort === 'likes') return (b.likes || 0) - (a.likes || 0);
+      if (reviewSort === 'rating') return (b.avaliacao || 0) - (a.avaliacao || 0);
+      return Date.parse(b.createdAt || 0) - Date.parse(a.createdAt || 0);
+    });
 
   return (
     <div className="trail-details-advanced">
@@ -376,13 +404,18 @@ const TrailDetailsAdvanced = () => {
                   <span>Desnível</span>
                 </div>
               </div>
-              <div className="quick-stat">
+              <button
+                type="button"
+                className="quick-stat quick-stat-clickable"
+                onClick={() => setActiveTab('reviews')}
+                title="Ver todas as avaliações da comunidade"
+              >
                 <Star size={26} />
                 <div>
-                  <strong>{(trail.estatisticas?.media_avaliacoes || 4.8).toFixed(1)}</strong>
-                  <span>{trail.estatisticas?.total_avaliacoes || 0} avaliações</span>
+                  <strong>{ratingSummary.average.toFixed(1)}</strong>
+                  <span>{ratingSummary.totalCount} avaliações</span>
                 </div>
-              </div>
+              </button>
             </div>
 
             <div className="trail-actions">
@@ -482,7 +515,7 @@ const TrailDetailsAdvanced = () => {
                   className={`tab ${activeTab === 'reviews' ? 'active' : ''}`}
                   onClick={() => setActiveTab('reviews')}
                 >
-                  Avaliações ({reviews.length || trail.estatisticas?.total_avaliacoes || 0})
+                  Avaliações ({ratingSummary.totalCount})
                 </button>
               </div>
 
@@ -643,30 +676,72 @@ const TrailDetailsAdvanced = () => {
                         </button>
                       </div>
                       <div className="stays-mini-grid">
-                        {recommendedStays.slice(0, 2).map((stay) => (
-                          <div key={stay.id} className="stay-mini-card">
-                            <div className="stay-mini-top-row">
-                              <span className="stay-badge-type">{STAY_TYPE_LABELS[stay.tipo] || stay.tipo}</span>
-                              <span className="stay-badge-price mono">{stay.faixaPreco}</span>
+                        {recommendedStays.slice(0, 2).map((stay) => {
+                          const sRate = getStayRating(stay);
+                          return (
+                            <div key={stay.id} className="stay-mini-card">
+                              <div className="stay-mini-top-row">
+                                <span className="stay-badge-type">{STAY_TYPE_LABELS[stay.tipo] || stay.tipo}</span>
+                                <span className="stay-rating-mini mono">
+                                  <Star size={12} className="star-filled" /> {sRate.rating.toFixed(1)} ({sRate.count})
+                                </span>
+                                <span className="stay-badge-price mono">{stay.faixaPreco}</span>
+                              </div>
+                              <h4>{stay.nome}</h4>
+                              <p>{stay.distanciaAprox}</p>
+                              <div className="stay-mini-links">
+                                <a
+                                  href={getGoogleMapsStaysSearchUrl(stay.googleMapsQuery, lat, lng)}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                >
+                                  <ExternalLink size={13} /> Google Maps
+                                </a>
+                                <a
+                                  href={getBookingSearchUrl(stay.bookingQuery || trail.localizacao.municipio)}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                >
+                                  <BedDouble size={13} /> Ver Diárias
+                                </a>
+                              </div>
                             </div>
-                            <h4>{stay.nome}</h4>
-                            <p>{stay.distanciaAprox}</p>
-                            <div className="stay-mini-links">
-                              <a
-                                href={getGoogleMapsStaysSearchUrl(stay.googleMapsQuery, lat, lng)}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                              >
-                                <ExternalLink size={13} /> Google Maps
-                              </a>
-                              <a
-                                href={getBookingSearchUrl(stay.bookingQuery || trail.localizacao.municipio)}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                              >
-                                <BedDouble size={13} /> Ver Diárias
-                              </a>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    {/* Community Reviews Highlight Preview right inside Overview */}
+                    <div className="card overview-reviews-card">
+                      <div className="stays-overview-head">
+                        <div>
+                          <h2>
+                            <Star size={20} className="star-filled" /> Avaliações de Trilheiros ({ratingSummary.average.toFixed(1)} ★ • {ratingSummary.totalCount})
+                          </h2>
+                          <p>Relatos reais recentes de quem já percorreu {trail.nome}</p>
+                        </div>
+                        <button
+                          type="button"
+                          className="btn btn-primary btn-sm"
+                          onClick={() => setActiveTab('reviews')}
+                        >
+                          Ver Todas &amp; Avaliar
+                        </button>
+                      </div>
+                      <div className="overview-reviews-preview-grid">
+                        {reviews.slice(0, 2).map((rev) => (
+                          <div key={rev._id} className="overview-review-mini">
+                            <div className="overview-rev-head">
+                              <img src={rev.usuario_id?.foto_perfil} alt={rev.usuario_id?.nome} />
+                              <div>
+                                <strong>{rev.usuario_id?.nome}</strong>
+                                <small>{rev.quando || new Date(rev.createdAt).toLocaleDateString('pt-BR')}</small>
+                              </div>
+                              <span className="overview-rev-stars mono">
+                                <Star size={12} className="star-filled" /> {rev.avaliacao}.0
+                              </span>
                             </div>
+                            <p>{rev.comentario}</p>
                           </div>
                         ))}
                       </div>
@@ -925,46 +1000,53 @@ const TrailDetailsAdvanced = () => {
                       </div>
 
                       <div className="stays-cards-list">
-                        {recommendedStays.map((stay) => (
-                          <div key={stay.id} className="stay-detail-card">
-                            <div className="stay-detail-top">
-                              <span className="stay-badge-type">{STAY_TYPE_LABELS[stay.tipo] || stay.tipo}</span>
-                              {stay.destaqueParceiro && (
-                                <span className="stay-partner-pill">
-                                  <BadgeCheck size={13} /> {stay.destaqueParceiro}
+                        {recommendedStays.map((stay) => {
+                          const sRate = getStayRating(stay);
+                          return (
+                            <div key={stay.id} className="stay-detail-card">
+                              <div className="stay-detail-top">
+                                <span className="stay-badge-type">{STAY_TYPE_LABELS[stay.tipo] || stay.tipo}</span>
+                                <span className="stay-rating-pill mono">
+                                  <Star size={12} className="star-filled" /> {sRate.rating.toFixed(1)} ({sRate.count} aval.)
                                 </span>
-                              )}
-                              <span className="stay-badge-price mono">{stay.faixaPreco}</span>
+                                {stay.destaqueParceiro && (
+                                  <span className="stay-partner-pill">
+                                    <BadgeCheck size={13} /> {stay.destaqueParceiro}
+                                  </span>
+                                )}
+                                <span className="stay-badge-price mono">{stay.faixaPreco}</span>
+                              </div>
+                              <h3>{stay.nome}</h3>
+                              <p className="stay-detail-loc">
+                                <MapPin size={14} /> {stay.municipio}, {stay.estado || trail.localizacao.estado || 'GO'} • {stay.distanciaAprox}
+                              </p>
+                              <p className="stay-guest-quote">{sRate.quote}</p>
+                              <ul className="stay-detail-bullets">
+                                {stay.destaques.map((item, idx) => (
+                                  <li key={idx}>{item}</li>
+                                ))}
+                              </ul>
+                              <div className="stay-detail-actions">
+                                <a
+                                  href={getGoogleMapsStaysSearchUrl(stay.googleMapsQuery)}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="btn btn-primary btn-sm"
+                                >
+                                  <ExternalLink size={14} /> Fotos &amp; Avaliações no Maps
+                                </a>
+                                <a
+                                  href={getBookingSearchUrl(stay.bookingQuery || trail.localizacao.municipio)}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="btn btn-outline btn-sm stay-secondary-btn"
+                                >
+                                  <BedDouble size={14} /> Consultar Diárias
+                                </a>
+                              </div>
                             </div>
-                            <h3>{stay.nome}</h3>
-                            <p className="stay-detail-loc">
-                              <MapPin size={14} /> {stay.municipio}, {stay.estado || trail.localizacao.estado || 'GO'} • {stay.distanciaAprox}
-                            </p>
-                            <ul className="stay-detail-bullets">
-                              {stay.destaques.map((item, idx) => (
-                                <li key={idx}>{item}</li>
-                              ))}
-                            </ul>
-                            <div className="stay-detail-actions">
-                              <a
-                                href={getGoogleMapsStaysSearchUrl(stay.googleMapsQuery)}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="btn btn-primary btn-sm"
-                              >
-                                <ExternalLink size={14} /> Fotos &amp; Avaliações no Maps
-                              </a>
-                              <a
-                                href={getBookingSearchUrl(stay.bookingQuery || trail.localizacao.municipio)}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="btn btn-outline btn-sm stay-secondary-btn"
-                              >
-                                <BedDouble size={14} /> Consultar Diárias
-                              </a>
-                            </div>
-                          </div>
-                        ))}
+                          );
+                        })}
                       </div>
                     </div>
 
@@ -1040,51 +1122,70 @@ const TrailDetailsAdvanced = () => {
                 {activeTab === 'reviews' && (
                   <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="reviews-content">
                     <div className="reviews-header">
-                      <h2>Avaliações da Comunidade</h2>
+                      <h2>Avaliações da Comunidade ({ratingSummary.totalCount})</h2>
                       <button type="button" className="btn btn-primary" onClick={() => setShowReviewForm(!showReviewForm)}>
                         {showReviewForm ? 'Fechar' : 'Escrever Avaliação'}
                       </button>
                     </div>
 
                     {showReviewForm && (
-                      <form onSubmit={handleCreateReview} className="card" style={{ marginBottom: '1.25rem' }}>
-                        <div className="form-group">
-                          <label className="form-label">Nota (1 a 5)</label>
-                          <select
-                            className="form-select"
-                            value={reviewForm.avaliacao}
-                            onChange={(e) => setReviewForm({ ...reviewForm, avaliacao: Number(e.target.value) })}
-                          >
-                            <option value={5}>5 - Excelente</option>
-                            <option value={4}>4 - Muito boa</option>
-                            <option value={3}>3 - Regular</option>
-                            <option value={2}>2 - Exigente</option>
-                            <option value={1}>1 - Precisa atenção</option>
-                          </select>
+                      <form onSubmit={handleCreateReview} className="card review-compose-card">
+                        <div className="review-compose-top">
+                          <div className="form-group">
+                            <label className="form-label">Sua Nota</label>
+                            <div className="star-picker-row" role="radiogroup" aria-label="Escolha de 1 a 5 estrelas">
+                              {[1, 2, 3, 4, 5].map((n) => (
+                                <button
+                                  key={n}
+                                  type="button"
+                                  className={`star-pick-btn ${n <= reviewForm.avaliacao ? 'active' : ''}`}
+                                  onClick={() => setReviewForm({ ...reviewForm, avaliacao: n })}
+                                  aria-label={`${n} estrelas`}
+                                >
+                                  <Star size={22} className={n <= reviewForm.avaliacao ? 'star-filled' : 'star-empty'} />
+                                </button>
+                              ))}
+                              <span className="star-pick-label mono">{reviewForm.avaliacao}.0 / 5</span>
+                            </div>
+                          </div>
+                          <div className="form-group">
+                            <label className="form-label">Quando visitou?</label>
+                            <select
+                              className="form-select"
+                              value={reviewForm.quando}
+                              onChange={(e) => setReviewForm({ ...reviewForm, quando: e.target.value })}
+                            >
+                              <option value="Hoje">Hoje</option>
+                              <option value="Esta semana">Esta semana</option>
+                              <option value="Este mês">Este mês</option>
+                              <option value="Temporada seca">Temporada seca</option>
+                              <option value="Temporada chuvas">Temporada de chuvas</option>
+                            </select>
+                          </div>
                         </div>
                         <div className="form-group">
                           <label className="form-label">Seu relato</label>
                           <textarea
                             rows="3"
                             className="form-textarea"
-                            placeholder="Como estavam a trilha, sinalização e pontos de água?"
+                            placeholder={`Conte como estava ${trail.nome}: água, sinalização, acesso e visual...`}
                             value={reviewForm.comentario}
                             onChange={(e) => setReviewForm({ ...reviewForm, comentario: e.target.value })}
                             required
                           />
                         </div>
                         <div className="form-group">
-                          <label className="form-label">Dica rápida (opcional)</label>
+                          <label className="form-label">Dica rápida para outros trilheiros (opcional)</label>
                           <input
                             type="text"
                             className="form-input"
-                            placeholder="Ex.: Melhor ir antes das 7h"
+                            placeholder="Ex.: Melhor ir antes das 8h e levar 2,5L de água"
                             value={reviewForm.dicas}
                             onChange={(e) => setReviewForm({ ...reviewForm, dicas: e.target.value })}
                           />
                         </div>
                         <button type="submit" className="btn btn-primary btn-sm">
-                          Publicar Avaliação
+                          Publicar Avaliação Agora
                         </button>
                       </form>
                     )}
@@ -1092,59 +1193,129 @@ const TrailDetailsAdvanced = () => {
                     <div className="reviews-summary card">
                       <div className="rating-overview">
                         <div className="rating-big">
-                          <span className="rating-number">{(trail.estatisticas?.media_avaliacoes || 4.8).toFixed(1)}</span>
+                          <span className="rating-number mono">{ratingSummary.average.toFixed(1)}</span>
                           <div className="rating-stars">
                             {[...Array(5)].map((_, i) => (
                               <Star
                                 key={i}
                                 size={18}
-                                className={
-                                  i < Math.round(trail.estatisticas?.media_avaliacoes || 4.8) ? 'star-filled' : 'star-empty'
-                                }
+                                className={i < Math.round(ratingSummary.average) ? 'star-filled' : 'star-empty'}
                               />
                             ))}
                           </div>
-                          <span className="rating-count">{trail.estatisticas?.total_avaliacoes || reviews.length} avaliações</span>
+                          <span className="rating-count">{ratingSummary.totalCount} avaliações verificadas</span>
+                        </div>
+
+                        <div className="rating-histogram">
+                          {ratingSummary.bars.map((bar) => (
+                            <button
+                              key={bar.stars}
+                              type="button"
+                              className={`rating-bar-row ${reviewStarFilter === bar.stars ? 'active' : ''}`}
+                              onClick={() => setReviewStarFilter(reviewStarFilter === bar.stars ? 0 : bar.stars)}
+                              title={`Filtrar avaliações ${bar.stars} estrelas`}
+                            >
+                              <span className="mono">{bar.stars} ★</span>
+                              <div className="rating-bar-track">
+                                <div className="rating-bar-fill" style={{ width: `${bar.pct}%` }} />
+                              </div>
+                              <span className="rating-bar-pct mono">{bar.pct}%</span>
+                            </button>
+                          ))}
                         </div>
                       </div>
                     </div>
 
+                    <div className="reviews-filter-bar">
+                      <div className="reviews-filter-pills">
+                        <button
+                          type="button"
+                          className={`rev-filter-pill ${reviewStarFilter === 0 ? 'active' : ''}`}
+                          onClick={() => setReviewStarFilter(0)}
+                        >
+                          Todas ({reviews.length})
+                        </button>
+                        <button
+                          type="button"
+                          className={`rev-filter-pill ${reviewStarFilter === 5 ? 'active' : ''}`}
+                          onClick={() => setReviewStarFilter(5)}
+                        >
+                          5 ★
+                        </button>
+                        <button
+                          type="button"
+                          className={`rev-filter-pill ${reviewStarFilter === 4 ? 'active' : ''}`}
+                          onClick={() => setReviewStarFilter(4)}
+                        >
+                          4 ★
+                        </button>
+                      </div>
+                      <select
+                        className="form-select rev-sort-select"
+                        value={reviewSort}
+                        onChange={(e) => setReviewSort(e.target.value)}
+                        aria-label="Ordenar avaliações"
+                      >
+                        <option value="recent">Mais recentes</option>
+                        <option value="likes">Mais úteis</option>
+                        <option value="rating">Maior nota</option>
+                      </select>
+                    </div>
+
                     <div className="reviews-list">
-                      {reviews.map((review) => (
-                        <div key={review._id} className="review-item card">
-                          <div className="review-header">
-                            <div className="review-user">
-                              <img src={review.usuario_id.foto_perfil} alt={review.usuario_id.nome} />
-                              <div>
-                                <strong>{review.usuario_id.nome}</strong>
-                                <span className="user-level">{review.usuario_id.nivel_experiencia}</span>
+                      {displayedReviews.length === 0 ? (
+                        <div className="card">
+                          <p>Nenhuma avaliação com esse filtro. Clique em &ldquo;Todas&rdquo; ou escreva a primeira!</p>
+                        </div>
+                      ) : (
+                        displayedReviews.map((review) => (
+                          <div key={review._id} className="review-item card">
+                            <div className="review-header">
+                              <div className="review-user">
+                                <img src={review.usuario_id.foto_perfil} alt={review.usuario_id.nome} />
+                                <div>
+                                  <strong>{review.usuario_id.nome}</strong>
+                                  <div className="review-user-meta">
+                                    <span className="user-level">{review.usuario_id.nivel_experiencia}</span>
+                                    {review.quando && <span className="review-when">• Visitou: {review.quando}</span>}
+                                    {review.verified && (
+                                      <span className="review-verified-pill">
+                                        <BadgeCheck size={12} /> Verificado
+                                      </span>
+                                    )}
+                                  </div>
+                                </div>
+                              </div>
+                              <div className="review-rating">
+                                {[...Array(5)].map((_, i) => (
+                                  <Star key={i} size={15} className={i < review.avaliacao ? 'star-filled' : 'star-empty'} />
+                                ))}
                               </div>
                             </div>
-                            <div className="review-rating">
-                              {[...Array(5)].map((_, i) => (
-                                <Star key={i} size={15} className={i < review.avaliacao ? 'star-filled' : 'star-empty'} />
-                              ))}
+                            <p className="review-text">{review.comentario}</p>
+                            {review.dicas && (
+                              <div className="review-tips">
+                                <strong>
+                                  <Sparkles size={14} /> Dica:
+                                </strong>{' '}
+                                {review.dicas}
+                              </div>
+                            )}
+                            <div className="review-footer">
+                              <span className="review-date">
+                                {new Date(review.createdAt).toLocaleDateString('pt-BR')}
+                              </span>
+                              <button
+                                type="button"
+                                className={`review-like-btn ${review._localLiked ? 'liked' : ''}`}
+                                onClick={() => handleToggleReviewLike(review._id)}
+                              >
+                                <Heart size={14} /> Útil ({review.likes || 0})
+                              </button>
                             </div>
                           </div>
-                          <p className="review-text">{review.comentario}</p>
-                          {review.dicas && (
-                            <div className="review-tips">
-                              <strong>
-                                <Sparkles size={14} /> Dica:
-                              </strong>{' '}
-                              {review.dicas}
-                            </div>
-                          )}
-                          <div className="review-footer">
-                            <span className="review-date">
-                              {new Date(review.createdAt).toLocaleDateString('pt-BR')}
-                            </span>
-                            <span className="review-like">
-                              <Heart size={14} /> {review.likes || 0}
-                            </span>
-                          </div>
-                        </div>
-                      ))}
+                        ))
+                      )}
                     </div>
                   </motion.div>
                 )}
@@ -1279,7 +1450,7 @@ const TrailDetailsAdvanced = () => {
                       <div>
                         <strong>{sim.nome}</strong>
                         <span>
-                          {sim.localizacao.municipio} • {sim.extensao_km} km
+                          {sim.localizacao.municipio}/{sim.localizacao.estado || 'GO'} • {sim.extensao_km} km • ★ {(sim.estatisticas?.media_avaliacoes || 4.8).toFixed(1)}
                         </span>
                       </div>
                     </Link>

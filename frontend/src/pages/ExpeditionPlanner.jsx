@@ -21,10 +21,12 @@ import {
   RotateCcw,
   Sparkles,
   Square,
+  Star,
   Timer
 } from 'lucide-react';
 import { GOIAS_TRAILS } from '../data/goiasTrailsData';
 import { GOIAS_STAYS, STAY_TYPE_LABELS, getGoogleMapsStaysSearchUrl } from '../data/goiasStaysData';
+import { getStayRating } from '../data/reviewsGenerator';
 import { formatDifficulty } from '../components/CategoryIcon';
 import PartnerStayModal from '../components/PartnerStayModal';
 import './ExpeditionPlanner.css';
@@ -457,7 +459,11 @@ const ExpeditionPlanner = () => {
                         <MapPin size={12} /> {trail.localizacao.municipio}, {trail.localizacao.estado || 'GO'}
                       </span>
                       <div className="itinerary-mini-stats">
-                        <span>{trail.extensao_km} km</span>
+                        <span>
+                          <Star size={11} style={{ color: '#f59e0b', fill: '#f59e0b', verticalAlign: 'middle' }} />{' '}
+                          {Number(trail.estatisticas?.media_avaliacoes || 4.8).toFixed(1)} ({trail.estatisticas?.total_avaliacoes || 48})
+                        </span>
+                        <span>• {trail.extensao_km} km</span>
                         <span>• {trail.tempo_estimado_horas}h</span>
                         <span>• {formatDifficulty(trail.dificuldade)}</span>
                       </div>
@@ -483,24 +489,29 @@ const ExpeditionPlanner = () => {
               </button>
             </div>
             <div className="planner-stays-grid">
-              {regionStays.slice(0, 3).map((stay) => (
-                <div key={stay.id} className="planner-stay-card">
-                  <div className="planner-stay-top">
-                    <span className="stay-mini-type">{STAY_TYPE_LABELS[stay.tipo] || stay.tipo}</span>
-                    <span className="mono stay-mini-price">{stay.faixaPreco}</span>
+              {regionStays.slice(0, 3).map((stay) => {
+                const sRate = getStayRating(stay);
+                return (
+                  <div key={stay.id} className="planner-stay-card">
+                    <div className="planner-stay-top">
+                      <span className="stay-mini-type">{STAY_TYPE_LABELS[stay.tipo] || stay.tipo}</span>
+                      <span className="mono stay-mini-price">
+                        ★ {sRate.rating.toFixed(1)} ({sRate.count}) • {stay.faixaPreco}
+                      </span>
+                    </div>
+                    <strong>{stay.nome}</strong>
+                    <small>{stay.distanciaAprox}</small>
+                    <a
+                      href={getGoogleMapsStaysSearchUrl(stay.googleMapsQuery)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="planner-stay-link"
+                    >
+                      <ExternalLink size={13} /> Ver avaliações no Google Maps
+                    </a>
                   </div>
-                  <strong>{stay.nome}</strong>
-                  <small>{stay.distanciaAprox}</small>
-                  <a
-                    href={getGoogleMapsStaysSearchUrl(stay.googleMapsQuery)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="planner-stay-link"
-                  >
-                    <ExternalLink size={13} /> Ver avaliações no Google Maps
-                  </a>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </div>
         </section>
