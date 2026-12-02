@@ -3151,10 +3151,11 @@ export const INITIAL_FORUM_POSTS = [
 ];
 
 export const GOIAS_EMERGENCY_CONTACTS = [
-  { nome: 'Corpo de Bombeiros (GO)', numero: '193', descricao: 'Resgate em matas, quedas e afogamentos' },
-  { nome: 'SAMU Emergência Médica', numero: '192', descricao: 'Atendimento médico de urgência' },
-  { nome: 'Polícia Militar (PM-GO)', numero: '190', descricao: 'Ocorrências e apoio em rodovias/vilas' },
-  { nome: 'ICMBio — Parque Nacional Veadeiros', numero: '(62) 3455-1116', descricao: 'Controle de visitantes em São Jorge' }
+  { nome: 'Corpo de Bombeiros (Brasil)', numero: '193', descricao: 'Resgate em matas, quedas, montanhas e afogamentos' },
+  { nome: 'SAMU Emergência Médica', numero: '192', descricao: 'Atendimento médico de urgência em todo o país' },
+  { nome: 'Polícia Militar (Nacional)', numero: '190', descricao: 'Ocorrências e apoio em rodovias e cidades' },
+  { nome: 'Defesa Civil (Alertas Climáticos)', numero: '199', descricao: 'Cabeça d’água, deslizamentos e incêndios florestais' },
+  { nome: 'ICMBio — Parques Nacionais', numero: '(62) 3455-1116', descricao: 'Apoio e controle de visitantes (Veadeiros / Parques)' }
 ];
 
 export function calculateHaversineKm(lat1, lon1, lat2, lon2) {

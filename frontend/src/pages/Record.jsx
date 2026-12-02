@@ -8,9 +8,7 @@ import {
   Pause,
   Play,
   Route,
-  ShieldAlert,
-  Square,
-  User
+  Square
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { recordingAPI } from '../services/api';
@@ -18,6 +16,21 @@ import { GOIAS_TRAILS, calculateHaversineKm, buildGPXXml, triggerGPXDownload } f
 import './Record.css';
 
 const DEMO_ROUTE = GOIAS_TRAILS[0].rota;
+
+// Defined outside Record so React never unmounts/remounts on every GPS tick
+const RecordMapController = ({ position, zoom }) => {
+  const map = useMap();
+  useEffect(() => {
+    if (!position) return;
+    const center = map.getCenter();
+    const sameCenter =
+      Math.abs(center.lat - position[0]) < 0.0001 && Math.abs(center.lng - position[1]) < 0.0001;
+    if (!sameCenter || map.getZoom() !== zoom) {
+      map.setView(position, zoom);
+    }
+  }, [map, position, zoom]);
+  return null;
+};
 
 const Record = () => {
   const [isRecording, setIsRecording] = useState(false);
@@ -150,7 +163,7 @@ const Record = () => {
     if (timerIntervalRef.current) clearInterval(timerIntervalRef.current);
 
     const finalPoints = pathRef.current.length > 0 ? pathRef.current : [currentPosition];
-    const finalName = trackName.trim() || `${activityType} em Goiás (${new Date().toLocaleDateString('pt-BR')})`;
+    const finalName = trackName.trim() || `${activityType} Trilhas Brasil (${new Date().toLocaleDateString('pt-BR')})`;
     const payload = {
       nome: finalName,
       atividade: activityType,
@@ -178,32 +191,24 @@ const Record = () => {
     setTrackName('');
   };
 
-  const MapController = () => {
-    const map = useMap();
-    useEffect(() => {
-      if (currentPosition) {
-        map.setView(currentPosition, mapZoom);
-      }
-    }, [currentPosition, mapZoom]);
-    return null;
-  };
-
   return (
     <div className="record-page">
       {isRecording && !isPaused && (
         <div className="live-tracking-badge">
           <div className="live-dot"></div>
-          {isDemoSim ? 'Simulação Cerrado ao Vivo' : 'Monitoramento GPS ao Vivo'}
+          {isDemoSim ? 'Simulação de Trilha ao Vivo' : 'Monitoramento GPS ao Vivo'}
         </div>
       )}
 
       <div className="record-map-container">
         <MapContainer center={currentPosition} zoom={mapZoom} style={{ height: '100%', width: '100%' }} zoomControl={false}>
           <TileLayer
-            url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-            attribution="&copy; OpenStreetMap contributors"
+            url="https://mt{s}.google.com/vt/lyrs=y&x={x}&y={y}&z={z}"
+            subdomains={['0', '1', '2', '3']}
+            attribution="&copy; Google Maps Satellite"
+            maxZoom={18}
           />
-          <MapController />
+          <RecordMapController position={currentPosition} zoom={mapZoom} />
           {path.length > 1 && <Polyline positions={path} color="#d97706" weight={5} opacity={0.9} />}
           {currentPosition && (
             <CircleMarker center={currentPosition} radius={9} color="#065f46" fillColor="#10b981" fillOpacity={1}>
@@ -280,13 +285,22 @@ const Record = () => {
                 style={{ borderRadius: '999px', padding: '0.75rem 1.25rem', fontWeight: 700 }}
                 onClick={startDemoSimulation}
               >
-                <Route size={16} /> Simular Demo (Cerrado)
+                <Route size={16} /> Simular Demo
               </button>
             </div>
             {lastSaved && (
               <div
                 className="card"
-                style={{ padding: '0.75rem 1rem', display: 'flex', alignItems: 'center', gap: '0.75rem', marginTop: '0.25rem' }}
+                style={{
+                  padding: '0.75rem 1rem',
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                  gap: '0.6rem',
+                  marginTop: '0.25rem',
+                  maxWidth: '92vw'
+                }}
               >
                 <span>
                   Salvo: <strong>{lastSaved.nome}</strong> ({lastSaved.estatisticas?.distancia_total} km)
@@ -341,27 +355,6 @@ const Record = () => {
           </div>
         </div>
       )}
-
-      <div className="bottom-nav-record">
-        <Link to="/explorar" className="nav-item">
-          <Compass size={20} />
-          <span>Explorar</span>
-        </Link>
-        <div className="nav-item active">
-          <div className="record-btn-nav-active">
-            <div className="record-dot-active"></div>
-          </div>
-          <span>Gravar trilha</span>
-        </div>
-        <Link to="/perfil" className="nav-item">
-          <User size={20} />
-          <span>Perfil</span>
-        </Link>
-        <Link to="/emergencia" className="nav-item">
-          <ShieldAlert size={20} />
-          <span>SOS</span>
-        </Link>
-      </div>
     </div>
   );
 };

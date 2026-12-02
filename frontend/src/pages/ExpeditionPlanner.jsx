@@ -32,6 +32,7 @@ import './ExpeditionPlanner.css';
 const PLANNER_REGIONS = [
   {
     id: 'corumba_piri',
+    exploreRegionId: 'corumba',
     label: 'Salto Corumbá & Pirenópolis (GO)',
     stayRegIds: ['corumba', 'pireneus'],
     matchFn: (t) => {
@@ -42,6 +43,7 @@ const PLANNER_REGIONS = [
   },
   {
     id: 'veadeiros',
+    exploreRegionId: 'veadeiros',
     label: 'Chapada dos Veadeiros (GO)',
     stayRegIds: ['veadeiros'],
     matchFn: (t) => {
@@ -49,80 +51,98 @@ const PLANNER_REGIONS = [
       const m = (t.localizacao?.municipio || '').toLowerCase();
       return r.includes('veadeiros') || m.includes('alto paraíso') || m.includes('cavalcante') || m.includes('colinas');
     },
-    priorityIds: ['trilha-dos-saltos', 'vale-da-lua', 'santa-barbara-kalunga', 'cataratas-dos-couros', 'pico-pouso-alto-1691m', 'cachoeira-do-abismo-sao-jorge']
+    priorityIds: ['trilha-dos-saltos', 'vale-da-lua', 'santa-barbara-kalunga', 'cachoeira-dos-couros', 'pico-pouso-alto-1691m', 'cachoeira-do-abismo-sao-jorge']
   },
   {
     id: 'diamantina',
+    exploreRegionId: 'diamantina',
     label: 'Chapada Diamantina (BA)',
     stayRegIds: ['diamantina'],
     matchFn: (t) => t.localizacao?.estado === 'BA',
-    priorityIds: ['morro-pai-inacio-ba', 'cachoeira-da-fumaca-ba', 'travessia-vale-do-pati-ba', 'cachoeira-do-buracao-ibicoara-ba', 'poco-encantado-itaete-ba']
+    priorityIds: ['morro-pai-inacio-ba', 'cachoeira-da-fumaca-ba', 'cachoeira-do-mosquito-lencois-ba', 'travessia-vale-do-pati-ba', 'cachoeira-do-buracao-ibicoara-ba', 'poco-encantado-itaete-ba']
   },
   {
     id: 'canastra',
-    label: 'Serra da Canastra & Capitólio (MG)',
+    exploreRegionId: 'canastra',
+    label: 'Serra da Canastra, Ibitipoca & Capitólio (MG)',
     stayRegIds: ['canastra'],
     matchFn: (t) => t.localizacao?.estado === 'MG',
-    priorityIds: ['cachoeira-casca-danta-mg', 'canions-capitolio-trilha-sol-mg', 'cachoeira-do-tabuleiro-mg', 'serra-do-cipo-cachoeira-grande-mg', 'travessia-serra-fina-pedra-da-mina-mg']
+    priorityIds: ['cachoeira-casca-danta-mg', 'janela-do-ceu-ibitipoca-mg', 'canions-capitolio-trilha-sol-mg', 'cachoeira-do-tabuleiro-mg', 'pedra-redonda-monte-verde-mg', 'serra-do-cipo-cachoeira-grande-mg']
   },
   {
     id: 'rj_serra',
-    label: 'Rio, Serra dos Órgãos & Ilha Grande (RJ)',
+    exploreRegionId: 'rj_serra',
+    label: 'Rio, Serra dos Órgãos, Paraty & Mauá (RJ)',
     stayRegIds: ['rj_serra'],
     matchFn: (t) => t.localizacao?.estado === 'RJ',
-    priorityIds: ['pedra-da-gavea-rj', 'travessia-petropolis-teresopolis-rj', 'trilha-lopes-mendes-ilha-grande-rj', 'pico-agulhas-negras-itatiaia-rj']
+    priorityIds: ['pedra-da-gavea-rj', 'morro-dois-irmaos-vidigal-rj', 'cachoeira-escorrega-visconde-maua-rj', 'travessia-petropolis-teresopolis-rj', 'trilha-lopes-mendes-ilha-grande-rj', 'trilha-caixa-daco-trindade-paraty-rj']
   },
   {
     id: 'mantiqueira',
-    label: 'Mantiqueira & Caparaó (SP / ES / MG)',
-    stayRegIds: ['mantiqueira'],
+    exploreRegionId: 'mantiqueira',
+    label: 'Mantiqueira, Brotas, Ilhabela & Caparaó (SP / ES)',
+    stayRegIds: ['mantiqueira', 'rj_serra'],
     matchFn: (t) => ['SP', 'ES'].includes(t.localizacao?.estado),
-    priorityIds: ['pico-da-bandeira-caparao-es-mg', 'pedra-do-bau-sao-bento-sp', 'trilha-pedra-azul-piscinas-es', 'petar-caverna-do-diabo-sp', 'trilha-7-praias-ubatuba-sp']
+    priorityIds: ['pico-da-bandeira-caparao-es-mg', 'pedra-do-bau-sao-bento-sp', 'cachoeira-da-fumaca-alegre-es', 'cachoeira-do-gato-castelhanos-ilhabela-sp', 'circuito-cachoeiras-brotas-sp', 'trilha-pedra-azul-piscinas-es']
   },
   {
     id: 'sul_canions',
-    label: 'Cânions do Sul & Urubici (RS / SC)',
+    exploreRegionId: 'sul_canions',
+    label: 'Cânions do Sul, Canela & Urubici (RS / SC)',
     stayRegIds: ['sul_canions'],
     matchFn: (t) => ['RS', 'SC'].includes(t.localizacao?.estado),
-    priorityIds: ['canion-itaimbezinho-cambara-rs', 'canion-fortaleza-pedra-segredo-rs', 'morro-da-igreja-pedra-furada-sc', 'trilha-rio-do-boi-canion-sc', 'lagoinha-do-leste-morro-coroa-sc']
+    priorityIds: ['canion-itaimbezinho-cambara-rs', 'cascata-do-caracol-canela-rs', 'serra-do-rio-do-rastro-canion-ronda-sc', 'canion-fortaleza-pedra-segredo-rs', 'morro-da-igreja-pedra-furada-sc', 'cascata-do-avencal-urubici-sc']
   },
   {
     id: 'iguacu',
-    label: 'Cataratas do Iguaçu & Serra do Mar (PR)',
+    exploreRegionId: 'iguacu',
+    label: 'Cataratas do Iguaçu, Prudentópolis & Ilha do Mel (PR)',
     stayRegIds: ['iguacu'],
     matchFn: (t) => t.localizacao?.estado === 'PR',
-    priorityIds: ['cataratas-do-iguacu-trilha-pr', 'pico-parana-1877m-pr', 'conjunto-marumbi-morretes-pr', 'parque-vila-velha-arenitos-pr']
+    priorityIds: ['cataratas-do-iguacu-trilha-pr', 'salto-sao-francisco-196m-prudentopolis-pr', 'ilha-do-mel-farol-encantadas-pr', 'pico-parana-1877m-pr', 'buraco-do-padre-ponta-grossa-pr', 'canion-guartela-tibagi-pr']
   },
   {
     id: 'jalapao',
-    label: 'Jalapão & Lençóis Maranhenses (TO / MA)',
+    exploreRegionId: 'jalapao',
+    label: 'Jalapão, Taquaruçu & Lençóis Maranhenses (TO / MA)',
     stayRegIds: ['jalapao'],
     matchFn: (t) => ['TO', 'MA'].includes(t.localizacao?.estado),
-    priorityIds: ['jalapao-fervedouros-dunas-to', 'lencois-maranhenses-travessia-ma', 'chapada-das-mesas-pedra-caida-ma']
+    priorityIds: ['jalapao-fervedouros-dunas-to', 'cachoeira-roncadeira-taquarucu-to', 'lencois-maranhenses-travessia-ma', 'chapada-das-mesas-pedra-caida-ma']
+  },
+  {
+    id: 'nordeste',
+    exploreRegionId: 'lencois',
+    label: 'Nordeste: Noronha, Jeri, Bonito & Xingó (PE/CE/PI/RN/PB/AL/SE)',
+    stayRegIds: ['lencois'],
+    matchFn: (t) => ['PE', 'CE', 'PI', 'RN', 'PB', 'AL', 'SE'].includes(t.localizacao?.estado),
+    priorityIds: ['trilha-baia-sancho-atalaia-pe', 'pedra-furada-jericoacoara-ce', 'cachoeira-veu-da-noiva-bonito-pe', 'canion-do-xingo-talhado-se', 'parque-nacional-sete-cidades-pi', 'trilha-visgueiro-piscinas-maragogi-al']
   },
   {
     id: 'pantanal',
-    label: 'Bonito & Chapada dos Guimarães (MS / MT)',
+    exploreRegionId: 'pantanal',
+    label: 'Bonito, Nobres & Chapada dos Guimarães (MS / MT)',
     stayRegIds: ['pantanal'],
     matchFn: (t) => ['MS', 'MT'].includes(t.localizacao?.estado),
-    priorityIds: ['gruta-lago-azul-bonito-ms', 'boca-da-onca-bodoquena-ms', 'veu-de-noiva-chapada-guimaraes-mt']
+    priorityIds: ['gruta-lago-azul-bonito-ms', 'lagoa-das-araras-aquario-nobres-mt', 'boca-da-onca-bodoquena-ms', 'veu-de-noiva-chapada-guimaraes-mt', 'estrada-parque-pantanal-corumba-ms']
   },
   {
     id: 'amazonia',
-    label: 'Amazônia & Monte Roraima (AM / RR / PA)',
+    exploreRegionId: 'amazonia',
+    label: 'Amazônia, Tepequém & Monte Roraima (AM / RR / PA)',
     stayRegIds: ['amazonia'],
     matchFn: (t) => ['AM', 'RR', 'PA', 'AP', 'AC', 'RO'].includes(t.localizacao?.estado),
-    priorityIds: ['monte-roraima-tepui-rr', 'cachoeira-iracema-presidente-figueiredo-am', 'alter-do-chao-morro-piraoca-pa', 'pico-da-neblina-am']
+    priorityIds: ['monte-roraima-tepui-rr', 'serra-do-tepequem-cachoeira-paiva-rr', 'cachoeira-iracema-presidente-figueiredo-am', 'parque-nacional-anavilhanas-am', 'alter-do-chao-morro-piraoca-pa', 'pico-da-neblina-am']
   },
   {
     id: 'itiquira',
+    exploreRegionId: 'itiquira',
     label: 'Formosa, Itiquira & Terra Ronca (GO)',
     stayRegIds: ['itiquira', 'terraronca'],
     matchFn: (t) => {
       const m = (t.localizacao?.municipio || '').toLowerCase();
       return m.includes('formosa') || m.includes('são domingos') || m.includes('mambaí');
     },
-    priorityIds: ['salto-do-itiquira', 'gruta-terra-ronca-i-ii', 'cachoeira-do-funil-mambai', 'buraco-das-araras-formosa']
+    priorityIds: ['salto-do-itiquira', 'gruta-terra-ronca-i-ii', 'mambai-cachoeira-funil', 'buraco-das-araras-formosa']
   }
 ];
 
@@ -412,7 +432,7 @@ const ExpeditionPlanner = () => {
               <MapPin size={15} /> {activeRegion.label}
             </span>
             <Link
-              to={`/explorar?regiao=${regionId === 'corumba_piri' ? 'corumba' : regionId}`}
+              to={`/explorar?regiao=${activeRegion.exploreRegionId || 'todos'}`}
               className="itinerary-3d-link"
             >
               <Globe size={14} /> Ver região no Google Earth 3D
@@ -434,7 +454,7 @@ const ExpeditionPlanner = () => {
                     <div className="itinerary-trail-meta">
                       <strong>{trail.nome}</strong>
                       <span>
-                        <MapPin size={12} /> {trail.localizacao.municipio}
+                        <MapPin size={12} /> {trail.localizacao.municipio}, {trail.localizacao.estado || 'GO'}
                       </span>
                       <div className="itinerary-mini-stats">
                         <span>{trail.extensao_km} km</span>
@@ -492,7 +512,7 @@ const ExpeditionPlanner = () => {
             <h2>
               <Timer size={20} /> Calculadora de Trilha &amp; Hidratação
             </h2>
-            <p className="planner-sub">Regra de Naismith adaptada para o relevo e clima seco do Cerrado goiano</p>
+            <p className="planner-sub">Regra de Naismith adaptada para o relevo e clima das trilhas brasileiras</p>
 
             <div className="form-group">
               <label className="form-label">Escolha a Trilha ou Cachoeira ({GOIAS_TRAILS.length} no Brasil)</label>
@@ -521,9 +541,9 @@ const ExpeditionPlanner = () => {
               <div className="form-group">
                 <label className="form-label">Clima / Época</label>
                 <select className="form-select" value={calcTemp} onChange={(e) => setCalcTemp(e.target.value)}>
-                  <option value="ameno">Ameno / Manhã (~20°C)</option>
-                  <option value="quente">Cerrado Quente (~29°C)</option>
-                  <option value="seca">Seca Forte Ago-Set (&gt;33°C)</option>
+                  <option value="ameno">Ameno / Serra (~20°C)</option>
+                  <option value="quente">Sol / Quente (~29°C)</option>
+                  <option value="seca">Calor Forte / Seca (&gt;33°C)</option>
                 </select>
               </div>
             </div>

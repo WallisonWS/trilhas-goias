@@ -45,12 +45,12 @@ const CATEGORY_CHIPS = [
 
 const TrailCatalog = () => {
   const [searchParams] = useSearchParams();
+  const [allCuratedTrails, setAllCuratedTrails] = useState([]);
   const [trails, setTrails] = useState([]);
-  const [totalCuratedCount, setTotalCuratedCount] = useState(183);
+  const [totalCuratedCount, setTotalCuratedCount] = useState(250);
   const [liveTrails, setLiveTrails] = useState([]);
   const [compareIds, setCompareIds] = useState([]);
   const [showCompareModal, setShowCompareModal] = useState(false);
-  const [curatedMunicipalities, setCuratedMunicipalities] = useState([]);
   const [ibgeMunicipalities, setIbgeMunicipalities] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchingLive, setSearchingLive] = useState(false);
@@ -73,11 +73,8 @@ const TrailCatalog = () => {
       .getAll()
       .then((res) => {
         const all = res.data?.data || [];
+        setAllCuratedTrails(all);
         if (all.length > 0) setTotalCuratedCount(all.length);
-        const uniq = Array.from(new Set(all.map((t) => t.localizacao?.municipio).filter(Boolean))).sort((a, b) =>
-          a.localeCompare(b, 'pt-BR')
-        );
-        setCuratedMunicipalities(uniq);
       })
       .catch(() => {});
 
@@ -86,6 +83,16 @@ const TrailCatalog = () => {
       .then((loc) => setUserPos(loc))
       .catch(() => {});
   }, []);
+
+  // Dynamically filter municipalities based on selected UF (fixes state/city mismatch bug!)
+  const curatedMunicipalities = Array.from(
+    new Set(
+      allCuratedTrails
+        .filter((t) => !filters.estado || (t.localizacao?.estado || 'GO') === filters.estado)
+        .map((t) => t.localizacao?.municipio)
+        .filter(Boolean)
+    )
+  ).sort((a, b) => a.localeCompare(b, 'pt-BR'));
 
   useEffect(() => {
     setVisibleCount(PAGE_SIZE);
@@ -133,10 +140,12 @@ const TrailCatalog = () => {
   };
 
   const handleFilterChange = (e) => {
-    setFilters({
-      ...filters,
-      [e.target.name]: e.target.value
-    });
+    const { name, value } = e.target;
+    setFilters((prev) => ({
+      ...prev,
+      [name]: value,
+      ...(name === 'estado' ? { municipio: '' } : {})
+    }));
   };
 
   const handleSortByGPS = async () => {
@@ -315,7 +324,13 @@ const TrailCatalog = () => {
               >
                 <option value="">Todos os municípios</option>
                 {curatedMunicipalities.length > 0 && (
-                  <optgroup label="Municípios com Trilhas Curadas">
+                  <optgroup
+                    label={
+                      filters.estado
+                        ? `Cidades com Trilhas em ${filters.estado}`
+                        : 'Cidades com Trilhas Curadas (Brasil)'
+                    }
+                  >
                     {curatedMunicipalities.map((m) => (
                       <option key={`cur-${m}`} value={m}>
                         {m}
@@ -323,7 +338,7 @@ const TrailCatalog = () => {
                     ))}
                   </optgroup>
                 )}
-                {ibgeMunicipalities.length > 0 && (
+                {(!filters.estado || filters.estado === 'GO') && ibgeMunicipalities.length > 0 && (
                   <optgroup label={`Todos os ${ibgeMunicipalities.length} Municípios de Goiás (IBGE)`}>
                     {ibgeMunicipalities.map((m) => (
                       <option key={`ibge-${m}`} value={m}>
@@ -549,7 +564,7 @@ const TrailCatalog = () => {
                           className="compare-thumb"
                         />
                         <strong>{t.nome}</strong>
-                        <small>{t.localizacao?.municipio}, GO</small>
+                        <small>{t.localizacao?.municipio}, {t.localizacao?.estado || 'GO'}</small>
                       </th>
                     ))}
                   </tr>

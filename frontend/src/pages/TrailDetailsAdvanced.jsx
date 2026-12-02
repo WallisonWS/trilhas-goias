@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useParams, useSearchParams, Link } from 'react-router-dom';
 import { MapContainer, TileLayer, Polyline, Marker, Popup } from 'react-leaflet';
 import { LineChart, Line, AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { motion } from 'framer-motion';
@@ -65,11 +65,12 @@ import './TrailDetailsAdvanced.css';
 
 const TrailDetailsAdvanced = () => {
   const { id } = useParams();
+  const [searchParams] = useSearchParams();
   const { isAuthenticated, loginAsDemo } = useAuth();
   const [trail, setTrail] = useState(null);
   const [reviews, setReviews] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState('overview');
+  const [activeTab, setActiveTab] = useState(() => searchParams.get('tab') || 'overview');
   const [isFavorite, setIsFavorite] = useState(false);
   const [isCompleted, setIsCompleted] = useState(false);
   const [osmStays, setOsmStays] = useState([]);
@@ -97,6 +98,12 @@ const TrailDetailsAdvanced = () => {
   const [copiedLink, setCopiedLink] = useState(false);
 
   useEffect(() => {
+    const tabParam = searchParams.get('tab');
+    if (tabParam && ['overview', 'map', 'elevation', 'photos', 'stays', 'reviews'].includes(tabParam)) {
+      setActiveTab(tabParam);
+    } else {
+      setActiveTab('overview');
+    }
     loadTrailData();
     try {
       const favs = JSON.parse(localStorage.getItem('tg_favorites') || '[]');
@@ -280,9 +287,17 @@ const TrailDetailsAdvanced = () => {
 
   const similarTrails = GOIAS_TRAILS.filter((t) => t._id !== trail._id)
     .sort((a, b) => {
-      const sameMunA = a.localizacao.municipio === trail.localizacao.municipio ? 1 : 0;
-      const sameMunB = b.localizacao.municipio === trail.localizacao.municipio ? 1 : 0;
-      return sameMunB - sameMunA;
+      const sameMunA = a.localizacao?.municipio === trail.localizacao?.municipio ? 2 : 0;
+      const sameMunB = b.localizacao?.municipio === trail.localizacao?.municipio ? 2 : 0;
+      const sameUfA = (a.localizacao?.estado || 'GO') === (trail.localizacao?.estado || 'GO') ? 1 : 0;
+      const sameUfB = (b.localizacao?.estado || 'GO') === (trail.localizacao?.estado || 'GO') ? 1 : 0;
+      const scoreDiff = sameMunB + sameUfB - (sameMunA + sameUfA);
+      if (scoreDiff !== 0) return scoreDiff;
+      const ca = a.localizacao?.coordenadas?.coordinates;
+      const cb = b.localizacao?.coordenadas?.coordinates;
+      const da = ca ? Math.hypot(ca[1] - lat, ca[0] - lng) : 999;
+      const db = cb ? Math.hypot(cb[1] - lat, cb[0] - lng) : 999;
+      return da - db;
     })
     .slice(0, 3);
 
@@ -743,7 +758,7 @@ const TrailDetailsAdvanced = () => {
                             <Popup>
                               <strong>{trail.nome}</strong>
                               <br />
-                              {trail.localizacao.municipio}, GO
+                              {trail.localizacao.municipio}, {trail.localizacao.estado || 'GO'}
                             </Popup>
                           </Marker>
                         </MapContainer>
@@ -860,13 +875,13 @@ const TrailDetailsAdvanced = () => {
                       </div>
                       <div className="photo-item">
                         <img src={satWideUrl} alt={`${trail.nome} - Satélite regional`} />
-                        <div className="photo-caption-bar">Satélite Regional — {trail.localizacao.municipio}, GO</div>
+                        <div className="photo-caption-bar">Satélite Regional — {trail.localizacao.municipio}, {trail.localizacao.estado || 'GO'}</div>
                       </div>
                     </div>
 
                     <div className="photos-header">
                       <h2>
-                        <Camera size={20} /> Fotos Reais de Goiás &amp; Wikimedia Commons
+                        <Camera size={20} /> Fotos Reais do Brasil &amp; Wikimedia Commons
                       </h2>
                     </div>
 

@@ -110,8 +110,8 @@ const Forum = () => {
               <div className="chat-info card">
                 <h3>Sobre o Chat</h3>
                 <ul>
-                  <li>Converse com outros trilheiros de Goiás</li>
-                  <li>Compartilhe condições recentes da trilha</li>
+                  <li>Converse com trilheiros de todos os 27 estados do Brasil</li>
+                  <li>Compartilhe condições recentes da trilha e cachoeiras</li>
                   <li>Combine caronas e grupos guiados</li>
                   <li>Tire dúvidas sobre acessos e parques</li>
                   <li>Respeite todos os participantes</li>
@@ -175,10 +175,10 @@ const Forum = () => {
                       value={newPost.trilha_id}
                       onChange={(e) => setNewPost({ ...newPost, trilha_id: e.target.value })}
                     >
-                      <option value="">Geral / Todo estado de Goiás</option>
+                      <option value="">Geral / Todo o Brasil</option>
                       {trails.map((t) => (
                         <option key={t._id} value={t._id}>
-                          {t.nome} ({t.localizacao?.municipio})
+                          {t.nome} ({t.localizacao?.municipio}/{t.localizacao?.estado || 'GO'})
                         </option>
                       ))}
                     </select>

@@ -990,6 +990,7 @@
 .trail-tabs {
   overflow-x: auto;
   scrollbar-width: none;
+  gap: 0.15rem;
 }
 
 .trail-tabs::-webkit-scrollbar {
@@ -997,8 +998,12 @@
 }
 
 .trail-tabs .tab {
-  padding: 0.72rem 0.88rem;
-  font-size: 0.88rem;
+  padding: 0.68rem 0.72rem;
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+.quick-stat strong {
   white-space: nowrap;
 }
 

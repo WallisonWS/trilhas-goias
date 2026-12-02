@@ -14,7 +14,7 @@ Plataforma web e mobile-first para explorar **trilhas, cachoeiras, parques nacio
 - **Super Imersivo para Celular:** dock flutuante nativo (`MobileBottomNav`), bottom-sheet expansível no mapa 3D, carrosséis touch-snap horizontais, `100dvh` + `safe-area-inset` e controles compactos por ícones.
 - **Hospedagens Perto de Cada Cachoeira + Parceiros:** pousadas, chalés, hotéis fazenda e eco-campings curados por destino + descoberta ao vivo via **OpenStreetMap Overpass** em um raio de 20 km + fluxo **"Anuncie sua Hospedagem"** para atrair negócios locais.
 - **Planejador de Expedição (`/planejar`):** gerador de roteiros multi-dia pelo Brasil, calculadora de tempo/água/calorias (**Regra de Naismith**) e checklist de mochila salvo automaticamente.
-- **Catálogo Nacional (`/trilhas`) & Passaporte (`/perfil`):** **183+ trilhas curadas nos 27 estados** com fotos reais verificadas, comparador lado a lado (até 3 trilhas), busca OSM ao vivo nos **5.570 municípios do Brasil**, check-in no **Passaporte Trilhas Brasil**, gravador GPS `.gpx` e Central **SOS**.
+- **Catálogo Nacional (`/trilhas`) & Passaporte (`/perfil`):** **228+ trilhas curadas nos 27 estados** com fotos reais verificadas, comparador lado a lado (até 3 trilhas), busca OSM ao vivo nos **5.570 municípios do Brasil**, check-in no **Passaporte Trilhas Brasil**, gravador GPS `.gpx` e Central **SOS**.
 
 ---
 

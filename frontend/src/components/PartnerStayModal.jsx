@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { BadgeCheck, BedDouble, CheckCircle2, MapPin, Megaphone, Send, X } from 'lucide-react';
 import './PartnerStayModal.css';
 
@@ -15,6 +15,18 @@ const PartnerStayModal = ({ isOpen, onClose, defaultTrailName = '', defaultCity 
     descricao: ''
   });
   const [submitted, setSubmitted] = useState(false);
+
+  // Sync trail/city defaults whenever modal opens for a different waterfall
+  useEffect(() => {
+    if (isOpen) {
+      setSubmitted(false);
+      setForm((prev) => ({
+        ...prev,
+        municipio: defaultCity || prev.municipio || 'Corumbá de Goiás',
+        cachoeiraProxima: defaultTrailName || prev.cachoeiraProxima || 'Salto Corumbá'
+      }));
+    }
+  }, [isOpen, defaultTrailName, defaultCity]);
 
   if (!isOpen) return null;
 

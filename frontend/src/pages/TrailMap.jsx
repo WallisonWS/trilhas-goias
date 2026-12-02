@@ -166,7 +166,7 @@ const TrailMap = () => {
           <div>
             <h1>{trail.nome}</h1>
             <small>
-              {trail.localizacao?.municipio} • {trail.extensao_km} km • {trail.desnivel_metros}m desnível
+              {trail.localizacao?.municipio}, {trail.localizacao?.estado || 'GO'} • {trail.extensao_km} km • {trail.desnivel_metros}m desnível
               {weather ? ` • ${weather.tempC}°C (${weather.conditionPt})` : ''}
             </small>
           </div>
@@ -218,7 +218,7 @@ const TrailMap = () => {
       </div>
 
       <div className="trail-map-canvas">
-        <MapContainer center={center} zoom={14} style={{ height: '100%', width: '100%' }}>
+        <MapContainer key={trail._id} center={center} zoom={14} style={{ height: '100%', width: '100%' }}>
           <TileLayer
             key={activeLayer.id}
             url={activeLayer.url}

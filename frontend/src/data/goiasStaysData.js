@@ -72,7 +72,7 @@ export const GOIAS_STAYS = [
     tipo: 'pousada',
     municipio: 'Pirenópolis',
     regiaoId: 'pireneus',
-    trilhasProximas: ['pico-dos-pireneus', 'cachoeira-do-abade', 'santuario-vagafogo', 'cachoeira-das-araras-pirenopolis'],
+    trilhasProximas: ['pico-dos-pireneus', 'cachoeira-do-abade', 'santuario-vagafogo-pirenopolis', 'cachoeira-das-araras-pirenopolis'],
     distanciaAprox: '5–18 km das cachoeiras de Pirenópolis',
     faixaPreco: '$$',
     destaques: [
@@ -90,7 +90,7 @@ export const GOIAS_STAYS = [
     tipo: 'chale',
     municipio: 'Pirenópolis',
     regiaoId: 'pireneus',
-    trilhasProximas: ['pico-dos-pireneus', 'morro-do-cabeludo', 'cachoeira-do-abade', 'cachoeira-bonsucesso'],
+    trilhasProximas: ['pico-dos-pireneus', 'morro-do-frota-pirenopolis', 'cachoeira-do-abade', 'bonsucesso-pirenopolis'],
     distanciaAprox: '2–8 km do Parque Estadual dos Pireneus',
     faixaPreco: '$$$',
     destaques: [
@@ -107,7 +107,7 @@ export const GOIAS_STAYS = [
     tipo: 'camping',
     municipio: 'Pirenópolis',
     regiaoId: 'pireneus',
-    trilhasProximas: ['cachoeira-dragoes', 'cachoeira-usina-velha', 'cachoeira-santa-maria-piri', 'salto-corumba'],
+    trilhasProximas: ['cachoeira-dos-dragoes', 'cachoeira-usina-velha-pirenopolis', 'santa-maria-lazaro-pirenopolis', 'salto-corumba'],
     distanciaAprox: '1–6 km das trilhas',
     faixaPreco: '$',
     destaques: [
@@ -144,7 +144,7 @@ export const GOIAS_STAYS = [
     tipo: 'eco_lodge',
     municipio: 'Alto Paraíso de Goiás',
     regiaoId: 'veadeiros',
-    trilhasProximas: ['cataratas-dos-couros', 'loquinhas', 'almecegas-i-ii', 'pico-pouso-alto-1691m'],
+    trilhasProximas: ['cachoeira-dos-couros', 'circuito-loquinhas', 'cachoeira-almecegas', 'pico-pouso-alto-1691m'],
     distanciaAprox: '3–14 km das cachoeiras de Alto Paraíso',
     faixaPreco: '$$',
     destaques: [
@@ -161,7 +161,7 @@ export const GOIAS_STAYS = [
     tipo: 'pousada',
     municipio: 'Cavalcante',
     regiaoId: 'veadeiros',
-    trilhasProximas: ['santa-barbara-kalunga', 'cachoeira-capivara-kalunga', 'cachoeira-candaru', 'complexo-prata-cavalcante'],
+    trilhasProximas: ['santa-barbara-kalunga', 'cachoeira-capivara-candaru', 'complexo-rei-do-prata', 'cachoeira-ponte-de-pedra-cavalcante'],
     distanciaAprox: '2–24 km do Engenho II / Santa Bárbara',
     faixaPreco: '$$',
     destaques: [
@@ -180,7 +180,7 @@ export const GOIAS_STAYS = [
     tipo: 'chale',
     municipio: 'Formosa',
     regiaoId: 'itiquira',
-    trilhasProximas: ['salto-do-itiquira', 'cachoeira-do-indaia', 'buraco-das-araras-formosa', 'lagoa-feia-trilha-orla-formosa'],
+    trilhasProximas: ['salto-do-itiquira', 'cachoeira-indaia-formosa', 'buraco-das-araras-formosa', 'lagoa-feia-trilha-orla-formosa'],
     distanciaAprox: '3–12 km do Parque Municipal do Itiquira',
     faixaPreco: '$$',
     destaques: [
@@ -200,7 +200,7 @@ export const GOIAS_STAYS = [
     tipo: 'pousada',
     municipio: 'São Domingos',
     regiaoId: 'terraronca',
-    trilhasProximas: ['gruta-terra-ronca-i-ii', 'caverna-angelica', 'caverna-sao-mateus', 'caverna-sao-bernardo'],
+    trilhasProximas: ['gruta-terra-ronca-i-ii', 'caverna-angelica-terra-ronca', 'caverna-sao-mateus-bernardo', 'gruta-sao-bernardo-terra-ronca'],
     distanciaAprox: '4–15 km da boca da Caverna Terra Ronca',
     faixaPreco: '$',
     destaques: [
@@ -217,7 +217,7 @@ export const GOIAS_STAYS = [
     tipo: 'chale',
     municipio: 'Mambaí',
     regiaoId: 'terraronca',
-    trilhasProximas: ['cachoeira-do-funil-mambai', 'poco-azul-mambai', 'caverna-da-tarimba-mambai', 'cachoeira-da-claraboia-mambai'],
+    trilhasProximas: ['mambai-cachoeira-funil', 'canion-poco-azul-mambai', 'caverna-da-tarimba-mambai', 'cachoeira-da-claraboia-mambai'],
     distanciaAprox: '3–14 km das cavernas e do Poço Azul',
     faixaPreco: '$$',
     destaques: [
@@ -236,7 +236,7 @@ export const GOIAS_STAYS = [
     tipo: 'hotel',
     municipio: 'Caldas Novas',
     regiaoId: 'caldas',
-    trilhasProximas: ['trilha-cascatinha-pescan', 'trilha-paredao-pescan', 'serra-caldas-travessia'],
+    trilhasProximas: ['parque-serra-caldas', 'trilha-paredao-rio-quente'],
     distanciaAprox: '4–8 km da portaria do PESCAN',
     faixaPreco: '$$',
     destaques: [
@@ -255,7 +255,7 @@ export const GOIAS_STAYS = [
     tipo: 'eco_lodge',
     municipio: 'Mineiros',
     regiaoId: 'emas',
-    trilhasProximas: ['trilha-emas-jacuba', 'ponte-de-pedra-rio-verde', 'serra-das-araras-mineiros'],
+    trilhasProximas: ['parque-nacional-emas', 'cachoeira-da-usina-mineiros'],
     distanciaAprox: 'Base oficial do Parque Nacional das Emas',
     faixaPreco: '$$',
     destaques: [
@@ -272,7 +272,7 @@ export const GOIAS_STAYS = [
     tipo: 'pousada',
     municipio: 'Goiás',
     regiaoId: 'goiania',
-    trilhasProximas: ['serra-dourada-areiao', 'cachoeira-das-andorinhas-goias', 'trilha-carioca-goias'],
+    trilhasProximas: ['serra-dourada-pedra-goiana', 'cachoeira-das-andorinhas-goias'],
     distanciaAprox: '6–18 km da Serra Dourada e cachoeiras',
     faixaPreco: '$$',
     destaques: [
@@ -289,7 +289,7 @@ export const GOIAS_STAYS = [
     tipo: 'hotel',
     municipio: 'Goiânia',
     regiaoId: 'goiania',
-    trilhasProximas: ['parque-altamiro-moura-pacheco', 'serra-das-areias-aparecida', 'flona-silvania-trilha-mata'],
+    trilhasProximas: ['parque-altamiro-pacheco', 'serra-das-areias-aparecida', 'flona-silvania-trilha-mata'],
     distanciaAprox: '10–25 km dos parques metropolitanos',
     faixaPreco: '$$',
     destaques: [
@@ -491,7 +491,7 @@ export const GOIAS_STAYS = [
     municipio: 'Fernando de Noronha',
     estado: 'PE',
     regiaoId: 'lencois',
-    trilhasProximas: ['trilha-baia-sancho-atalaia-pe', 'vale-do-catimbau-trilha-torres-pe', 'parque-ubajara-gruta-ce', 'serra-da-capivara-pedra-furada-pi', 'chapadao-pipa-falesias-rn', 'lajedo-pai-mateus-cabaceiras-pb', 'canion-do-xingo-talhado-se', 'serra-da-barriga-al'],
+    trilhasProximas: ['trilha-baia-sancho-atalaia-pe', 'vale-do-catimbau-trilha-torres-pe', 'parque-ubajara-gruta-ce', 'serra-da-capivara-pedra-furada-pi', 'chapadao-pipa-falesias-rn', 'lajedo-pai-mateus-cabaceiras-pb', 'canion-do-xingo-talhado-se', 'serra-da-barriga-al', 'pedra-furada-jericoacoara-ce', 'cachoeira-veu-da-noiva-bonito-pe', 'trilha-visgueiro-piscinas-maragogi-al'],
     distanciaAprox: 'Perto dos parques, falésias e cânions do Nordeste',
     faixaPreco: '$$',
     destaques: [
@@ -501,6 +501,79 @@ export const GOIAS_STAYS = [
     ],
     googleMapsQuery: 'Pousadas Fernando de Noronha PE',
     bookingQuery: 'Fernando de Noronha'
+  },
+  {
+    id: 'stay-ibitipoca-monte-verde-mg',
+    nome: 'Chalés & Pousadas de Conceição do Ibitipoca e Monte Verde',
+    tipo: 'chale',
+    municipio: 'Lima Duarte',
+    estado: 'MG',
+    regiaoId: 'canastra',
+    trilhasProximas: ['janela-do-ceu-ibitipoca-mg', 'pedra-redonda-monte-verde-mg', 'pico-do-papagaio-aiuruoca-mg', 'santuario-do-caraca-cascatona-mg', 'sao-thome-cachoeira-veudenoiva-mg', 'pico-do-itambe-serro-mg'],
+    distanciaAprox: '1–4 km das portarias do Parque do Ibitipoca e trilhas',
+    faixaPreco: '$$',
+    destaques: [
+      'Chalés românticos com lareira e vista das serras mineiras',
+      'Café da manhã artesanal com pão de queijo na chapa',
+      'Base perfeita para o circuito da Janela do Céu e Mantiqueira'
+    ],
+    googleMapsQuery: 'Pousadas Conceição do Ibitipoca Lima Duarte MG',
+    bookingQuery: 'Conceição do Ibitipoca',
+    destaqueParceiro: 'Serra de Minas'
+  },
+  {
+    id: 'stay-serra-gaucha-canela-rs',
+    nome: 'Hotéis & Cabanas de Canela, Gramado e Prudentópolis',
+    tipo: 'chale',
+    municipio: 'Canela',
+    estado: 'RS',
+    regiaoId: 'sul_canions',
+    trilhasProximas: ['cascata-do-caracol-canela-rs', 'parque-da-ferradura-vale-caixao-rs', 'guaritas-cacapava-do-sul-rs', 'serra-do-rio-do-rastro-canion-ronda-sc', 'cascata-do-avencal-urubici-sc', 'serra-do-corvo-branco-altos-sc', 'morro-do-macaco-bombinhas-sc'],
+    distanciaAprox: '3–10 km da Cascata do Caracol e Parque da Ferradura',
+    faixaPreco: '$$$',
+    destaques: [
+      'Cabanas em meio às araucárias com hidro e lareira',
+      'Fácil deslocamento entre Canela, Urubici e Cambará do Sul',
+      'Gastronomia serrana e cafés coloniais próximos'
+    ],
+    googleMapsQuery: 'Pousadas e Cabanas Canela Parque do Caracol RS',
+    bookingQuery: 'Canela Rio Grande do Sul'
+  },
+  {
+    id: 'stay-paraty-maua-brotas-sp-rj',
+    nome: 'Pousadas de Paraty, Visconde de Mauá, Brotas e Ilhabela',
+    tipo: 'pousada',
+    municipio: 'Paraty',
+    estado: 'RJ',
+    regiaoId: 'rj_serra',
+    trilhasProximas: ['cachoeira-escorrega-visconde-maua-rj', 'trilha-caixa-daco-trindade-paraty-rj', 'trilha-pontal-atalaia-arraial-cabo-rj', 'morro-dois-irmaos-vidigal-rj', 'pico-da-tijuca-1021m-rj', 'cachoeira-do-gato-castelhanos-ilhabela-sp', 'circuito-cachoeiras-brotas-sp', 'horto-florestal-campos-jordao-sp', 'pico-dos-marins-2420m-piquete-sp'],
+    distanciaAprox: 'Acesso rápido às cachoeiras e praias selvagens RJ/SP',
+    faixaPreco: '$$',
+    destaques: [
+      'Pousadas charmosas no Centro Histórico de Paraty e Maromba',
+      'Eco-resorts e hotéis fazenda de aventura em Brotas e Ilhabela',
+      'Guias locais para travessias na Mantiqueira e Costa Verde'
+    ],
+    googleMapsQuery: 'Pousadas Visconde de Mauá e Paraty RJ',
+    bookingQuery: 'Paraty'
+  },
+  {
+    id: 'stay-prudentopolis-campos-gerais-pr',
+    nome: 'Pousadas das Cachoeiras Gigantes (Prudentópolis, Tibagi e Ilha do Mel)',
+    tipo: 'pousada',
+    municipio: 'Prudentópolis',
+    estado: 'PR',
+    regiaoId: 'iguacu',
+    trilhasProximas: ['salto-sao-francisco-196m-prudentopolis-pr', 'ilha-do-mel-farol-encantadas-pr', 'buraco-do-padre-ponta-grossa-pr', 'canion-guartela-tibagi-pr'],
+    distanciaAprox: 'Base para o Salto São Francisco (196m) e Cânion Guartelá',
+    faixaPreco: '$$',
+    destaques: [
+      'Pousadas rurais ucranianas-paranaenses próximas aos grandes saltos',
+      'Pousadas pé na areia sem carros na Ilha do Mel',
+      'Fácil acesso ao Buraco do Padre e Campos Gerais'
+    ],
+    googleMapsQuery: 'Pousadas Prudentópolis Salto São Francisco PR',
+    bookingQuery: 'Prudentópolis Paraná'
   }
 ];
 
@@ -508,7 +581,11 @@ export function getGoogleMapsStaysSearchUrl(trailOrCity, lat, lng) {
   if (Number.isFinite(lat) && Number.isFinite(lng)) {
     return `https://www.google.com/maps/search/pousadas+e+camping/@${lat.toFixed(5)},${lng.toFixed(5)},13z`;
   }
-  const q = encodeURIComponent(`Pousadas e camping perto de ${trailOrCity || 'Goiás'} GO`);
+  const raw = String(trailOrCity || 'Brasil').trim();
+  const hasStayKeyword = /pousada|hotel|chal[eé]|camping|cabana|lodge/i.test(raw);
+  const q = encodeURIComponent(
+    hasStayKeyword ? `${raw} Brasil` : `Pousadas e camping perto de ${raw} Brasil`
+  );
   return `https://www.google.com/maps/search/?api=1&query=${q}`;
 }
 

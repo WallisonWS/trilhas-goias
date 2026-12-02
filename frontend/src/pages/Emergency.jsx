@@ -146,7 +146,7 @@ const Emergency = () => {
             <AlertTriangle size={30} /> Sistema de Emergência SOS
           </h1>
           <p className="page-subtitle">
-            Compartilhe sua posição GPS exata, acione contatos de confiança e acesse telefones de resgate em Goiás
+            Compartilhe sua posição GPS exata, acione contatos de confiança e acesse telefones de resgate em todo o Brasil
           </p>
         </div>
 
@@ -244,7 +244,7 @@ const Emergency = () => {
                   >
                     {trails.map((t) => (
                       <option key={t._id} value={t._id}>
-                        {t.nome} ({t.localizacao?.municipio})
+                        {t.nome} ({t.localizacao?.municipio}/{t.localizacao?.estado || 'GO'})
                       </option>
                     ))}
                   </select>
@@ -317,7 +317,7 @@ const Emergency = () => {
           <div className="emergency-sidebar">
             <div className="card">
               <h2>
-                <Phone size={20} /> Resgate Oficial — Goiás
+                <Phone size={20} /> Resgate Oficial — Brasil
               </h2>
               <div className="official-contacts">
                 {GOIAS_EMERGENCY_CONTACTS.map((c) => (

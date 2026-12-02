@@ -1,43 +1,48 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import {
+  BedDouble,
   Check,
-  Compass,
   Crown,
   Download,
   Map as MapIcon,
-  Radio,
+  Megaphone,
   Star,
-  TrendingUp,
-  User
+  TrendingUp
 } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import PartnerStayModal from '../components/PartnerStayModal';
 import './Premium.css';
 
 const Premium = () => {
   const [selectedPlan, setSelectedPlan] = useState('annual');
   const [subNotice, setSubNotice] = useState('');
+  const [partnerModalOpen, setPartnerModalOpen] = useState(false);
 
   const features = [
     {
       icon: <MapIcon size={22} />,
-      title: 'Navegação ao ar livre',
-      description: 'Guie-se por trilhas em todo Goiás com camadas topográficas e satélite offline'
+      title: 'Navegação 3D em Todo o Brasil',
+      description: 'Guie-se por 250+ trilhas nos 27 estados com satélite HD, Hillshade 3D e camadas topográficas'
     },
     {
       icon: <Download size={22} />,
       title: 'Mapas & GPX ilimitados',
-      description: 'Baixe trilhas completas com elevação para usar sem sinal de celular'
+      description: 'Baixe trilhas completas com elevação Copernicus DEM para usar sem sinal de celular'
     },
     {
       icon: <TrendingUp size={22} />,
-      title: 'Estatísticas avançadas',
-      description: 'Análise detalhada de altimetria Copernicus DEM, velocidade e distâncias'
+      title: 'Estatísticas & Planejador',
+      description: 'Análise altimétrica, calculadora Naismith e roteiros multi-dia com checklist inteligente'
+    },
+    {
+      icon: <BedDouble size={22} />,
+      title: 'Destaque para Pousadas & Campings',
+      description: 'Donos de hospedagens podem anunciar perto de cada cachoeira com selo verificado e 0% de comissão'
     },
     {
       icon: <Star size={22} />,
-      title: 'Apoio à comunidade',
-      description: 'Ajude a manter os levantamentos e alertas de segurança em Goiás'
+      title: 'Apoio à comunidade aberta',
+      description: 'Ajude a manter os levantamentos, fotos reais e alertas de segurança em todo o Brasil'
     }
   ];
 
@@ -104,8 +109,8 @@ const Premium = () => {
           animate={{ opacity: 1 }}
           transition={{ delay: 0.3 }}
         >
-          <h2>Navegação completa em Goiás</h2>
-          <p>Todos os recursos de busca 3D, satélite e GPX já são abertos na comunidade — planos PRO apoiam o projeto</p>
+          <h2>Navegação completa pelo Brasil</h2>
+          <p>Todos os recursos de mapa 3D, satélite HD e GPX já são abertos na comunidade — planos PRO e Parceiros apoiam o projeto</p>
         </motion.div>
 
         <motion.div
@@ -185,35 +190,31 @@ const Premium = () => {
           <button
             type="button"
             className="subscribe-btn"
-            onClick={() => setSubNotice('Acesso completo ao Google Earth 3D e GPX já liberado gratuitamente!')}
+            onClick={() => setSubNotice('Acesso completo ao Brasil Earth 3D HD e GPX já liberado gratuitamente!')}
           >
             <Crown size={18} /> Apoiar Projeto / Plano PRO
           </button>
+          <button
+            type="button"
+            className="btn btn-outline"
+            style={{ width: '100%', marginTop: '0.75rem', padding: '0.85rem' }}
+            onClick={() => setPartnerModalOpen(true)}
+          >
+            <Megaphone size={17} /> Sou Pousada / Camping — Quero Anunciar
+          </button>
           {subNotice && <p className="alert alert-success" style={{ marginTop: '0.85rem' }}>{subNotice}</p>}
           <p className="terms">
-            Recursos geoespaciais abertos sem barreiras para toda a comunidade goiana.
+            Recursos geoespaciais abertos sem barreiras para toda a comunidade brasileira.
           </p>
         </motion.div>
       </div>
 
-      <div className="bottom-nav-premium">
-        <Link to="/explorar" className="nav-item">
-          <Compass size={20} />
-          <span>Explorar 3D</span>
-        </Link>
-        <Link to="/gravar" className="nav-item">
-          <Radio size={20} />
-          <span>Gravar trilha</span>
-        </Link>
-        <Link to="/perfil" className="nav-item">
-          <User size={20} />
-          <span>Perfil</span>
-        </Link>
-        <div className="nav-item active">
-          <Crown size={20} />
-          <span>PRO</span>
-        </div>
-      </div>
+      <PartnerStayModal
+        isOpen={partnerModalOpen}
+        onClose={() => setPartnerModalOpen(false)}
+        defaultTrailName="Cachoeiras e Parques do Brasil"
+        defaultCity="Corumbá de Goiás / GO"
+      />
     </div>
   );
 };

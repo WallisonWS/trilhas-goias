@@ -40,7 +40,7 @@ import CategoryIcon, { CATEGORY_LABELS, formatDifficulty } from '../components/C
 import AmbientSoundToggle from '../components/AmbientSoundToggle';
 import { trailAPI } from '../services/api';
 import { BRAZIL_PHOTOS, BRAZIL_STATES, GOIAS_TRAILS, REAL_PHOTOS, buildGPXXml, triggerGPXDownload } from '../data/goiasTrailsData';
-import { getGoogleMapsStaysSearchUrl, getStaysForTrail } from '../data/goiasStaysData';
+import { getStaysForTrail } from '../data/goiasStaysData';
 import {
   GOIAS_REGIONS,
   TERRARIUM_DEM_TILES,
@@ -440,7 +440,7 @@ const Explore = () => {
         zoom: startZoom,
         minZoom: 3.4,
         maxZoom: 17.5,
-        pitch: regHit && regHit.id !== 'todos' ? 50 : 38,
+        pitch: regHit && regHit.id !== 'todos' ? 44 : 36,
         bearing: -5,
         maxPitch: 80,
         antialias: true,
@@ -510,7 +510,7 @@ const Explore = () => {
               tiles: TERRARIUM_DEM_TILES,
               encoding: 'terrarium',
               tileSize: 256,
-              maxzoom: 14
+              maxzoom: 11
             },
             'trail-routes': {
               type: 'geojson',
@@ -712,8 +712,8 @@ const Explore = () => {
           ?.setLngLat([lng, lat])
           .setHTML(
             `<div class="earth-popup-box"><strong>${escapeHtml(trail.nome)}</strong><span>${escapeHtml(
-              trail.localizacao?.municipio || 'Goiás'
-            )}, GO • ${escapeHtml(trail.extensao_km || 0)} km</span></div>`
+              trail.localizacao?.municipio || 'Brasil'
+            )}, ${escapeHtml(trail.localizacao?.estado || 'GO')} • ${escapeHtml(trail.extensao_km || 0)} km</span></div>`
           )
           .addTo(map);
       });
@@ -986,6 +986,43 @@ const Explore = () => {
     }
   };
 
+  const handleFlyTrailRoute = (trail) => {
+    const map = mapRef.current;
+    if (!map || !trail) return;
+    const pts =
+      Array.isArray(trail.rota) && trail.rota.length > 1
+        ? trail.rota
+        : trail.localizacao?.coordenadas?.coordinates
+          ? [[trail.localizacao.coordenadas.coordinates[1], trail.localizacao.coordenadas.coordinates[0]]]
+          : [];
+    if (!pts.length) return;
+
+    setOrbiting(false);
+    setTourActive(false);
+    setStatusMsg(`Sobrevoo 3D pela rota: ${trail.nome}`);
+    const end = pts[pts.length - 1];
+    const start = pts[0];
+    map.flyTo({
+      center: [start[1], start[0]],
+      zoom: 14.2,
+      pitch: 62,
+      bearing: -30,
+      speed: 1.0,
+      essential: true
+    });
+    setTimeout(() => {
+      mapRef.current?.flyTo({
+        center: [end[1], end[0]],
+        zoom: 14.6,
+        pitch: 66,
+        bearing: 42,
+        speed: 0.45,
+        curve: 1.3,
+        essential: true
+      });
+    }, 1500);
+  };
+
   const cycleSkyMode = () => {
     const order = ['day', 'sunset', 'night'];
     const next = order[(order.indexOf(skyMode) + 1) % order.length];
@@ -1020,7 +1057,7 @@ const Explore = () => {
         </button>
       )}
 
-      {/* Mobile Floating Top Search + Swipeable Category Chips */}
+      {/* Mobile Floating Top Search + Swipeable UF & Category Chips */}
       {!cinemaMode && (
         <div className="earth-mobile-top">
           <div className="earth-mobile-search-row">
@@ -1034,6 +1071,31 @@ const Explore = () => {
                 onKeyDown={(e) => e.key === 'Enter' && handleLiveSearch()}
               />
             </div>
+            <select
+              className="earth-mobile-uf-select"
+              aria-label="Filtrar estado"
+              value={stateFilter}
+              onChange={(e) => {
+                const uf = e.target.value;
+                setStateFilter(uf);
+                if (uf) {
+                  const first = combinedTrails.find((t) => (t.localizacao?.estado || 'GO') === uf);
+                  if (first?.localizacao?.coordenadas?.coordinates) {
+                    const [lng, lat] = first.localizacao.coordenadas.coordinates;
+                    mapRef.current?.flyTo({ center: [lng, lat], zoom: 7.4, pitch: is3D ? 44 : 0, speed: 1.1 });
+                  }
+                } else {
+                  mapRef.current?.flyTo({ center: [-50.8, -15.2], zoom: 4.3, pitch: is3D ? 36 : 0, speed: 1.0 });
+                }
+              }}
+            >
+              <option value="">BR</option>
+              {BRAZIL_STATES.map((st) => (
+                <option key={`muf-${st.uf}`} value={st.uf}>
+                  {st.uf}
+                </option>
+              ))}
+            </select>
             <button type="button" className="earth-search-btn" onClick={handleLiveSearch} disabled={searchingLive}>
               {searchingLive ? '...' : 'Ir'}
             </button>
@@ -1514,14 +1576,9 @@ const Explore = () => {
                   <strong>Onde ficar: {nearestStay.nome}</strong>
                   <span>{nearestStay.distanciaAprox} • {nearestStay.faixaPreco}</span>
                 </div>
-                <a
-                  href={getGoogleMapsStaysSearchUrl(nearestStay.googleMapsQuery, selLat, selLng)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="k-stay-link"
-                >
+                <Link to={`/trilhas/${selectedTrail._id}?tab=stays`} className="k-stay-link">
                   Ver
-                </a>
+                </Link>
               </div>
             )}
 
@@ -1529,11 +1586,18 @@ const Explore = () => {
               <Link to={`/trilhas/${selectedTrail._id}`} className="k-btn primary">
                 <BookOpen size={13} /> Guia &amp; Hospedagem
               </Link>
+              <button
+                type="button"
+                className="k-btn earth"
+                onClick={() => handleFlyTrailRoute(selectedTrail)}
+              >
+                <Plane size={13} /> Voar Rota 3D
+              </button>
               {selLat != null && selLng != null && (
                 <>
                   <button
                     type="button"
-                    className="k-btn earth"
+                    className="k-btn neutral"
                     onClick={() => setShowMapsModal(true)}
                   >
                     <Satellite size={13} /> Satélite
@@ -1590,7 +1654,7 @@ const Explore = () => {
               <div>
                 <strong>{selectedTrail.nome}</strong>
                 <small className="mono">
-                  {selLat.toFixed(5)}, {selLng.toFixed(5)} • {selectedTrail.localizacao?.municipio}, GO
+                  {selLat.toFixed(5)}, {selLng.toFixed(5)} • {selectedTrail.localizacao?.municipio}, {selectedTrail.localizacao?.estado || 'GO'}
                 </small>
               </div>
               <div className="earth-modal-links">

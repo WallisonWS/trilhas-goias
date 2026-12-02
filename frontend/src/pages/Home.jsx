@@ -129,7 +129,7 @@ function renderWeatherIcon(condition = '') {
 const Home = () => {
   const navigate = useNavigate();
   const [featuredTrails, setFeaturedTrails] = useState([]);
-  const [allCount, setAllCount] = useState(183);
+  const [allCount, setAllCount] = useState(228);
   const [userPos, setUserPos] = useState(null);
   const [heroSearch, setHeroSearch] = useState('');
   const [hubWeather, setHubWeather] = useState([]);
@@ -185,7 +185,7 @@ const Home = () => {
     {
       icon: <Globe size={26} strokeWidth={1.85} />,
       title: 'Todos os 27 Estados do Brasil',
-      description: '183+ trilhas curadas + busca ao vivo via OpenStreetMap Overpass & Photon em todos os 5.570 municípios brasileiros.'
+      description: '228+ trilhas curadas + busca ao vivo via OpenStreetMap Overpass & Photon em todos os 5.570 municípios brasileiros.'
     },
     {
       icon: <BedDouble size={26} strokeWidth={1.85} />,
@@ -594,7 +594,7 @@ const Home = () => {
                 )}
                 <h3>{stay.nome}</h3>
                 <p className="stay-home-dist">
-                  <MapPin size={13} /> {stay.municipio}, GO • {stay.distanciaAprox}
+                  <MapPin size={13} /> {stay.municipio}, {stay.estado || 'GO'} • {stay.distanciaAprox}
                 </p>
                 <ul className="stay-highlights-list">
                   {stay.destaques.map((d, i) => (
@@ -603,7 +603,7 @@ const Home = () => {
                 </ul>
                 <div className="stay-home-actions">
                   <Link
-                    to={`/trilhas/${stay.trilhasProximas?.[0] || 'salto-corumba'}`}
+                    to={`/trilhas/${stay.trilhasProximas?.[0] || 'salto-corumba'}?tab=stays`}
                     className="btn btn-primary btn-sm"
                   >
                     Ver Cachoeira &amp; Estadia
