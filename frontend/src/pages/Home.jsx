@@ -53,6 +53,7 @@ import CerradoTerrain3D from '../components/CerradoTerrain3D';
 import AmbientSoundToggle from '../components/AmbientSoundToggle';
 import PartnerStayModal from '../components/PartnerStayModal';
 import BrandLogo from '../components/BrandLogo';
+import { useLanguage } from '../context/LanguageContext';
 import './Home.css';
 
 const DIVERSE_SHOWCASE_IDS = [
@@ -136,6 +137,7 @@ function renderWeatherIcon(condition = '') {
 
 const Home = () => {
   const navigate = useNavigate();
+  const { lang, t } = useLanguage();
   const [featuredTrails, setFeaturedTrails] = useState([]);
   const [allCount, setAllCount] = useState(228);
   const [userPos, setUserPos] = useState(null);
@@ -192,23 +194,23 @@ const Home = () => {
   const features = [
     {
       icon: <Satellite size={26} strokeWidth={1.85} />,
-      title: 'Satélite HD & Relevo 3D Realista',
-      description: 'Globo 3D com Google Satélite Retina HD, relevo sombreado Hillshade, exagero 1x–3x e modo Cinema no celular.'
+      title: t('home.feat1Title'),
+      description: t('home.feat1Desc')
     },
     {
       icon: <Globe size={26} strokeWidth={1.85} />,
-      title: 'Todos os 27 Estados do Brasil',
-      description: '228+ trilhas mapeadas nos 27 estados + busca aberta em tempo real em todos os 5.570 municípios brasileiros.'
+      title: t('home.feat2Title'),
+      description: t('home.feat2Desc')
     },
     {
       icon: <BedDouble size={26} strokeWidth={1.85} />,
-      title: 'Hospedagens & Planejador',
-      description: 'Pousadas, chalés e campings perto de cada cachoeira, roteiros multi-dia e calculadora Naismith.'
+      title: t('home.feat3Title'),
+      description: t('home.feat3Desc')
     },
     {
       icon: <ShieldAlert size={26} strokeWidth={1.85} />,
-      title: 'Fotos Reais, Passaporte & SOS',
-      description: 'Fotografias verificadas de cada parque, check-in no Passaporte Trilhas Brasil e painel SOS offline.'
+      title: t('home.feat4Title'),
+      description: t('home.feat4Desc')
     }
   ];
 
@@ -222,27 +224,27 @@ const Home = () => {
         <div className="container hero-content">
           {/* Interactive 3D Atmosphere & Cerrado Sound Controls */}
           <div className="hero-immersion-bar fade-in">
-            <div className="hero-lighting-pills" role="group" aria-label="Atmosfera 3D do Cerrado">
+            <div className="hero-lighting-pills" role="group" aria-label="Atmosfera 3D">
               <button
                 type="button"
                 className={`lighting-pill ${lightingMode === 'dawn' ? 'active' : ''}`}
                 onClick={() => setLightingMode('dawn')}
               >
-                <Sunrise size={14} /> <span>Amanhecer</span>
+                <Sunrise size={14} /> <span>{t('home.dawn')}</span>
               </button>
               <button
                 type="button"
                 className={`lighting-pill ${lightingMode === 'dusk' ? 'active' : ''}`}
                 onClick={() => setLightingMode('dusk')}
               >
-                <Sunset size={14} /> <span>Pôr do Sol</span>
+                <Sunset size={14} /> <span>{t('home.dusk')}</span>
               </button>
               <button
                 type="button"
                 className={`lighting-pill ${lightingMode === 'night' ? 'active' : ''}`}
                 onClick={() => setLightingMode('night')}
               >
-                <Moon size={14} /> <span>Noite</span>
+                <Moon size={14} /> <span>{t('home.night')}</span>
               </button>
             </div>
             <AmbientSoundToggle />
@@ -250,18 +252,12 @@ const Home = () => {
 
           <div className="hero-live-pill fade-in">
             <BrandLogo size={22} animated={false} />
-            <span>
-              Trilhas Brasil • {allCount}+ Trilhas &amp; Cachoeiras • 27 Estados • Relevo 3D HD
-            </span>
+            <span>{t('home.heroPill', { count: allCount })}</span>
           </div>
 
-          <h1 className="hero-title fade-in">
-            Explore Todas as Trilhas do Brasil em 3D Real
-          </h1>
+          <h1 className="hero-title fade-in">{t('home.heroTitle')}</h1>
 
-          <p className="hero-subtitle fade-in">
-            Salto Corumbá, Chapada dos Veadeiros, Chapada Diamantina, Serra da Canastra, Cânions do Sul, Cataratas do Iguaçu, Jalapão e Amazônia com gráficos 3D realistas e pousadas próximas
-          </p>
+          <p className="hero-subtitle fade-in">{t('home.heroSubtitle')}</p>
 
           {/* Instant 3D Earth Search Bar */}
           <form onSubmit={handleHeroSearch} className="hero-search-form fade-in">
@@ -269,19 +265,19 @@ const Home = () => {
               <Search size={18} />
               <input
                 type="text"
-                placeholder="Digite cachoeira, parque ou cidade (ex.: Salto Corumbá, Diamantina, Urubici, Canastra)..."
+                placeholder={t('home.searchPlaceholder')}
                 value={heroSearch}
                 onChange={(e) => setHeroSearch(e.target.value)}
               />
             </div>
             <button type="submit" className="btn btn-primary hero-search-submit">
               <Globe size={17} />
-              <span>Abrir no 3D</span>
+              <span>{t('home.openIn3d')}</span>
             </button>
           </form>
 
           <div className="hero-quick-chips fade-in">
-            <span>Atalhos 3D:</span>
+            <span>{t('home.shortcuts3d')}</span>
             <Link to="/explorar?regiao=corumba" className="hero-quick-chip highlight">
               <Sparkles size={12} /> Salto Corumbá (GO)
             </Link>
@@ -294,13 +290,13 @@ const Home = () => {
 
           <div className="hero-actions fade-in">
             <Link to="/explorar" className="btn btn-primary btn-lg">
-              <Satellite size={18} /> Explorar Brasil em 3D
+              <Satellite size={18} /> {t('home.exploreBrazil3d')}
             </Link>
             <Link to="/trilhas" className="btn btn-outline btn-lg">
-              <MapIcon size={18} /> Catálogo ({allCount} Trilhas)
+              <MapIcon size={18} /> {t('home.catalogBtn', { count: allCount })}
             </Link>
             <Link to="/planejar" className="btn btn-secondary btn-lg">
-              <Backpack size={18} /> Planejar Expedição
+              <Backpack size={18} /> {t('home.planBtn')}
             </Link>
           </div>
 
@@ -308,19 +304,19 @@ const Home = () => {
           <div className="hero-kpi-strip fade-in">
             <div className="hero-kpi-card">
               <strong className="mono">{allCount}+</strong>
-              <span>Trilhas &amp; cachoeiras no país</span>
+              <span>{t('home.kpiTrailsLabel')}</span>
             </div>
             <div className="hero-kpi-card">
-              <strong className="mono">27 UFs</strong>
-              <span>Todos os estados do Brasil</span>
+              <strong className="mono">{t('home.kpiStatesVal')}</strong>
+              <span>{t('home.kpiStatesLabel')}</span>
             </div>
             <div className="hero-kpi-card">
               <strong className="mono">3D HD</strong>
-              <span>Relevo sombreado + Tour 3D</span>
+              <span>{t('home.kpi3dLabel')}</span>
             </div>
             <div className="hero-kpi-card">
-              <strong className="mono">Hospedagens</strong>
-              <span>Pousadas &amp; campings por local</span>
+              <strong className="mono">{t('home.kpiStaysVal')}</strong>
+              <span>{t('home.kpiStaysLabel')}</span>
             </div>
           </div>
         </div>
@@ -332,9 +328,9 @@ const Home = () => {
           <div className="container">
             <div className="weather-strip-header">
               <span className="weather-strip-badge">
-                <Radio size={14} /> Clima Ao Vivo nas Regiões de Trilha (MET Norway / Open-Meteo)
+                <Radio size={14} /> {t('home.weatherStripTitle')}
               </span>
-              <span className="mobile-swipe-hint">Deslize →</span>
+              <span className="mobile-swipe-hint">{t('home.swipeHint')}</span>
             </div>
             <div className="weather-strip-grid">
               {hubWeather.map((hub) => (
@@ -379,45 +375,43 @@ const Home = () => {
                 />
               </div>
               <span className="corumba-photo-badge">
-                <Camera size={12} /> Fotos Reais Verificadas • Corumbá de Goiás
+                <Camera size={12} /> {t('home.corumbaBadge')}
               </span>
             </div>
 
             <div className="corumba-spotlight-body">
               <span className="corumba-eyebrow">
-                <Sparkles size={13} /> Destaque Especial em Goiás
+                <Sparkles size={13} /> {t('home.corumbaEyebrow')}
               </span>
-              <h2>Salto Corumbá — Circuito das 7 Quedas e Gruta</h2>
-              <p>
-                A menos de 2h de Goiânia e Brasília pela BR-414, o complexo do Rio Corumbá reúne uma queda principal monumental de 50 metros, gruta natural, poços cristalinos, tirolesa e trilhas sombreadas perfeitas para um bate-volta ou fim de semana com Pirenópolis.
-              </p>
+              <h2>{t('home.corumbaTitle')}</h2>
+              <p>{t('home.corumbaDesc')}</p>
 
               <div className="corumba-stats-row">
                 <span>
-                  <Droplets size={15} /> 7 Cachoeiras + Gruta
+                  <Droplets size={15} /> {t('home.corumbaStat1')}
                 </span>
                 <span>
-                  <Footprints size={15} /> 4.2 km (Fácil / Família)
+                  <Footprints size={15} /> {t('home.corumbaStat2')}
                 </span>
                 <span>
-                  <Mountain size={15} /> Queda de 50m • 980m alt.
+                  <Mountain size={15} /> {t('home.corumbaStat3')}
                 </span>
                 <span>
-                  <Star size={15} style={{ color: '#fbbf24', fill: '#fbbf24' }} /> 4.9 (420 avaliações)
+                  <Star size={15} style={{ color: '#fbbf24', fill: '#fbbf24' }} /> {t('home.corumbaStat4')}
                 </span>
               </div>
 
               <div className="corumba-actions">
                 <Link to="/explorar?regiao=corumba" className="btn btn-primary">
-                  <Globe size={16} /> Sobrevoar Salto Corumbá em 3D
+                  <Globe size={16} /> {t('home.corumbaFly3d')}
                 </Link>
                 <Link to="/trilhas/salto-corumba" className="btn btn-outline corumba-outline-btn">
-                  <MapPin size={16} /> Ver Guia Completo
+                  <MapPin size={16} /> {t('home.corumbaFullGuide')}
                 </Link>
               </div>
 
               <div className="corumba-nearby-links">
-                <small>Mais trilhas em Corumbá de Goiás:</small>
+                <small>{t('home.corumbaMore')}</small>
                 <div className="corumba-nearby-chips">
                   {CORUMBA_TRAIL_LINKS.map((item) => (
                     <Link key={item.id} to={`/trilhas/${item.id}`} className="corumba-mini-chip">
@@ -436,16 +430,14 @@ const Home = () => {
         <div className="container">
           <div className="section-header">
             <div>
-              <span className="section-eyebrow">Sobrevoe o Brasil no Modo 3D</span>
+              <span className="section-eyebrow">{t('home.regionsEyebrow')}</span>
               <h2 className="section-title" style={{ marginBottom: '0.35rem', textAlign: 'left' }}>
-                Grandes Destinos Naturais do Brasil
+                {t('home.regionsTitle')}
               </h2>
-              <p className="section-caption">
-                Toque em qualquer destino para posicionar a câmera 3D diretamente sobre suas chapadas, cânions e cachoeiras
-              </p>
+              <p className="section-caption">{t('home.regionsCaption')}</p>
             </div>
             <Link to="/explorar" className="view-all-link">
-              Iniciar Tour Aéreo Brasil 3D <ArrowRight size={17} />
+              {t('home.openEarth3d')} <ArrowRight size={17} />
             </Link>
           </div>
 
@@ -474,23 +466,21 @@ const Home = () => {
         <div className="container">
           <div className="section-header">
             <div>
-              <span className="section-eyebrow">Seleção com Fotos Reais</span>
+              <span className="section-eyebrow">{t('home.featuredEyebrow')}</span>
               <h2 className="section-title" style={{ marginBottom: '0.35rem', textAlign: 'left' }}>
-                Trilhas &amp; Cachoeiras Icônicas Verificadas
+                {t('home.featuredTitle')}
               </h2>
-              <p className="section-caption">
-                Fotografia real de cada atrativo combinada à captura aérea de satélite HD da coordenada exata
-              </p>
+              <p className="section-caption">{t('home.featuredCaption')}</p>
             </div>
             <Link to="/trilhas" className="view-all-link">
-              Ver todas as {allCount} trilhas <ArrowRight size={17} />
+              {t('home.viewAllTrails', { count: allCount })} <ArrowRight size={17} />
             </Link>
           </div>
 
           {loading ? (
             <div className="loading-container">
               <div className="spinner"></div>
-              <p className="loading-text">Carregando trilhas...</p>
+              <p className="loading-text">{t('home.loadingTrails')}</p>
             </div>
           ) : (
             <div className="trails-grid">
@@ -510,19 +500,19 @@ const Home = () => {
                       }}
                     >
                       {trail.foto_satelite && (
-                        <div className="trail-sat-pip" title="Vista aérea de satélite real desta coordenada">
+                        <div className="trail-sat-pip" title="Satélite HD">
                           <img src={trail.foto_satelite} alt={`Satélite ${trail.nome}`} loading="lazy" />
                           <span>SAT</span>
                         </div>
                       )}
                       <div className="trail-badges">
                         <span className={`badge badge-${getDifficultyColor(trail.dificuldade)}`}>
-                          {formatDifficulty(trail.dificuldade)}
+                          {formatDifficulty(trail.dificuldade, lang)}
                         </span>
                         <span className="badge badge-dark">
                           {trail.foto_verificada ? (
                             <>
-                              <Camera size={11} /> Foto Real
+                              <Camera size={11} /> {t('home.realPhotoTag')}
                             </>
                           ) : (
                             <>
@@ -531,7 +521,7 @@ const Home = () => {
                           )}
                         </span>
                         {distKm && (
-                          <span className="badge badge-dark">{distKm} km de você</span>
+                          <span className="badge badge-dark">{distKm} {t('home.awayFromYou')}</span>
                         )}
                       </div>
                     </div>
@@ -571,20 +561,18 @@ const Home = () => {
         <div className="container">
           <div className="section-header">
             <div>
-              <span className="section-eyebrow">Hospedagem &amp; Roteiro Completo</span>
+              <span className="section-eyebrow">{t('home.staysEyebrow')}</span>
               <h2 className="section-title" style={{ marginBottom: '0.35rem', textAlign: 'left' }}>
-                Onde Ficar Perto das Cachoeiras do Brasil
+                {t('home.staysTitle')}
               </h2>
-              <p className="section-caption">
-                Cada cachoeira e trilha já traz pousadas, chalés e campings próximos — conectando trilheiros diretamente aos negócios locais
-              </p>
+              <p className="section-caption">{t('home.staysCaption')}</p>
             </div>
             <button
               type="button"
               className="btn btn-primary"
               onClick={() => setPartnerModalOpen(true)}
             >
-              <Megaphone size={16} /> Anunciar minha Pousada / Camping
+              <Megaphone size={16} /> {t('home.advertiseStay')}
             </button>
           </div>
 
@@ -627,7 +615,7 @@ const Home = () => {
                       to={`/trilhas/${stay.trilhasProximas?.[0] || 'salto-corumba'}?tab=stays`}
                       className="btn btn-primary btn-sm"
                     >
-                      Ver Estadia
+                      {t('home.viewStay')}
                     </Link>
                     <a
                       href={getGoogleMapsStaysSearchUrl(stay.googleMapsQuery)}
@@ -652,16 +640,14 @@ const Home = () => {
             <div>
               <span className="section-eyebrow">
                 <Radio size={13} style={{ verticalAlign: 'middle', marginRight: 5 }} />
-                Ao Vivo Hoje no Brasil • Atualizado Diariamente
+                {t('home.liveEyebrow')}
               </span>
-              <h2 className="section-title">Notícias de Trilhas &amp; Alertas INMET no Fórum</h2>
-              <p className="section-subtitle">
-                Cobertura ao vivo de parques nacionais, montanhismo, clima e alertas oficiais do INMET para sua segurança
-              </p>
+              <h2 className="section-title">{t('home.liveTitle')}</h2>
+              <p className="section-subtitle">{t('home.liveCaption')}</p>
             </div>
             <div className="home-live-news-ctas">
               <Link to="/forum?tab=noticias" className="btn btn-primary btn-sm">
-                <Newspaper size={15} /> Abrir Notícias Ao Vivo
+                <Newspaper size={15} /> {t('home.openLiveForum')}
               </Link>
               <Link to="/forum?tab=parques" className="btn btn-outline btn-sm home-parks-btn">
                 <CloudSun size={15} /> Boletim 12 Polos
@@ -704,7 +690,7 @@ const Home = () => {
                   {item.summary && <p>{item.summary.slice(0, 145)}...</p>}
                   <div className="home-news-footer">
                     <a href={item.link} target="_blank" rel="noopener noreferrer" className="home-news-link">
-                      <ExternalLink size={13} /> Ler matéria
+                      <ExternalLink size={13} /> {t('home.readArticle')}
                     </a>
                     <Link to="/forum?tab=noticias" className="home-news-link forum">
                       Ver no Fórum <ArrowRight size={13} />
@@ -721,8 +707,8 @@ const Home = () => {
       <section className="features">
         <div className="container">
           <div className="features-header-center">
-            <span className="section-eyebrow">Arquitetura Aberta &amp; Mobile-First</span>
-            <h2 className="section-title">Tecnologia 3D Gratuita para Trilheiros do Brasil</h2>
+            <span className="section-eyebrow">{t('home.whyEyebrow')}</span>
+            <h2 className="section-title">{t('home.whyTitle')}</h2>
           </div>
           <div className="features-grid">
             {features.map((feature, index) => (
@@ -740,22 +726,20 @@ const Home = () => {
       <section className="cta-section">
         <div className="container">
           <div className="cta-content">
-            <h2 className="cta-title">Pronto para sua próxima expedição pelo Brasil?</h2>
-            <p className="cta-text">
-              Monte seu roteiro multi-dia, encontre pousadas perto das cachoeiras, compare trilhas lado a lado, grave GPX e leve o painel SOS no bolso.
-            </p>
+            <h2 className="cta-title">{t('home.ctaTitle')}</h2>
+            <p className="cta-text">{t('home.ctaText')}</p>
             <div className="cta-actions">
               <Link to="/explorar" className="btn btn-primary btn-lg">
-                <Globe size={18} /> Abrir Brasil Earth 3D
+                <Globe size={18} /> {t('home.ctaOpen3d')}
               </Link>
               <Link to="/planejar" className="btn btn-secondary btn-lg">
-                <Backpack size={18} /> Planejador de Expedição
+                <Backpack size={18} /> {t('home.ctaPlan')}
               </Link>
               <Link to="/gravar" className="btn btn-outline btn-lg cta-outline-btn">
-                <Route size={18} /> Gravar GPS / GPX
+                <Route size={18} /> {t('home.ctaRecord')}
               </Link>
               <Link to="/emergencia" className="btn btn-outline btn-lg cta-sos-btn">
-                <ShieldAlert size={18} /> Painel SOS Brasil
+                <ShieldAlert size={18} /> {t('home.ctaSos')}
               </Link>
             </div>
           </div>

@@ -3,9 +3,11 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Lock, Mail } from 'lucide-react';
 import BrandLogo from '../components/BrandLogo';
 import { useAuth } from '../context/AuthContext';
+import { useLanguage } from '../context/LanguageContext';
 import './Auth.css';
 
 const Login = () => {
+  const { t } = useLanguage();
   const [formData, setFormData] = useState({
     email: '',
     senha: ''
@@ -46,8 +48,8 @@ const Login = () => {
         <div className="auth-card card">
           <div className="auth-header">
             <BrandLogo size={72} animated className="auth-crest-logo" />
-            <h1 className="auth-title">Bem-vindo de volta!</h1>
-            <p className="auth-subtitle">Entre para continuar sua jornada pelo Brasil</p>
+            <h1 className="auth-title">{t('auth.loginTitle')}</h1>
+            <p className="auth-subtitle">{t('auth.loginSub')}</p>
           </div>
 
           {error && (
@@ -74,7 +76,7 @@ const Login = () => {
 
             <div className="form-group">
               <label className="form-label">
-                <Lock size={15} /> Senha
+                <Lock size={15} /> {t('auth.passwordLabel')}
               </label>
               <input
                 type="password"
@@ -93,7 +95,7 @@ const Login = () => {
               className="btn btn-primary btn-block"
               disabled={loading}
             >
-              {loading ? 'Entrando...' : 'Entrar'}
+              {loading ? t('auth.signingIn') : t('auth.signInBtn')}
             </button>
 
             <button
@@ -105,15 +107,15 @@ const Login = () => {
                 navigate('/perfil');
               }}
             >
-              Acesso Rápido sem Senha
+              {t('auth.quickAccess')}
             </button>
           </form>
 
           <div className="auth-footer">
             <p>
-              Não tem uma conta?{' '}
+              {t('auth.noAccount')}{' '}
               <Link to="/register" className="auth-link">
-                Cadastre-se aqui
+                {t('auth.signUpLink')}
               </Link>
             </p>
           </div>

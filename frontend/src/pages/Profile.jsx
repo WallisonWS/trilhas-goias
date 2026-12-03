@@ -19,11 +19,13 @@ import { formatDifficulty } from '../components/CategoryIcon';
 import BrandLogo from '../components/BrandLogo';
 import { BRAZIL_STATES } from '../data/goiasTrailsData';
 import { useAuth } from '../context/AuthContext';
+import { useLanguage } from '../context/LanguageContext';
 import { emergencyAPI, forumAPI, recordingAPI, trailAPI } from '../services/api';
 import './Profile.css';
 
 const Profile = () => {
   const { user, isAuthenticated, loginAsDemo, updateProfile, logout } = useAuth();
+  const { lang, t } = useLanguage();
   const [editing, setEditing] = useState(false);
   const [form, setForm] = useState({ nome: '', nivel_experiencia: 'iniciante', cidade: 'Goiânia, GO' });
   const [savedMsg, setSavedMsg] = useState('');
@@ -88,19 +90,17 @@ const Profile = () => {
         <div className="container">
           <div className="card profile-guest-card">
             <BrandLogo size={76} animated />
-            <h1>Acesse seu Perfil de Trilheiro</h1>
-            <p>
-              Salve suas trilhas favoritas pelo Brasil, importe e exporte gravações GPX e colecione carimbos nos 27 estados.
-            </p>
+            <h1>{t('profile.guestTitle')}</h1>
+            <p>{t('profile.guestDesc')}</p>
             <div className="guest-actions">
               <button type="button" className="btn btn-primary btn-lg" onClick={loginAsDemo}>
-                <User size={18} /> Acesso Rápido sem Senha
+                <User size={18} /> {t('profile.quickAccess')}
               </button>
               <Link to="/login" className="btn btn-outline btn-lg">
-                Fazer Login
+                {t('profile.loginBtn')}
               </Link>
               <Link to="/register" className="btn btn-secondary btn-lg">
-                Criar Conta
+                {t('profile.registerBtn')}
               </Link>
             </div>
           </div>
@@ -305,9 +305,9 @@ const Profile = () => {
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.8rem' }}>
               <BrandLogo size={46} animated />
               <div>
-                <h2>Passaporte Trilhas Brasil</h2>
+                <h2>{t('profile.passportTitle')}</h2>
                 <p className="passport-sub">
-                  Clique em &ldquo;Fiz esta Trilha&rdquo; em qualquer cachoeira ou parque do país para carimbar regiões e os 27 estados ({visitedStates.size}/27 UFs)
+                  {t('profile.passportSub', { count: visitedStates.size })}
                 </p>
               </div>
             </div>
@@ -329,8 +329,8 @@ const Profile = () => {
 
           <div className="passport-states-section">
             <div className="passport-states-head">
-              <h3>Mapa de Carimbos — 27 Estados do Brasil</h3>
-              <span className="mono">{visitedStates.size} / 27 UFs conquistadas</span>
+              <h3>{t('profile.statesMapTitle')}</h3>
+              <span className="mono">{t('profile.statesConquered', { count: visitedStates.size })}</span>
             </div>
             <div className="passport-uf-grid">
               {BRAZIL_STATES.map((st) => {

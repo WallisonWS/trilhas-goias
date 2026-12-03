@@ -8,6 +8,8 @@ import {
   Trees
 } from 'lucide-react';
 
+import { TRANSLATIONS } from '../i18n/translations';
+
 export const CATEGORY_LABELS = {
   '': 'Todas',
   cachoeira: 'Cachoeiras',
@@ -24,12 +26,12 @@ export const DIFFICULTY_LABELS = {
   muito_dificil: 'Muito Difícil'
 };
 
-export function formatDifficulty(difficulty) {
-  return DIFFICULTY_LABELS[difficulty] || 'Moderada';
+export function formatDifficulty(difficulty, lang = 'pt') {
+  return TRANSLATIONS[lang]?.difficulty?.[difficulty] || DIFFICULTY_LABELS[difficulty] || 'Moderada';
 }
 
-export function formatCategory(category) {
-  return CATEGORY_LABELS[category] || 'Trilha';
+export function formatCategory(category, lang = 'pt') {
+  return TRANSLATIONS[lang]?.categories?.[category] || CATEGORY_LABELS[category] || 'Trilha';
 }
 
 export function CategoryIcon({ category, size = 16, strokeWidth = 1.9, className = '' }) {

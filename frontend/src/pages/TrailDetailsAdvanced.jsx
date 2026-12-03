@@ -40,6 +40,7 @@ import PartnerStayModal from '../components/PartnerStayModal';
 import FieldSafetyCard from '../components/FieldSafetyCard';
 import { trailAPI, reviewAPI } from '../services/api';
 import { useAuth } from '../context/AuthContext';
+import { useLanguage } from '../context/LanguageContext';
 import { GOIAS_TRAILS, buildGPXXml, triggerGPXDownload } from '../data/goiasTrailsData';
 import { computeRatingBreakdown, getStayRating } from '../data/reviewsGenerator';
 import { subscribeLiveCommunityEvents } from '../services/liveFeedAPI';
@@ -71,6 +72,7 @@ const TrailDetailsAdvanced = () => {
   const { id } = useParams();
   const [searchParams] = useSearchParams();
   const { isAuthenticated, loginAsDemo } = useAuth();
+  const { lang, t } = useLanguage();
   const [trail, setTrail] = useState(null);
   const [reviews, setReviews] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -384,7 +386,7 @@ const TrailDetailsAdvanced = () => {
             transition={{ duration: 0.5 }}
           >
             <div className="trail-breadcrumb">
-              <Link to="/trilhas">Trilhas</Link> /{' '}
+              <Link to="/trilhas">{t('detail.trailsCrumb')}</Link> /{' '}
               <Link to={`/trilhas?municipio=${encodeURIComponent(trail.localizacao.municipio)}`}>
                 {trail.localizacao.municipio}
               </Link>{' '}
@@ -399,16 +401,16 @@ const TrailDetailsAdvanced = () => {
               </span>
               <span className="trail-type">{trail.tipo}</span>
               <span className="trail-difficulty" style={{ backgroundColor: getDifficultyColor(trail.dificuldade) }}>
-                {formatDifficulty(trail.dificuldade)}
+                {formatDifficulty(trail.dificuldade, lang)}
               </span>
               <span className="trail-location">
                 {trail.foto_verificada ? (
                   <>
-                    <Camera size={14} /> Foto Real do Local
+                    <Camera size={14} /> {t('detail.realPhoto')}
                   </>
                 ) : (
                   <>
-                    <Satellite size={14} /> Satélite Real HD (GPS)
+                    <Satellite size={14} /> {t('detail.satPhoto')}
                   </>
                 )}
               </span>
@@ -422,50 +424,50 @@ const TrailDetailsAdvanced = () => {
                 <Footprints size={26} />
                 <div>
                   <strong>{trail.extensao_km} km</strong>
-                  <span>Distância</span>
+                  <span>{t('detail.distance')}</span>
                 </div>
               </div>
               <div className="quick-stat">
                 <Clock size={26} />
                 <div>
                   <strong>{trail.tempo_estimado_horas}h</strong>
-                  <span>Duração</span>
+                  <span>{t('detail.duration')}</span>
                 </div>
               </div>
               <div className="quick-stat">
                 <Mountain size={26} />
                 <div>
                   <strong>{elevationStats.gain || trail.desnivel_metros}m</strong>
-                  <span>Desnível</span>
+                  <span>{t('detail.elevation')}</span>
                 </div>
               </div>
               <button
                 type="button"
                 className="quick-stat quick-stat-clickable"
                 onClick={() => setActiveTab('reviews')}
-                title="Ver todas as avaliações da comunidade"
+                title={t('detail.reviewsTitle')}
               >
                 <Star size={26} />
                 <div>
                   <strong>{ratingSummary.average.toFixed(1)}</strong>
-                  <span>{ratingSummary.totalCount} avaliações</span>
+                  <span>{ratingSummary.totalCount} {t('detail.reviewsCount')}</span>
                 </div>
               </button>
             </div>
 
             <div className="trail-actions">
               <Link to={`/trilhas/${trail._id}/mapa`} className="btn btn-primary btn-lg">
-                <Play size={16} /> Iniciar Trilha (Mapa)
+                <Play size={16} /> {t('detail.startTrail')}
               </Link>
               <button
                 type="button"
                 className={`btn btn-lg ${isCompleted ? 'btn-completed-checkin' : 'btn-outline'}`}
                 onClick={handleToggleCompleted}
               >
-                <CheckCircle2 size={16} /> {isCompleted ? 'Trilha Concluída!' : 'Fiz esta Trilha'}
+                <CheckCircle2 size={16} /> {isCompleted ? t('detail.completed') : t('detail.markDone')}
               </button>
               <button type="button" className="btn btn-outline btn-lg" onClick={handleDownloadGPX}>
-                <Download size={16} /> Baixar GPX
+                <Download size={16} /> {t('detail.downloadGpx')}
               </button>
               <a
                 href={getGoogleEarthUrl(lat, lng)}
@@ -511,12 +513,12 @@ const TrailDetailsAdvanced = () => {
               {/* Tabs with Spring Glide Indicator */}
               <div className="trail-tabs" role="tablist">
                 {[
-                  { id: 'overview', label: 'Visão Geral' },
-                  { id: 'map', label: 'Mapa & Satélite' },
-                  { id: 'elevation', label: 'Elevação Real' },
-                  { id: 'photos', label: `Fotos & Satélite (${(trail.fotos?.length || 0) + wikimediaPhotos.length})` },
-                  { id: 'stays', label: `Hospedagens (${recommendedStays.length + osmStays.length})` },
-                  { id: 'reviews', label: `Avaliações (${ratingSummary.totalCount})` }
+                  { id: 'overview', label: t('detail.tabOverview') },
+                  { id: 'map', label: t('detail.tabMap') },
+                  { id: 'elevation', label: t('detail.tabElevation') },
+                  { id: 'photos', label: `${t('detail.tabPhotos')} (${(trail.fotos?.length || 0) + wikimediaPhotos.length})` },
+                  { id: 'stays', label: `${t('detail.tabStays')} (${recommendedStays.length + osmStays.length})` },
+                  { id: 'reviews', label: `${t('detail.tabReviews')} (${ratingSummary.totalCount})` }
                 ].map((tabItem) => (
                   <button
                     key={tabItem.id}
@@ -541,8 +543,33 @@ const TrailDetailsAdvanced = () => {
               <div className="tab-content">
                 {activeTab === 'overview' && (
                   <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="overview-content">
+                    {lang !== 'pt' && (
+                      <div
+                        className="card"
+                        style={{
+                          background: 'linear-gradient(135deg, #ecfdf5 0%, #f0f9ff 100%)',
+                          border: '1px solid #a7f3d0',
+                          marginBottom: '1rem'
+                        }}
+                      >
+                        <h3 style={{ marginBottom: '0.35rem', color: '#065f46' }}>
+                          <Globe size={18} /> {t('detail.visitorTipTitle')}
+                        </h3>
+                        <p style={{ margin: 0, fontSize: '0.9rem', lineHeight: 1.55, color: '#1e293b' }}>
+                          {t('detail.visitorTipBody', {
+                            city: trail.localizacao?.municipio || 'Brasil',
+                            state: trail.localizacao?.estado || 'BR',
+                            biome: trail.bioma || 'Brasil',
+                            diff: formatDifficulty(trail.dificuldade, lang),
+                            km: trail.extensao_km,
+                            gain: elevationStats.gain || trail.desnivel_metros || 120,
+                            signal: t(`signal.${trail.seguranca?.nivel_sinal || 'fraco'}`)
+                          })}
+                        </p>
+                      </div>
+                    )}
                     <div className="card">
-                      <h2>Sobre a Trilha</h2>
+                      <h2>{t('detail.aboutTrail')}</h2>
                       <p className="trail-description">{trail.descricao}</p>
                     </div>
 
@@ -829,10 +856,10 @@ const TrailDetailsAdvanced = () => {
                         <Shield size={15} />
                         <span>
                           {loadingOsmPaths
-                            ? 'Buscando trilhas reais levantadas no OpenStreetMap ao redor do ponto GPS...'
+                            ? t('detail.gpsLoading')
                             : osmPaths.length > 0
-                            ? `${osmPaths.length} trilha(s) real(is) OpenStreetMap exibida(s) em verde + ponto GPS verificado (${lat.toFixed(5)}, ${lng.toFixed(5)}).`
-                            : `Segurança GPS: exibindo ponto verificado do atrativo (${lat.toFixed(5)}, ${lng.toFixed(5)}) sem traçado artificial. Siga trilhas sinalizadas ou guia local.`}
+                            ? t('detail.gpsVerified', { count: osmPaths.length, lat: lat.toFixed(5), lng: lng.toFixed(5) })
+                            : t('detail.gpsWaypointOnly', { lat: lat.toFixed(5), lng: lng.toFixed(5) })}
                         </span>
                       </div>
                     </div>

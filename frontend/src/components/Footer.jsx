@@ -11,6 +11,8 @@ import {
   ShieldAlert
 } from 'lucide-react';
 import BrandLogo from './BrandLogo';
+import LanguageSwitcher from './LanguageSwitcher';
+import { useLanguage } from '../context/LanguageContext';
 import './Footer.css';
 
 const REGION_LINKS = [
@@ -25,6 +27,8 @@ const REGION_LINKS = [
 ];
 
 const Footer = () => {
+  const { t } = useLanguage();
+
   return (
     <footer className="site-footer">
       <div className="container footer-grid">
@@ -33,20 +37,21 @@ const Footer = () => {
             <BrandLogo size={46} animated />
             <div>
               <strong>Trilhas Brasil</strong>
-              <span>Guia 3D Nacional de Ecoturismo</span>
+              <span>{t('footer.brandSub')}</span>
             </div>
           </Link>
-          <p className="footer-desc">
-            Guia independente de ecoturismo e navegação 3D para os 27 estados do Brasil: trilhas reais, cachoeiras, hospedagens próximas, altimetria de satélite e relatos da comunidade.
-          </p>
-          <div className="footer-apis-pill">
-            <Satellite size={14} />
-            <span>Mapas abertos IBGE • OpenStreetMap • Relevo 3D HD • INMET</span>
+          <p className="footer-desc">{t('footer.desc')}</p>
+          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '0.6rem' }}>
+            <div className="footer-apis-pill">
+              <Satellite size={14} />
+              <span>{t('footer.apisPill')}</span>
+            </div>
+            <LanguageSwitcher />
           </div>
         </div>
 
         <div className="footer-col">
-          <h4>Regiões no Mapa 3D</h4>
+          <h4>{t('footer.regionsTitle')}</h4>
           <ul>
             {REGION_LINKS.map((r) => (
               <li key={r.id}>
@@ -57,70 +62,68 @@ const Footer = () => {
         </div>
 
         <div className="footer-col">
-          <h4>Ferramentas</h4>
+          <h4>{t('footer.toolsTitle')}</h4>
           <ul>
             <li>
               <Link to="/explorar">
-                <Globe size={14} /> Brasil Earth 3D (Satélite HD)
+                <Globe size={14} /> {t('footer.toolEarth')}
               </Link>
             </li>
             <li>
               <Link to="/trilhas">
-                <MapIcon size={14} /> Catálogo &amp; Busca Ao Vivo
+                <MapIcon size={14} /> {t('footer.toolCatalog')}
               </Link>
             </li>
             <li>
               <Link to="/planejar">
-                <Backpack size={14} /> Planejador de Expedição
+                <Backpack size={14} /> {t('footer.toolPlanner')}
               </Link>
             </li>
             <li>
               <Link to="/gravar">
-                <Radio size={14} /> Gravador GPS &amp; GPX
+                <Radio size={14} /> {t('footer.toolRecord')}
               </Link>
             </li>
             <li>
               <Link to="/forum">
-                <MessageSquare size={14} /> Comunidade &amp; Chat
+                <MessageSquare size={14} /> {t('footer.toolForum')}
               </Link>
             </li>
             <li>
               <Link to="/emergencia">
-                <ShieldAlert size={14} /> Central SOS Trilhas
+                <ShieldAlert size={14} /> {t('footer.toolSos')}
               </Link>
             </li>
           </ul>
         </div>
 
         <div className="footer-col">
-          <h4>Resgate no Brasil</h4>
+          <h4>{t('footer.rescueTitle')}</h4>
           <div className="footer-sos-box">
             <a href="tel:193" className="footer-sos-row">
               <Phone size={14} />
-              <span>Corpo de Bombeiros</span>
+              <span>{t('footer.fireDept')}</span>
               <strong className="mono">193</strong>
             </a>
             <a href="tel:192" className="footer-sos-row">
               <Phone size={14} />
-              <span>SAMU Emergência</span>
+              <span>{t('footer.samu')}</span>
               <strong className="mono">192</strong>
             </a>
             <a href="tel:190" className="footer-sos-row">
               <Phone size={14} />
-              <span>Polícia Militar</span>
+              <span>{t('footer.police')}</span>
               <strong className="mono">190</strong>
             </a>
           </div>
-          <p className="footer-note">
-            Baixe sempre o arquivo <code>.gpx</code> antes de entrar em trechos sem sinal de celular.
-          </p>
+          <p className="footer-note">{t('footer.gpxNote')}</p>
         </div>
       </div>
 
       <div className="footer-bottom">
         <div className="container footer-bottom-inner">
-          <span>© {new Date().getFullYear()} Trilhas Brasil • Comunidade Aberta de Ecoturismo</span>
-          <span>27 Estados &amp; 5.570 Municípios do Brasil via OpenStreetMap &amp; IBGE</span>
+          <span>{t('footer.copyright', { year: new Date().getFullYear() })}</span>
+          <span>{t('footer.coverage')}</span>
         </div>
       </div>
     </footer>

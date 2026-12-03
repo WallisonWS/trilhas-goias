@@ -3,9 +3,11 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Lock, Mail, User } from 'lucide-react';
 import BrandLogo from '../components/BrandLogo';
 import { useAuth } from '../context/AuthContext';
+import { useLanguage } from '../context/LanguageContext';
 import './Auth.css';
 
 const Register = () => {
+  const { t } = useLanguage();
   const [formData, setFormData] = useState({
     nome: '',
     email: '',
@@ -70,8 +72,8 @@ const Register = () => {
         <div className="auth-card card">
           <div className="auth-header">
             <BrandLogo size={72} animated className="auth-crest-logo" />
-            <h1 className="auth-title">Junte-se a nós!</h1>
-            <p className="auth-subtitle">Crie sua conta e comece a explorar o Brasil</p>
+            <h1 className="auth-title">{t('auth.registerTitle')}</h1>
+            <p className="auth-subtitle">{t('auth.registerSub')}</p>
           </div>
 
           {error && (

@@ -15,6 +15,7 @@ import {
 import { Link } from 'react-router-dom';
 import { recordingAPI } from '../services/api';
 import { calculateHaversineKm, buildGPXXml, triggerGPXDownload } from '../data/goiasTrailsData';
+import { useLanguage } from '../context/LanguageContext';
 import './Record.css';
 
 // Sample guided GPS track (Alto Paraíso de Goiás urban road loop)
@@ -46,6 +47,7 @@ const RecordMapController = ({ position, zoom }) => {
 };
 
 const Record = () => {
+  const { t } = useLanguage();
   const [isRecording, setIsRecording] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
   const [isDemoSim, setIsDemoSim] = useState(false);
@@ -251,7 +253,7 @@ const Record = () => {
       {isRecording && !isPaused && (
         <div className="live-tracking-badge">
           <div className="live-dot"></div>
-          {isDemoSim ? 'Percurso Guiado no Mapa' : 'Monitoramento GPS ao Vivo'}
+          {isDemoSim ? t('record.guidedPreview') : t('record.liveMonitoring')}
         </div>
       )}
 
@@ -286,7 +288,7 @@ const Record = () => {
         </MapContainer>
 
         <button type="button" className="center-map-btn" onClick={getUserLocation}>
-          Centralizar mapa
+          {t('record.centerMap')}
         </button>
 
         <button type="button" className="compass-btn" onClick={getUserLocation} title="Atualizar GPS">
@@ -331,7 +333,7 @@ const Record = () => {
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.65rem' }}>
             <input
               type="text"
-              placeholder="Nome opcional da gravação..."
+              placeholder={t('record.trackNamePlaceholder')}
               value={trackName}
               onChange={(e) => setTrackName(e.target.value)}
               style={{
@@ -352,7 +354,7 @@ const Record = () => {
             />
             <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', justifyContent: 'center', maxWidth: '94vw' }}>
               <button type="button" className="start-recording-btn" onClick={startRecording}>
-                Começar GPS
+                {t('record.startGps')}
               </button>
               <button
                 type="button"
@@ -360,7 +362,7 @@ const Record = () => {
                 style={{ borderRadius: '999px', padding: '0.7rem 1.05rem', fontWeight: 700 }}
                 onClick={startDemoSimulation}
               >
-                <Route size={16} /> Testar Percurso
+                <Route size={16} /> {t('record.testTrack')}
               </button>
               <button
                 type="button"
@@ -375,7 +377,7 @@ const Record = () => {
                 }}
                 onClick={() => fileInputRef.current?.click()}
               >
-                <Upload size={15} /> Importar .GPX
+                <Upload size={15} /> {t('record.importGpx')}
               </button>
             </div>
             {importError && (
@@ -398,14 +400,14 @@ const Record = () => {
                 }}
               >
                 <span>
-                  GPX carregado: <strong>{importedGpx.name}</strong> ({importedGpx.distanceKm} km • {importedGpx.points.length} pts)
+                  {t('record.gpxLoaded')} <strong>{importedGpx.name}</strong> ({importedGpx.distanceKm} km • {importedGpx.points.length} pts)
                 </span>
                 <button
                   type="button"
                   className="btn btn-outline btn-sm"
                   onClick={() => setImportedGpx(null)}
                 >
-                  <X size={13} /> Limpar
+                  <X size={13} /> {t('record.clear')}
                 </button>
               </div>
             )}

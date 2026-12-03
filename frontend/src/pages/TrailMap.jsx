@@ -17,6 +17,7 @@ import {
   Square
 } from 'lucide-react';
 import { trailAPI } from '../services/api';
+import { useLanguage } from '../context/LanguageContext';
 import {
   GOIAS_TRAILS,
   buildGPXXml,
@@ -38,6 +39,7 @@ const LAYER_ORDER = ['google_hybrid', 'esri_sat', 'topo', 'osm'];
 
 const TrailMap = () => {
   const { id } = useParams();
+  const { t } = useLanguage();
   const [trail, setTrail] = useState(null);
   const [loading, setLoading] = useState(true);
   const [mapLayer, setMapLayer] = useState('google_hybrid');
@@ -220,12 +222,12 @@ const TrailMap = () => {
       <div className="trail-map-hud">
         <div className="hud-left">
           <Link to={`/trilhas/${trail._id}`} className="btn btn-outline btn-sm hud-back-btn">
-            <ArrowLeft size={15} /> Detalhes
+            <ArrowLeft size={15} /> {t('mapPage.details')}
           </Link>
           <div>
             <h1>{trail.nome}</h1>
             <small>
-              {trail.localizacao?.municipio}, {trail.localizacao?.estado || 'GO'} • {trail.extensao_km} km • {trail.desnivel_metros}m desnível
+              {trail.localizacao?.municipio}, {trail.localizacao?.estado || 'GO'} • {trail.extensao_km} km • {trail.desnivel_metros}m
               {weather ? ` • ${weather.tempC}°C (${weather.conditionPt})` : ''}
             </small>
           </div>
@@ -237,7 +239,7 @@ const TrailMap = () => {
           </button>
 
           <button type="button" className="btn btn-sm hud-btn-neutral" onClick={handleTraceOSRM}>
-            <Navigation size={15} /> Rota OSRM
+            <Navigation size={15} /> {t('mapPage.osrmRoute')}
           </button>
 
           <button
@@ -245,7 +247,7 @@ const TrailMap = () => {
             className={`btn btn-sm ${gpsActive ? 'btn-primary' : 'hud-btn-neutral'}`}
             onClick={toggleLiveGPS}
           >
-            <Compass size={15} /> {gpsActive ? 'GPS Ativo' : 'Ativar GPS'}
+            <Compass size={15} /> {gpsActive ? t('mapPage.gpsActive') : t('mapPage.enableGps')}
           </button>
 
           <button
@@ -254,7 +256,7 @@ const TrailMap = () => {
             onClick={toggleSimulation}
           >
             {simulating ? <Square size={14} /> : <Play size={14} />}
-            <span>{simulating ? 'Parar Percurso' : 'Simular Trilha'}</span>
+            <span>{simulating ? t('mapPage.stopSim') : t('mapPage.simulate')}</span>
           </button>
 
           <a
@@ -286,20 +288,27 @@ const TrailMap = () => {
           {osmLoading ? (
             <>
               <Compass size={15} />
-              <span>Buscando trilhas reais mapeadas no OpenStreetMap ao redor do ponto GPS...</span>
+              <span>{t('mapPage.loadingOsm')}</span>
             </>
           ) : hasRealVectorPaths ? (
             <>
               <CheckCircle2 size={15} />
               <span>
-                <strong>{osmPaths.length} trilha(s) real(is) OpenStreetMap</strong> carregada(s) em verde + ponto GPS verificado ({center[0].toFixed(5)}, {center[1].toFixed(5)}).
+                {t('mapPage.verifiedOsm', {
+                  count: osmPaths.length,
+                  lat: center[0].toFixed(5),
+                  lng: center[1].toFixed(5)
+                })}
               </span>
             </>
           ) : (
             <>
               <ShieldAlert size={15} />
               <span>
-                <strong>Segurança GPS:</strong> exibindo ponto verificado do atrativo ({center[0].toFixed(5)}, {center[1].toFixed(5)}) — sem linha reta artificial. Siga trilhas sinalizadas do parque ou guia local.
+                {t('mapPage.waypointOnly', {
+                  lat: center[0].toFixed(5),
+                  lng: center[1].toFixed(5)
+                })}
               </span>
             </>
           )}

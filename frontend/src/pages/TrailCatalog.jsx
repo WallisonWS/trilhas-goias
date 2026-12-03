@@ -19,8 +19,9 @@ import {
   Star,
   X
 } from 'lucide-react';
-import CategoryIcon, { CATEGORY_LABELS, formatDifficulty } from '../components/CategoryIcon';
+import CategoryIcon, { CATEGORY_LABELS, formatCategory, formatDifficulty } from '../components/CategoryIcon';
 import { trailAPI } from '../services/api';
+import { useLanguage } from '../context/LanguageContext';
 import { BRAZIL_STATES } from '../data/goiasTrailsData';
 import { getStaysForTrail } from '../data/goiasStaysData';
 import {
@@ -45,6 +46,7 @@ const CATEGORY_CHIPS = [
 
 const TrailCatalog = () => {
   const [searchParams] = useSearchParams();
+  const { lang, t } = useLanguage();
   const [allCuratedTrails, setAllCuratedTrails] = useState([]);
   const [trails, setTrails] = useState([]);
   const [totalCuratedCount, setTotalCuratedCount] = useState(228);
@@ -221,10 +223,10 @@ const TrailCatalog = () => {
       <div className="container">
         <div className="page-header">
           <h1 className="page-title">
-            <MapIcon size={30} /> Catálogo Trilhas Brasil
+            <MapIcon size={30} /> {t('catalog.title')}
           </h1>
           <p className="page-subtitle">
-            {totalCuratedCount} trilhas e cachoeiras mapeadas nos 27 estados + busca ao vivo via OpenStreetMap em todos os 5.570 municípios do Brasil
+            {t('catalog.subtitle', { count: totalCuratedCount })}
           </p>
         </div>
 
@@ -232,7 +234,7 @@ const TrailCatalog = () => {
         <div className="filters-section card">
           <div className="filters-top-bar">
             <div className="filters-header" style={{ marginBottom: 0 }}>
-              <Filter size={18} /> Filtros &amp; Busca Ao Vivo
+              <Filter size={18} /> {t('catalog.filtersTitle')}
             </div>
 
             <div className="catalog-mode-toggles">
@@ -241,14 +243,14 @@ const TrailCatalog = () => {
                 className={`mode-pill ${imageMode === 'photo' ? 'active' : ''}`}
                 onClick={() => setImageMode('photo')}
               >
-                <Camera size={14} /> Fotos Reais + Satélite
+                <Camera size={14} /> {t('catalog.photosMode')}
               </button>
               <button
                 type="button"
                 className={`mode-pill ${imageMode === 'satellite' ? 'active' : ''}`}
                 onClick={() => setImageMode('satellite')}
               >
-                <Satellite size={14} /> Modo Satélite HD
+                <Satellite size={14} /> {t('catalog.satMode')}
               </button>
               <button
                 type="button"
@@ -258,7 +260,7 @@ const TrailCatalog = () => {
                   handleSortByGPS();
                 }}
               >
-                <Compass size={14} /> Mais Próximas (GPS)
+                <Compass size={14} /> {t('catalog.nearestGps')}
               </button>
               <button
                 type="button"
@@ -268,10 +270,10 @@ const TrailCatalog = () => {
                   setSortByRating((prev) => !prev);
                 }}
               >
-                <Star size={14} /> Melhor Avaliadas
+                <Star size={14} /> {t('catalog.topRated')}
               </button>
               <Link to="/explorar" className="mode-pill earth-jump-pill">
-                <Globe size={14} /> Abrir em 3D (Google Earth)
+                <Globe size={14} /> {t('catalog.open3d')}
               </Link>
             </div>
           </div>
@@ -285,7 +287,7 @@ const TrailCatalog = () => {
                 onClick={() => setFilters({ ...filters, categoria: chip.id })}
               >
                 {chip.id && <CategoryIcon category={chip.id} size={14} />}
-                <span>{chip.label}</span>
+                <span>{formatCategory(chip.id, lang)}</span>
               </button>
             ))}
             <button
@@ -293,28 +295,28 @@ const TrailCatalog = () => {
               className={`mode-pill ${quickFamilyOnly ? 'active' : ''}`}
               onClick={() => setQuickFamilyOnly((v) => !v)}
             >
-              <Footprints size={14} /> Bate-volta Família (≤ 5,5 km)
+              <Footprints size={14} /> {t('catalog.quickFamily')}
             </button>
             <button
               type="button"
               className={`mode-pill ${quickRealPhotoOnly ? 'active' : ''}`}
               onClick={() => setQuickRealPhotoOnly((v) => !v)}
             >
-              <Camera size={14} /> Apenas Fotos Reais
+              <Camera size={14} /> {t('catalog.quickPhotos')}
             </button>
             <button
               type="button"
               className={`mode-pill ${quickSignalOnly ? 'active' : ''}`}
               onClick={() => setQuickSignalOnly((v) => !v)}
             >
-              <CheckCircle2 size={14} /> Bom Sinal de Celular
+              <CheckCircle2 size={14} /> {t('catalog.quickSignal')}
             </button>
           </div>
 
           <div className="filters-grid">
             <div className="form-group">
               <label className="form-label">
-                <Search size={14} /> Buscar
+                <Search size={14} /> {t('catalog.searchLabel')}
               </label>
               <input
                 type="text"
@@ -322,45 +324,45 @@ const TrailCatalog = () => {
                 value={filters.search}
                 onChange={handleFilterChange}
                 className="form-input"
-                placeholder="Nome, cachoeira ou cidade..."
+                placeholder={t('catalog.searchPlaceholder')}
               />
             </div>
 
             <div className="form-group">
-              <label className="form-label">Modalidade</label>
+              <label className="form-label">{t('catalog.modalityLabel')}</label>
               <select name="tipo" value={filters.tipo} onChange={handleFilterChange} className="form-select">
-                <option value="">Todas</option>
-                <option value="pedestre">Pedestre</option>
-                <option value="ciclismo">Ciclismo / MTB</option>
-                <option value="mista">Mista</option>
+                <option value="">{t('catalog.modalityAll')}</option>
+                <option value="pedestre">{t('catalog.modalityFoot')}</option>
+                <option value="ciclismo">{t('catalog.modalityBike')}</option>
+                <option value="mista">{t('catalog.modalityMixed')}</option>
               </select>
             </div>
 
             <div className="form-group">
-              <label className="form-label">Dificuldade</label>
+              <label className="form-label">{t('catalog.difficultyLabel')}</label>
               <select
                 name="dificuldade"
                 value={filters.dificuldade}
                 onChange={handleFilterChange}
                 className="form-select"
               >
-                <option value="">Todas</option>
-                <option value="facil">Fácil</option>
-                <option value="moderada">Moderada</option>
-                <option value="dificil">Difícil</option>
-                <option value="muito_dificil">Muito Difícil</option>
+                <option value="">{t('catalog.modalityAll')}</option>
+                <option value="facil">{formatDifficulty('facil', lang)}</option>
+                <option value="moderada">{formatDifficulty('moderada', lang)}</option>
+                <option value="dificil">{formatDifficulty('dificil', lang)}</option>
+                <option value="muito_dificil">{formatDifficulty('muito_dificil', lang)}</option>
               </select>
             </div>
 
             <div className="form-group">
-              <label className="form-label">Estado (27 UFs)</label>
+              <label className="form-label">{t('catalog.stateLabel')}</label>
               <select
                 name="estado"
                 value={filters.estado}
                 onChange={handleFilterChange}
                 className="form-select"
               >
-                <option value="">Todos os 27 estados</option>
+                <option value="">{t('catalog.stateAll')}</option>
                 {BRAZIL_STATES.map((st) => (
                   <option key={st.uf} value={st.uf}>
                     {st.uf} — {st.nome}
@@ -370,20 +372,20 @@ const TrailCatalog = () => {
             </div>
 
             <div className="form-group">
-              <label className="form-label">Município</label>
+              <label className="form-label">{t('catalog.cityLabel')}</label>
               <select
                 name="municipio"
                 value={filters.municipio}
                 onChange={handleFilterChange}
                 className="form-select"
               >
-                <option value="">Todos os municípios</option>
+                <option value="">{t('catalog.cityAll')}</option>
                 {curatedMunicipalities.length > 0 && (
                   <optgroup
                     label={
                       filters.estado
-                        ? `Cidades com Trilhas em ${filters.estado}`
-                        : 'Cidades com Trilhas Mapeadas (Brasil)'
+                        ? t('catalog.cityGroupState', { uf: filters.estado })
+                        : t('catalog.cityGroupMapped')
                     }
                   >
                     {curatedMunicipalities.map((m) => (
@@ -394,7 +396,7 @@ const TrailCatalog = () => {
                   </optgroup>
                 )}
                 {(!filters.estado || filters.estado === 'GO') && ibgeMunicipalities.length > 0 && (
-                  <optgroup label={`Todos os ${ibgeMunicipalities.length} Municípios de Goiás (IBGE)`}>
+                  <optgroup label={`Goiás — IBGE (${ibgeMunicipalities.length})`}>
                     {ibgeMunicipalities.map((m) => (
                       <option key={`ibge-${m}`} value={m}>
                         {m}
@@ -416,8 +418,8 @@ const TrailCatalog = () => {
               <RefreshCw size={15} className={searchingLive ? 'spin-icon' : ''} />
               <span>
                 {searchingLive
-                  ? 'Buscando no OpenStreetMap...'
-                  : `Buscar Trilhas em Tempo Real em ${filters.municipio || filters.estado || filters.search || 'Todo o Brasil'}`}
+                  ? t('catalog.liveSearchLoading')
+                  : t('catalog.liveSearchBtn', { target: filters.municipio || filters.estado || filters.search || t('catalog.allBrazil') })}
               </span>
             </button>
             {liveStatus && <span className="live-status-text">{liveStatus}</span>}
@@ -480,12 +482,12 @@ const TrailCatalog = () => {
                         )}
                         <div className="trail-badges">
                           <span className={`badge badge-${getDifficultyColor(trail.dificuldade)}`}>
-                            {formatDifficulty(trail.dificuldade)}
+                            {formatDifficulty(trail.dificuldade, lang)}
                           </span>
                           <span className="badge badge-dark">
                             {showGroundBadge ? (
                               <>
-                                <Camera size={11} /> Foto Real
+                                <Camera size={11} /> {t('home.realPhotoTag')}
                               </>
                             ) : (
                               <>
@@ -493,8 +495,8 @@ const TrailCatalog = () => {
                               </>
                             )}
                           </span>
-                          {isLive && <span className="badge badge-info">OSM Tempo Real</span>}
-                          {distKm && <span className="badge badge-dark">{distKm} km de você</span>}
+                          {isLive && <span className="badge badge-info">OSM Live</span>}
+                          {distKm && <span className="badge badge-dark">{distKm} {t('home.awayFromYou')}</span>}
                         </div>
                       </div>
                       <div className="trail-content">
@@ -525,10 +527,10 @@ const TrailCatalog = () => {
                     {lat != null && lng != null && (
                       <div className="trail-card-footer-actions">
                         <Link to={`/trilhas/${trail._id}?tab=reviews`} className="card-mini-btn">
-                          <Star size={13} /> Avaliações
+                          <Star size={13} /> {t('catalog.reviewsBtn')}
                         </Link>
                         <Link to={`/trilhas/${trail._id}/mapa`} className="card-mini-btn">
-                          <Satellite size={13} /> Mapa
+                          <Satellite size={13} /> {t('catalog.mapBtn')}
                         </Link>
                         <a
                           href={getGoogleEarthUrl(lat, lng)}
@@ -542,10 +544,9 @@ const TrailCatalog = () => {
                           type="button"
                           className={`card-mini-btn compare ${compareIds.includes(trail._id) ? 'selected' : ''}`}
                           onClick={() => toggleCompare(trail._id)}
-                          title="Selecionar para comparar lado a lado (até 3)"
                         >
                           {compareIds.includes(trail._id) ? <CheckCircle2 size={13} /> : <ArrowLeftRight size={13} />}
-                          <span>{compareIds.includes(trail._id) ? 'Na lista' : 'Comparar'}</span>
+                          <span>{compareIds.includes(trail._id) ? t('catalog.comparingBtn') : t('catalog.compareBtn')}</span>
                         </button>
                       </div>
                     )}
@@ -561,7 +562,7 @@ const TrailCatalog = () => {
                   className="btn btn-primary btn-lg"
                   onClick={() => setVisibleCount((prev) => prev + PAGE_SIZE)}
                 >
-                  Carregar mais trilhas (restantes: {remainingCount})
+                  {t('catalog.loadMore', { remaining: remainingCount })}
                 </button>
               </div>
             )}

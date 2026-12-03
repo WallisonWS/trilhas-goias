@@ -1,6 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Volume2, VolumeX } from 'lucide-react';
+import { useLanguage } from '../context/LanguageContext';
 import './AmbientSoundToggle.css';
+
+const SOUND_LABELS = {
+  pt: { on: 'Som: Cachoeira ON', off: 'Som da Natureza', muteTitle: 'Silenciar som ambiente da natureza', playTitle: 'Ativar som ambiente de cachoeira e pássaros' },
+  en: { on: 'Waterfall Audio ON', off: 'Nature Sound', muteTitle: 'Mute nature ambient audio', playTitle: 'Play waterfall and birds ambience' },
+  es: { on: 'Sonido: Cascada ON', off: 'Sonido Natural', muteTitle: 'Silenciar sonido natural', playTitle: 'Activar sonido de cascada y aves' }
+};
 
 // Shared singleton Web Audio synthesizer for gentle Cerrado waterfall & breeze ambience
 let audioCtx = null;
@@ -117,6 +124,8 @@ function stopCerradoAmbience() {
 }
 
 const AmbientSoundToggle = ({ compact = false, className = '' }) => {
+  const { lang } = useLanguage();
+  const labels = SOUND_LABELS[lang] || SOUND_LABELS.pt;
   const [playing, setPlaying] = useState(isPlayingGlobal);
   const mountedRef = useRef(true);
 
@@ -145,11 +154,11 @@ const AmbientSoundToggle = ({ compact = false, className = '' }) => {
       type="button"
       className={`ambient-sound-btn ${playing ? 'playing' : ''} ${compact ? 'compact' : ''} ${className}`}
       onClick={handleToggle}
-      title={playing ? 'Silenciar som ambiente da natureza' : 'Ativar som ambiente de cachoeira e pássaros'}
-      aria-label={playing ? 'Desligar áudio da natureza' : 'Ligar áudio ambiente da natureza'}
+      title={playing ? labels.muteTitle : labels.playTitle}
+      aria-label={playing ? labels.muteTitle : labels.playTitle}
     >
       {playing ? <Volume2 size={15} /> : <VolumeX size={15} />}
-      {!compact && <span>{playing ? 'Som: Cachoeira ON' : 'Som da Natureza'}</span>}
+      {!compact && <span>{playing ? labels.on : labels.off}</span>}
     </button>
   );
 };

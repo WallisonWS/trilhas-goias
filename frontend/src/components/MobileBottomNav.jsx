@@ -2,18 +2,20 @@ import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Backpack, Compass, Globe, Map as MapIcon, ShieldAlert } from 'lucide-react';
+import { useLanguage } from '../context/LanguageContext';
 import './MobileBottomNav.css';
 
 const DOCK_ITEMS = [
-  { to: '/', label: 'Início', icon: Compass, exact: true },
+  { to: '/', labelKey: 'nav.home', icon: Compass, exact: true },
   { to: '/explorar', label: '3D Earth', icon: Globe, featured: true },
-  { to: '/trilhas', label: 'Trilhas', icon: MapIcon },
-  { to: '/planejar', label: 'Planejar', icon: Backpack },
-  { to: '/emergencia', label: 'SOS', icon: ShieldAlert, sos: true }
+  { to: '/trilhas', labelKey: 'nav.trails', icon: MapIcon },
+  { to: '/planejar', labelKey: 'nav.plan', icon: Backpack },
+  { to: '/emergencia', labelKey: 'nav.sos', icon: ShieldAlert, sos: true }
 ];
 
 const MobileBottomNav = () => {
   const { pathname } = useLocation();
+  const { t } = useLanguage();
 
   return (
     <nav className="mobile-bottom-nav" aria-label="Navegação rápida celular">
@@ -45,7 +47,7 @@ const MobileBottomNav = () => {
             >
               <Icon size={item.featured ? 20 : 19} strokeWidth={isActive ? 2.3 : 1.95} />
             </motion.span>
-            <span className="mbn-label">{item.label}</span>
+            <span className="mbn-label">{item.labelKey ? t(item.labelKey) : item.label}</span>
           </Link>
         );
       })}
