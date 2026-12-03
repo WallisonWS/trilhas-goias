@@ -254,7 +254,7 @@ const TrailMap = () => {
             onClick={toggleSimulation}
           >
             {simulating ? <Square size={14} /> : <Play size={14} />}
-            <span>{simulating ? 'Parar Demo' : 'Simular Trilha'}</span>
+            <span>{simulating ? 'Parar Percurso' : 'Simular Trilha'}</span>
           </button>
 
           <a

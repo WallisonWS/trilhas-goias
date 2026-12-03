@@ -47,7 +47,7 @@ const TrailCatalog = () => {
   const [searchParams] = useSearchParams();
   const [allCuratedTrails, setAllCuratedTrails] = useState([]);
   const [trails, setTrails] = useState([]);
-  const [totalCuratedCount, setTotalCuratedCount] = useState(250);
+  const [totalCuratedCount, setTotalCuratedCount] = useState(228);
   const [liveTrails, setLiveTrails] = useState([]);
   const [compareIds, setCompareIds] = useState([]);
   const [showCompareModal, setShowCompareModal] = useState(false);
@@ -58,6 +58,9 @@ const TrailCatalog = () => {
   const [imageMode, setImageMode] = useState('photo');
   const [sortByProximity, setSortByProximity] = useState(false);
   const [sortByRating, setSortByRating] = useState(false);
+  const [quickFamilyOnly, setQuickFamilyOnly] = useState(false);
+  const [quickRealPhotoOnly, setQuickRealPhotoOnly] = useState(false);
+  const [quickSignalOnly, setQuickSignalOnly] = useState(false);
   const [userPos, setUserPos] = useState(null);
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const [filters, setFilters] = useState({
@@ -129,7 +132,7 @@ const TrailCatalog = () => {
       const found = await searchLiveGoiasPlaces(queryText, munText);
       setLiveTrails(found);
       if (found.length > 0) {
-        setLiveStatus(`${found.length} trilhas e cachoeiras carregadas ao vivo em ${munText || 'Goiás'}`);
+        setLiveStatus(`${found.length} trilhas e cachoeiras carregadas ao vivo em ${munText || 'todo o Brasil'}`);
       } else {
         setLiveStatus(`Nenhum ponto OSM extra retornado para "${queryText || munText}"`);
       }
@@ -180,6 +183,16 @@ const TrailCatalog = () => {
     });
     let list = Array.from(byId.values());
 
+    if (quickFamilyOnly) {
+      list = list.filter((t) => Number(t.extensao_km || 0) <= 5.5 && (t.dificuldade === 'facil' || t.dificuldade === 'moderada'));
+    }
+    if (quickRealPhotoOnly) {
+      list = list.filter((t) => Boolean(t.foto_verificada));
+    }
+    if (quickSignalOnly) {
+      list = list.filter((t) => t.seguranca?.nivel_sinal === 'bom');
+    }
+
     if (sortByProximity && userPos) {
       list = [...list].sort((a, b) => {
         const ca = a.localizacao?.coordenadas?.coordinates;
@@ -211,7 +224,7 @@ const TrailCatalog = () => {
             <MapIcon size={30} /> Catálogo Trilhas Brasil
           </h1>
           <p className="page-subtitle">
-            {totalCuratedCount} trilhas e cachoeiras curadas nos 27 estados + busca ao vivo via OpenStreetMap em todos os 5.570 municípios do Brasil
+            {totalCuratedCount} trilhas e cachoeiras mapeadas nos 27 estados + busca ao vivo via OpenStreetMap em todos os 5.570 municípios do Brasil
           </p>
         </div>
 
@@ -275,6 +288,27 @@ const TrailCatalog = () => {
                 <span>{chip.label}</span>
               </button>
             ))}
+            <button
+              type="button"
+              className={`mode-pill ${quickFamilyOnly ? 'active' : ''}`}
+              onClick={() => setQuickFamilyOnly((v) => !v)}
+            >
+              <Footprints size={14} /> Bate-volta Família (≤ 5,5 km)
+            </button>
+            <button
+              type="button"
+              className={`mode-pill ${quickRealPhotoOnly ? 'active' : ''}`}
+              onClick={() => setQuickRealPhotoOnly((v) => !v)}
+            >
+              <Camera size={14} /> Apenas Fotos Reais
+            </button>
+            <button
+              type="button"
+              className={`mode-pill ${quickSignalOnly ? 'active' : ''}`}
+              onClick={() => setQuickSignalOnly((v) => !v)}
+            >
+              <CheckCircle2 size={14} /> Bom Sinal de Celular
+            </button>
           </div>
 
           <div className="filters-grid">
@@ -349,7 +383,7 @@ const TrailCatalog = () => {
                     label={
                       filters.estado
                         ? `Cidades com Trilhas em ${filters.estado}`
-                        : 'Cidades com Trilhas Curadas (Brasil)'
+                        : 'Cidades com Trilhas Mapeadas (Brasil)'
                     }
                   >
                     {curatedMunicipalities.map((m) => (

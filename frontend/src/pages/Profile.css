@@ -302,8 +302,88 @@
   color: #cbd5e1;
 }
 
+.passport-states-section {
+  margin-top: 1.35rem;
+  padding-top: 1.15rem;
+  border-top: 1px solid rgba(52, 211, 153, 0.2);
+}
+
+.passport-states-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.8rem;
+}
+
+.passport-states-head h3 {
+  font-size: 0.96rem;
+  color: #ffffff;
+  margin: 0;
+}
+
+.passport-states-head span {
+  font-size: 0.8rem;
+  color: #6ee7b7;
+  font-weight: 700;
+}
+
+.passport-uf-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 0.45rem;
+}
+
+.passport-uf-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 0.45rem 0.58rem;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.04);
+  color: #cbd5e1;
+  text-decoration: none;
+  transition: all 0.2s ease;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.passport-uf-chip:hover {
+  border-color: rgba(52, 211, 153, 0.55);
+  background: rgba(16, 185, 129, 0.16);
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+.passport-uf-chip.visited {
+  border-color: #34d399;
+  background: rgba(16, 185, 129, 0.28);
+  color: #ffffff;
+}
+
+.passport-uf-chip strong {
+  font-size: 0.84rem;
+  color: #6ee7b7;
+  line-height: 1.1;
+}
+
+.passport-uf-chip span {
+  font-size: 0.68rem;
+  color: #cbd5e1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
 @media (max-width: 780px) {
   .passport-stamps-grid {
     grid-template-columns: 1fr;
+  }
+
+  .passport-uf-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }

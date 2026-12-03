@@ -1089,7 +1089,7 @@ const Explore = () => {
       if (firstHit) {
         selectAndFlyToTrail(firstHit);
       }
-      setStatusMsg(`${filteredTrails.length} curadas + ${found.length} descobertas OSM para "${q}"`);
+      setStatusMsg(`${filteredTrails.length} no guia + ${found.length} pontos abertos para "${q}"`);
     } finally {
       setSearchingLive(false);
     }

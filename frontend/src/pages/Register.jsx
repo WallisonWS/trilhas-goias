@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Compass, Lock, Mail, User } from 'lucide-react';
+import { Lock, Mail, User } from 'lucide-react';
+import BrandLogo from '../components/BrandLogo';
 import { useAuth } from '../context/AuthContext';
 import './Auth.css';
 
@@ -68,9 +69,9 @@ const Register = () => {
       <div className="auth-container">
         <div className="auth-card card">
           <div className="auth-header">
-            <Compass size={48} className="auth-icon" />
+            <BrandLogo size={72} animated className="auth-crest-logo" />
             <h1 className="auth-title">Junte-se a nós!</h1>
-            <p className="auth-subtitle">Crie sua conta e comece a explorar</p>
+            <p className="auth-subtitle">Crie sua conta e comece a explorar o Brasil</p>
           </div>
 
           {error && (

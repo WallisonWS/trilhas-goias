@@ -11,6 +11,7 @@ import {
   TrendingUp
 } from 'lucide-react';
 import PartnerStayModal from '../components/PartnerStayModal';
+import BrandLogo from '../components/BrandLogo';
 import './Premium.css';
 
 const Premium = () => {
@@ -22,17 +23,17 @@ const Premium = () => {
     {
       icon: <MapIcon size={22} />,
       title: 'Navegação 3D em Todo o Brasil',
-      description: 'Guie-se por 250+ trilhas nos 27 estados com satélite HD, Hillshade 3D e camadas topográficas'
+      description: 'Guie-se por 228+ trilhas nos 27 estados com satélite HD, relevo 3D e camadas topográficas'
     },
     {
       icon: <Download size={22} />,
       title: 'Mapas & GPX ilimitados',
-      description: 'Baixe trilhas completas com elevação Copernicus DEM para usar sem sinal de celular'
+      description: 'Baixe coordenadas verificadas e trilhas do OpenStreetMap para usar sem sinal de celular'
     },
     {
       icon: <TrendingUp size={22} />,
-      title: 'Estatísticas & Planejador',
-      description: 'Análise altimétrica, calculadora Naismith e roteiros multi-dia com checklist inteligente'
+      title: 'Altimetria & Planejamento de Campo',
+      description: 'Análise de elevação, calculadora solar/Naismith e roteiros multi-dia com checklist de mochila'
     },
     {
       icon: <BedDouble size={22} />,
@@ -77,8 +78,8 @@ const Premium = () => {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
         >
-          <div className="premium-icon">
-            <Crown size={46} />
+          <div className="premium-icon" style={{ background: 'transparent', boxShadow: 'none' }}>
+            <BrandLogo size={76} animated />
           </div>
           <h1 className="premium-title">Trilhas Brasil PRO</h1>
         </motion.div>

@@ -22,7 +22,8 @@
   margin-bottom: var(--spacing-2xl);
 }
 
-.auth-icon {
+.auth-icon,
+.auth-crest-logo {
   font-size: 4rem;
   color: var(--primary);
   margin-bottom: var(--spacing-md);

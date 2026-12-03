@@ -81,11 +81,11 @@ export const AuthProvider = ({ children }) => {
     const demoUser = existing || {
       _id: 'demo-user-goias',
       id: 'demo-user-goias',
-      nome: 'Explorador do Cerrado',
-      email: 'explorador@trilhasbrasil.app',
+      nome: 'Visitante Trilhas Brasil',
+      email: 'visitante@trilhasbrasil.com.br',
       nivel_experiencia: 'intermediario',
-      cidade: 'Goiânia, GO',
-      foto_perfil: 'https://ui-avatars.com/api/?name=Explorador+Cerrado&background=2E7D32&color=fff'
+      cidade: 'Brasil',
+      foto_perfil: 'https://ui-avatars.com/api/?name=Trilhas+Brasil&background=059669&color=fff'
     };
     localStorage.setItem('tg_demo_user', JSON.stringify(demoUser));
     localStorage.setItem('token', 'demo-local-token');

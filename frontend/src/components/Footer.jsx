@@ -2,7 +2,6 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import {
   Backpack,
-  Compass,
   Globe,
   Map as MapIcon,
   MessageSquare,
@@ -11,6 +10,7 @@ import {
   Satellite,
   ShieldAlert
 } from 'lucide-react';
+import BrandLogo from './BrandLogo';
 import './Footer.css';
 
 const REGION_LINKS = [
@@ -30,20 +30,18 @@ const Footer = () => {
       <div className="container footer-grid">
         <div className="footer-brand-col">
           <Link to="/" className="footer-brand-link">
-            <span className="footer-brand-badge">
-              <Compass size={20} strokeWidth={2.1} />
-            </span>
+            <BrandLogo size={46} animated />
             <div>
               <strong>Trilhas Brasil</strong>
-              <span>Brasil Earth 3D &amp; Guia Nacional</span>
+              <span>Guia 3D Nacional de Ecoturismo</span>
             </div>
           </Link>
           <p className="footer-desc">
-            Plataforma aberta de ecoturismo e navegação 3D para todos os 27 estados do Brasil: trilhas reais, cachoeiras, hospedagens próximas, relevo Copernicus DEM e fotos verificadas.
+            Guia independente de ecoturismo e navegação 3D para os 27 estados do Brasil: trilhas reais, cachoeiras, hospedagens próximas, altimetria de satélite e relatos da comunidade.
           </p>
           <div className="footer-apis-pill">
             <Satellite size={14} />
-            <span>Dados abertos: IBGE • OSM Overpass • MapLibre 3D HD • MET Norway</span>
+            <span>Mapas abertos IBGE • OpenStreetMap • Relevo 3D HD • INMET</span>
           </div>
         </div>
 

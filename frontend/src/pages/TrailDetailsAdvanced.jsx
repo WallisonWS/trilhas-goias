@@ -37,6 +37,7 @@ import {
 } from 'lucide-react';
 import { formatDifficulty } from '../components/CategoryIcon';
 import PartnerStayModal from '../components/PartnerStayModal';
+import FieldSafetyCard from '../components/FieldSafetyCard';
 import { trailAPI, reviewAPI } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { GOIAS_TRAILS, buildGPXXml, triggerGPXDownload } from '../data/goiasTrailsData';
@@ -595,6 +596,14 @@ const TrailDetailsAdvanced = () => {
                         {weather?.alert && <p className="weather-alert-inline">{weather.alert}</p>}
                       </div>
                     </div>
+
+                    <FieldSafetyCard
+                      trail={trail}
+                      lat={lat}
+                      lng={lng}
+                      weather={weather}
+                      elevationGain={elevationStats.gain}
+                    />
 
                     {trail.seguranca && (
                       <div className="card safety-card">

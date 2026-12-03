@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import {
   Backpack,
-  Compass,
   Crown,
   Globe,
   LogOut,
@@ -16,6 +15,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import AmbientSoundToggle from './AmbientSoundToggle';
+import BrandLogo from './BrandLogo';
 import './Navbar.css';
 
 const Navbar = () => {
@@ -35,12 +35,10 @@ const Navbar = () => {
     <header className="navbar">
       <div className="container navbar-container">
         <Link to="/" className="navbar-brand" onClick={closeMenu}>
-          <span className="brand-badge">
-            <Compass size={20} strokeWidth={2.1} />
-          </span>
+          <BrandLogo size={40} animated className="nav-brand-crest" />
           <span className="brand-wordmark">
             <span className="brand-text">Trilhas Brasil</span>
-            <span className="brand-sub">BRASIL EARTH 3D • 27 UFs</span>
+            <span className="brand-sub">GUIA 3D • 27 ESTADOS</span>
           </span>
         </Link>
 

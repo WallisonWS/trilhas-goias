@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Compass, Lock, Mail } from 'lucide-react';
+import { Lock, Mail } from 'lucide-react';
+import BrandLogo from '../components/BrandLogo';
 import { useAuth } from '../context/AuthContext';
 import './Auth.css';
 
@@ -44,7 +45,7 @@ const Login = () => {
       <div className="auth-container">
         <div className="auth-card card">
           <div className="auth-header">
-            <Compass size={48} className="auth-icon" />
+            <BrandLogo size={72} animated className="auth-crest-logo" />
             <h1 className="auth-title">Bem-vindo de volta!</h1>
             <p className="auth-subtitle">Entre para continuar sua jornada pelo Brasil</p>
           </div>
@@ -104,7 +105,7 @@ const Login = () => {
                 navigate('/perfil');
               }}
             >
-              Entrar em Modo Explorador (1 clique)
+              Acesso Rápido sem Senha
             </button>
           </form>
 

@@ -1,0 +1,66 @@
+.tb-brand-logo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  flex-shrink: 0;
+  filter: drop-shadow(0 4px 12px rgba(16, 185, 129, 0.36));
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), filter 0.35s ease;
+}
+
+.tb-logo-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.tb-brand-logo:hover {
+  transform: scale(1.06);
+  filter: drop-shadow(0 6px 18px rgba(245, 158, 11, 0.42));
+}
+
+.tb-logo-animated .tb-logo-falls {
+  animation: tbWaterfallFlow 2.1s linear infinite;
+}
+
+.tb-logo-animated .tb-logo-mist {
+  transform-origin: 60px 89.5px;
+  animation: tbMistPulse 2.8s ease-in-out infinite;
+}
+
+.tb-logo-animated .tb-logo-star {
+  transform-origin: 60px 22px;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.tb-brand-logo:hover .tb-logo-star {
+  transform: rotate(45deg) scale(1.1);
+}
+
+@keyframes tbWaterfallFlow {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: -22;
+  }
+}
+
+@keyframes tbMistPulse {
+  0%,
+  100% {
+    opacity: 0.62;
+    transform: scaleX(0.95);
+  }
+  50% {
+    opacity: 0.92;
+    transform: scaleX(1.08);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tb-logo-animated .tb-logo-falls,
+  .tb-logo-animated .tb-logo-mist {
+    animation: none;
+  }
+}

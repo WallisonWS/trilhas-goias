@@ -450,7 +450,7 @@ export const recordingAPI = {
     ),
   downloadGPX: (recording) => {
     const xml = buildGPXXml(recording.nome, recording.pontos_gps || [], recording.descricao || recording.atividade);
-    triggerGPXDownload(recording.nome || 'gravacao-trilhas-goias', xml);
+    triggerGPXDownload(recording.nome || 'gravacao-trilhas-brasil', xml);
   }
 };
 

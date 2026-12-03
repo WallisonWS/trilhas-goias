@@ -52,6 +52,7 @@ import {
 import CerradoTerrain3D from '../components/CerradoTerrain3D';
 import AmbientSoundToggle from '../components/AmbientSoundToggle';
 import PartnerStayModal from '../components/PartnerStayModal';
+import BrandLogo from '../components/BrandLogo';
 import './Home.css';
 
 const DIVERSE_SHOWCASE_IDS = [
@@ -197,7 +198,7 @@ const Home = () => {
     {
       icon: <Globe size={26} strokeWidth={1.85} />,
       title: 'Todos os 27 Estados do Brasil',
-      description: '228+ trilhas curadas + busca ao vivo via OpenStreetMap Overpass & Photon em todos os 5.570 municípios brasileiros.'
+      description: '228+ trilhas mapeadas nos 27 estados + busca aberta em tempo real em todos os 5.570 municípios brasileiros.'
     },
     {
       icon: <BedDouble size={26} strokeWidth={1.85} />,
@@ -248,10 +249,9 @@ const Home = () => {
           </div>
 
           <div className="hero-live-pill fade-in">
-            <span className="live-dot"></span>
-            <Compass size={14} />
+            <BrandLogo size={22} animated={false} />
             <span>
-              Trilhas Brasil • {allCount}+ Trilhas &amp; Cachoeiras • 27 Estados • Google Earth 3D HD
+              Trilhas Brasil • {allCount}+ Trilhas &amp; Cachoeiras • 27 Estados • Relevo 3D HD
             </span>
           </div>
 
@@ -308,7 +308,7 @@ const Home = () => {
           <div className="hero-kpi-strip fade-in">
             <div className="hero-kpi-card">
               <strong className="mono">{allCount}+</strong>
-              <span>Trilhas &amp; cachoeiras curadas</span>
+              <span>Trilhas &amp; cachoeiras no país</span>
             </div>
             <div className="hero-kpi-card">
               <strong className="mono">27 UFs</strong>
@@ -474,7 +474,7 @@ const Home = () => {
         <div className="container">
           <div className="section-header">
             <div>
-              <span className="section-eyebrow">Curadoria com Fotos Reais</span>
+              <span className="section-eyebrow">Seleção com Fotos Reais</span>
               <h2 className="section-title" style={{ marginBottom: '0.35rem', textAlign: 'left' }}>
                 Trilhas &amp; Cachoeiras Icônicas Verificadas
               </h2>

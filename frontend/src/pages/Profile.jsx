@@ -16,6 +16,8 @@ import {
   User
 } from 'lucide-react';
 import { formatDifficulty } from '../components/CategoryIcon';
+import BrandLogo from '../components/BrandLogo';
+import { BRAZIL_STATES } from '../data/goiasTrailsData';
 import { useAuth } from '../context/AuthContext';
 import { emergencyAPI, forumAPI, recordingAPI, trailAPI } from '../services/api';
 import './Profile.css';
@@ -85,14 +87,14 @@ const Profile = () => {
       <div className="profile-page page">
         <div className="container">
           <div className="card profile-guest-card">
-            <Footprints size={44} className="guest-icon" />
+            <BrandLogo size={76} animated />
             <h1>Acesse seu Perfil de Trilheiro</h1>
             <p>
-              Salve suas trilhas favoritas pelo Brasil, exporte gravações GPS em GPX e colecione os 6 carimbos nacionais.
+              Salve suas trilhas favoritas pelo Brasil, importe e exporte gravações GPX e colecione carimbos nos 27 estados.
             </p>
             <div className="guest-actions">
               <button type="button" className="btn btn-primary btn-lg" onClick={loginAsDemo}>
-                <User size={18} /> Entrar em Modo Explorador (1 clique)
+                <User size={18} /> Acesso Rápido sem Senha
               </button>
               <Link to="/login" className="btn btn-outline btn-lg">
                 Fazer Login
@@ -151,6 +153,7 @@ const Profile = () => {
     }
   ];
   const unlockedStampsCount = passportStamps.filter((s) => s.unlocked).length;
+  const visitedStates = new Set(completedTrails.map((t) => t.localizacao?.estado).filter(Boolean));
   let emergencyContactsCount = 0;
   try {
     emergencyContactsCount = JSON.parse(localStorage.getItem('tg_emergency_contacts') || '[]').length;
@@ -299,13 +302,14 @@ const Profile = () => {
         {/* Passaporte Trilhas Brasil */}
         <div className="card section-block passport-card">
           <div className="passport-header">
-            <div>
-              <h2>
-                <Compass size={20} /> Passaporte Trilhas Brasil
-              </h2>
-              <p className="passport-sub">
-                Clique em &ldquo;Fiz esta Trilha&rdquo; em qualquer cachoeira ou parque do país para colecionar os 6 carimbos nacionais
-              </p>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.8rem' }}>
+              <BrandLogo size={46} animated />
+              <div>
+                <h2>Passaporte Trilhas Brasil</h2>
+                <p className="passport-sub">
+                  Clique em &ldquo;Fiz esta Trilha&rdquo; em qualquer cachoeira ou parque do país para carimbar regiões e os 27 estados ({visitedStates.size}/27 UFs)
+                </p>
+              </div>
             </div>
             <Link to="/trilhas/salto-corumba" className="btn btn-primary btn-sm">
               Fazer Check-in no Salto Corumbá
@@ -321,6 +325,29 @@ const Profile = () => {
                 <small>{stamp.unlocked ? 'Carimbo Desbloqueado!' : stamp.desc}</small>
               </div>
             ))}
+          </div>
+
+          <div className="passport-states-section">
+            <div className="passport-states-head">
+              <h3>Mapa de Carimbos — 27 Estados do Brasil</h3>
+              <span className="mono">{visitedStates.size} / 27 UFs conquistadas</span>
+            </div>
+            <div className="passport-uf-grid">
+              {BRAZIL_STATES.map((st) => {
+                const done = visitedStates.has(st.uf);
+                return (
+                  <Link
+                    key={st.uf}
+                    to={`/trilhas?uf=${st.uf}`}
+                    className={`passport-uf-chip ${done ? 'visited' : ''}`}
+                    title={`${st.nome} — ver trilhas`}
+                  >
+                    <strong className="mono">{st.uf}</strong>
+                    <span>{st.nome}</span>
+                  </Link>
+                );
+              })}
+            </div>
           </div>
         </div>
 

@@ -8,15 +8,17 @@ import {
   Pause,
   Play,
   Route,
-  Square
+  Square,
+  Upload,
+  X
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { recordingAPI } from '../services/api';
-import { GOIAS_TRAILS, calculateHaversineKm, buildGPXXml, triggerGPXDownload } from '../data/goiasTrailsData';
+import { calculateHaversineKm, buildGPXXml, triggerGPXDownload } from '../data/goiasTrailsData';
 import './Record.css';
 
-// Sample demonstration GPS track (Alto Paraíso de Goiás urban park road loop)
-const DEMO_ROUTE = [
+// Sample guided GPS track (Alto Paraíso de Goiás urban road loop)
+const GUIDED_TEST_ROUTE = [
   [-14.1318, -47.5186],
   [-14.1324, -47.5179],
   [-14.1332, -47.5172],
@@ -55,6 +57,9 @@ const Record = () => {
   const [activityType, setActivityType] = useState('Trekking');
   const [showTypeSelector, setShowTypeSelector] = useState(false);
   const [trackName, setTrackName] = useState('');
+  const [importedGpx, setImportedGpx] = useState(null);
+  const [importError, setImportError] = useState('');
+  const fileInputRef = useRef(null);
 
   const watchIdRef = useRef(null);
   const simIntervalRef = useRef(null);
@@ -140,26 +145,65 @@ const Record = () => {
     setIsPaused(false);
     isPausedRef.current = false;
     startTimeRef.current = Date.now() - 45000;
-    pathRef.current = [DEMO_ROUTE[0]];
-    setPath([DEMO_ROUTE[0]]);
-    setCurrentPosition(DEMO_ROUTE[0]);
+    pathRef.current = [GUIDED_TEST_ROUTE[0]];
+    setPath([GUIDED_TEST_ROUTE[0]]);
+    setCurrentPosition(GUIDED_TEST_ROUTE[0]);
     recomputeStats(pathRef.current);
     beginTimer();
 
     let idx = 1;
     simIntervalRef.current = setInterval(() => {
       if (isPausedRef.current) return;
-      if (idx >= DEMO_ROUTE.length) {
+      if (idx >= GUIDED_TEST_ROUTE.length) {
         clearInterval(simIntervalRef.current);
         return;
       }
-      const nextPt = DEMO_ROUTE[idx];
+      const nextPt = GUIDED_TEST_ROUTE[idx];
       idx += 1;
       setCurrentPosition(nextPt);
       pathRef.current = [...pathRef.current, nextPt];
       setPath([...pathRef.current]);
       recomputeStats(pathRef.current);
     }, 1200);
+  };
+
+  const handleImportGpxFile = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setImportError('');
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const xmlText = String(reader.result || '');
+        const doc = new DOMParser().parseFromString(xmlText, 'application/xml');
+        const trkPts = Array.from(doc.querySelectorAll('trkpt, rtept, wpt'));
+        const points = trkPts
+          .map((node) => [Number(node.getAttribute('lat')), Number(node.getAttribute('lon'))])
+          .filter(([lt, lg]) => Number.isFinite(lt) && Number.isFinite(lg));
+        if (points.length === 0) {
+          setImportError('Nenhum ponto GPS encontrado neste arquivo .GPX.');
+          return;
+        }
+        let distKm = 0;
+        for (let i = 1; i < points.length; i++) {
+          distKm += calculateHaversineKm(points[i - 1][0], points[i - 1][1], points[i][0], points[i][1]);
+        }
+        const nameEl = doc.querySelector('trk > name, metadata > name, wpt > name');
+        const gpxTitle = nameEl?.textContent?.trim() || file.name.replace(/\.gpx$/i, '');
+        setImportedGpx({
+          name: gpxTitle,
+          points,
+          distanceKm: distKm.toFixed(2)
+        });
+        setCurrentPosition(points[0]);
+        setMapZoom(14);
+      } catch {
+        setImportError('Não foi possível ler este arquivo .GPX.');
+      } finally {
+        e.target.value = '';
+      }
+    };
+    reader.readAsText(file);
   };
 
   const pauseRecording = () => {
@@ -178,7 +222,7 @@ const Record = () => {
     const payload = {
       nome: finalName,
       atividade: activityType,
-      descricao: `Gravação ${activityType} (${isDemoSim ? 'Simulação Demo' : 'GPS'})`,
+      descricao: `Gravação ${activityType} (${isDemoSim ? 'Percurso de Teste' : 'GPS'})`,
       data_inicio: new Date(startTimeRef.current || Date.now()).toISOString(),
       pontos_gps: finalPoints,
       estatisticas: {
@@ -207,7 +251,7 @@ const Record = () => {
       {isRecording && !isPaused && (
         <div className="live-tracking-badge">
           <div className="live-dot"></div>
-          {isDemoSim ? 'Simulação de Trilha ao Vivo' : 'Monitoramento GPS ao Vivo'}
+          {isDemoSim ? 'Percurso Guiado no Mapa' : 'Monitoramento GPS ao Vivo'}
         </div>
       )}
 
@@ -221,6 +265,18 @@ const Record = () => {
             maxZoom={19}
           />
           <RecordMapController position={currentPosition} zoom={mapZoom} />
+          {importedGpx?.points?.length > 1 && (
+            <Polyline positions={importedGpx.points} color="#38bdf8" weight={5} opacity={0.95} />
+          )}
+          {importedGpx?.points?.length > 0 && (
+            <CircleMarker center={importedGpx.points[0]} radius={8} color="#0284c7" fillColor="#38bdf8" fillOpacity={1}>
+              <Popup>
+                <strong>GPX Importado: {importedGpx.name}</strong>
+                <br />
+                {importedGpx.distanceKm} km • {importedGpx.points.length} pts
+              </Popup>
+            </CircleMarker>
+          )}
           {path.length > 1 && <Polyline positions={path} color="#d97706" weight={5} opacity={0.9} />}
           {currentPosition && (
             <CircleMarker center={currentPosition} radius={9} color="#065f46" fillColor="#10b981" fillOpacity={1}>
@@ -287,19 +343,72 @@ const Record = () => {
                 textAlign: 'center'
               }}
             />
-            <div style={{ display: 'flex', gap: '0.6rem', flexWrap: 'wrap', justifyContent: 'center' }}>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept=".gpx,application/gpx+xml,application/xml,text/xml"
+              onChange={handleImportGpxFile}
+              style={{ display: 'none' }}
+            />
+            <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', justifyContent: 'center', maxWidth: '94vw' }}>
               <button type="button" className="start-recording-btn" onClick={startRecording}>
                 Começar GPS
               </button>
               <button
                 type="button"
                 className="btn btn-secondary"
-                style={{ borderRadius: '999px', padding: '0.75rem 1.25rem', fontWeight: 700 }}
+                style={{ borderRadius: '999px', padding: '0.7rem 1.05rem', fontWeight: 700 }}
                 onClick={startDemoSimulation}
               >
-                <Route size={16} /> Simular Demo
+                <Route size={16} /> Testar Percurso
+              </button>
+              <button
+                type="button"
+                className="btn btn-outline"
+                style={{
+                  borderRadius: '999px',
+                  padding: '0.7rem 1.05rem',
+                  fontWeight: 700,
+                  background: 'rgba(6, 19, 12, 0.88)',
+                  color: '#ecfdf5',
+                  borderColor: 'rgba(52, 211, 153, 0.5)'
+                }}
+                onClick={() => fileInputRef.current?.click()}
+              >
+                <Upload size={15} /> Importar .GPX
               </button>
             </div>
+            {importError && (
+              <div className="card" style={{ padding: '0.5rem 0.9rem', fontSize: '0.82rem', color: '#b91c1c', maxWidth: '92vw' }}>
+                {importError}
+              </div>
+            )}
+            {importedGpx && (
+              <div
+                className="card"
+                style={{
+                  padding: '0.6rem 0.95rem',
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: '0.55rem',
+                  maxWidth: '92vw',
+                  fontSize: '0.84rem'
+                }}
+              >
+                <span>
+                  GPX carregado: <strong>{importedGpx.name}</strong> ({importedGpx.distanceKm} km • {importedGpx.points.length} pts)
+                </span>
+                <button
+                  type="button"
+                  className="btn btn-outline btn-sm"
+                  onClick={() => setImportedGpx(null)}
+                >
+                  <X size={13} /> Limpar
+                </button>
+              </div>
+            )}
             {lastSaved && (
               <div
                 className="card"

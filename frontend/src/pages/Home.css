@@ -1156,22 +1156,24 @@
   flex-wrap: wrap;
 }
 
-.cta-outline-btn {
-  border-color: rgba(255, 255, 255, 0.55);
+.cta-section .btn-outline.cta-outline-btn {
+  border-color: rgba(255, 255, 255, 0.58);
+  background: rgba(255, 255, 255, 0.08);
   color: #ffffff;
 }
 
-.cta-outline-btn:hover {
+.cta-section .btn-outline.cta-outline-btn:hover {
   background: #ffffff;
   color: var(--pine-900);
 }
 
-.cta-sos-btn {
-  border-color: rgba(248, 113, 113, 0.72);
-  color: #fecaca;
+.cta-section .btn-outline.cta-sos-btn {
+  border-color: rgba(248, 113, 113, 0.78);
+  background: rgba(220, 38, 38, 0.16);
+  color: #fee2e2;
 }
 
-.cta-sos-btn:hover {
+.cta-section .btn-outline.cta-sos-btn:hover {
   background: #dc2626;
   border-color: #dc2626;
   color: #ffffff;
