@@ -82,7 +82,7 @@ export const AuthProvider = ({ children }) => {
       _id: 'demo-user-goias',
       id: 'demo-user-goias',
       nome: 'Explorador do Cerrado',
-      email: 'explorador@trilhasgoias.app',
+      email: 'explorador@trilhasbrasil.app',
       nivel_experiencia: 'intermediario',
       cidade: 'Goiânia, GO',
       foto_perfil: 'https://ui-avatars.com/api/?name=Explorador+Cerrado&background=2E7D32&color=fff'

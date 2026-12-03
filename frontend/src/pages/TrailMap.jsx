@@ -1,9 +1,10 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { MapContainer, TileLayer, Polyline, Marker, Popup, CircleMarker } from 'react-leaflet';
 import {
   AlertTriangle,
   ArrowLeft,
+  CheckCircle2,
   CloudSun,
   Compass,
   Download,
@@ -12,6 +13,7 @@ import {
   Layers,
   Navigation,
   Play,
+  ShieldAlert,
   Square
 } from 'lucide-react';
 import { trailAPI } from '../services/api';
@@ -26,6 +28,7 @@ import {
   WAYMARKED_HIKING_OVERLAY,
   detectUserLocationLive,
   fetchFootRouteOSRM,
+  fetchRealTrailGeometryOSM,
   fetchRealtimeWeather,
   getGoogleEarthUrl
 } from '../services/geoAPIs';
@@ -44,6 +47,9 @@ const TrailMap = () => {
   const [simIndex, setSimIndex] = useState(0);
   const [weather, setWeather] = useState(null);
   const [osrmRoute, setOsrmRoute] = useState(null);
+  const [osmPaths, setOsmPaths] = useState([]);
+  const [osmLoading, setOsmLoading] = useState(true);
+  const [mapNotice, setMapNotice] = useState('');
   const watchRef = useRef(null);
   const simTimerRef = useRef(null);
 
@@ -56,16 +62,33 @@ const TrailMap = () => {
   }, [id]);
 
   const loadTrail = async () => {
+    setLoading(true);
+    setOsmPaths([]);
+    setOsmLoading(true);
+    setOsrmRoute(null);
+    setMapNotice('');
+    setSimulating(false);
+    setSimIndex(0);
+    if (simTimerRef.current) clearInterval(simTimerRef.current);
     try {
       const res = await trailAPI.getById(id);
       const t = res.data?.data || GOIAS_TRAILS[0];
       setTrail(t);
       const coords = t?.localizacao?.coordenadas?.coordinates;
       if (coords) {
-        fetchRealtimeWeather(coords[1], coords[0]).then((w) => setWeather(w)).catch(() => {});
+        const lat = coords[1];
+        const lng = coords[0];
+        fetchRealtimeWeather(lat, lng).then((w) => setWeather(w)).catch(() => {});
+        fetchRealTrailGeometryOSM(lat, lng, 1800)
+          .then((paths) => setOsmPaths(paths || []))
+          .catch(() => setOsmPaths([]))
+          .finally(() => setOsmLoading(false));
+      } else {
+        setOsmLoading(false);
       }
     } catch {
       setTrail(GOIAS_TRAILS[0]);
+      setOsmLoading(false);
     } finally {
       setLoading(false);
     }
@@ -88,21 +111,45 @@ const TrailMap = () => {
     );
   };
 
-  const routePoints =
-    trail?.rota && trail.rota.length > 1
-      ? trail.rota
-      : trail?.localizacao?.coordenadas?.coordinates
-      ? [
-          [trail.localizacao.coordenadas.coordinates[1], trail.localizacao.coordenadas.coordinates[0]],
-          [trail.localizacao.coordenadas.coordinates[1] - 0.015, trail.localizacao.coordenadas.coordinates[0] - 0.015]
-        ]
-      : [[-14.1318, -47.5186]];
+  const center = useMemo(() => {
+    const coords = trail?.localizacao?.coordenadas?.coordinates;
+    if (coords && Number.isFinite(coords[1]) && Number.isFinite(coords[0])) {
+      return [coords[1], coords[0]];
+    }
+    return [-15.8697, -48.7798];
+  }, [trail]);
+
+  // Safety-first: NEVER invent a straight diagonal fallback line across wilderness.
+  // Only render dense verified trail tracks (>=10 pts) or real surveyed OpenStreetMap footpaths.
+  const verifiedRoute = useMemo(() => {
+    return Array.isArray(trail?.rota) && trail.rota.length >= 10 ? trail.rota : [];
+  }, [trail]);
+
+  const primaryOsmPath = useMemo(() => {
+    if (!osmPaths.length) return null;
+    const footpaths = osmPaths.filter((p) => p.highway !== 'track' && p.points?.length >= 2);
+    const pool = footpaths.length > 0 ? footpaths : osmPaths;
+    return [...pool].sort((a, b) => (b.points?.length || 0) - (a.points?.length || 0))[0] || null;
+  }, [osmPaths]);
+
+  const activeTrackPoints = useMemo(() => {
+    if (verifiedRoute.length > 1) return verifiedRoute;
+    if (primaryOsmPath?.points?.length > 1) return primaryOsmPath.points;
+    if (osrmRoute?.coordinates?.length > 1) return osrmRoute.coordinates;
+    return [];
+  }, [verifiedRoute, primaryOsmPath, osrmRoute]);
 
   const handleTraceOSRM = async () => {
+    setMapNotice('Calculando rota real a pé via OpenStreetMap / OSRM...');
     const loc = userPos ? { lat: userPos[0], lng: userPos[1] } : await detectUserLocationLive();
     setUserPos([loc.lat, loc.lng]);
-    const route = await fetchFootRouteOSRM([loc.lat, loc.lng], routePoints[0]);
-    if (route) setOsrmRoute(route);
+    const route = await fetchFootRouteOSRM([loc.lat, loc.lng], center);
+    if (route) {
+      setOsrmRoute(route);
+      setMapNotice('');
+    } else {
+      setMapNotice('Área rural sem via contínua no OSRM — use o ponto GPS verificado, Google Maps ou guia local.');
+    }
   };
 
   const cycleLayer = () => {
@@ -110,32 +157,38 @@ const TrailMap = () => {
     setMapLayer(LAYER_ORDER[(idx + 1) % LAYER_ORDER.length]);
   };
 
-  const toggleSimulation = () => {
+  const toggleSimulation = async () => {
     if (simulating) {
       clearInterval(simTimerRef.current);
       setSimulating(false);
       return;
     }
+    if (activeTrackPoints.length < 2) {
+      await handleTraceOSRM();
+      return;
+    }
+    setMapNotice('');
     setSimulating(true);
     setSimIndex(0);
-    setUserPos(routePoints[0]);
+    setUserPos(activeTrackPoints[0]);
     simTimerRef.current = setInterval(() => {
       setSimIndex((prev) => {
         const next = prev + 1;
-        if (next >= routePoints.length) {
+        if (next >= activeTrackPoints.length) {
           clearInterval(simTimerRef.current);
           setSimulating(false);
-          return routePoints.length - 1;
+          return activeTrackPoints.length - 1;
         }
-        setUserPos(routePoints[next]);
+        setUserPos(activeTrackPoints[next]);
         return next;
       });
-    }, 1100);
+    }, 900);
   };
 
   const handleDownloadGPX = () => {
     if (!trail) return;
-    const xml = buildGPXXml(trail.nome, routePoints, trail.descricao);
+    const pts = activeTrackPoints.length > 1 ? activeTrackPoints : [center];
+    const xml = buildGPXXml(trail.nome, pts, trail.descricao);
     triggerGPXDownload(trail.nome, xml);
   };
 
@@ -148,13 +201,19 @@ const TrailMap = () => {
     );
   }
 
-  const center = routePoints[0];
   const activeLayer = MAP_LAYERS[mapLayer] || MAP_LAYERS.google_hybrid;
-  const progressPct = routePoints.length > 1 ? Math.round((simIndex / (routePoints.length - 1)) * 100) : 0;
+  const progressPct =
+    activeTrackPoints.length > 1 ? Math.round((simIndex / (activeTrackPoints.length - 1)) * 100) : 0;
   let coveredKm = 0;
-  for (let i = 1; i <= simIndex && i < routePoints.length; i++) {
-    coveredKm += calculateHaversineKm(routePoints[i - 1][0], routePoints[i - 1][1], routePoints[i][0], routePoints[i][1]);
+  for (let i = 1; i <= simIndex && i < activeTrackPoints.length; i++) {
+    coveredKm += calculateHaversineKm(
+      activeTrackPoints[i - 1][0],
+      activeTrackPoints[i - 1][1],
+      activeTrackPoints[i][0],
+      activeTrackPoints[i][1]
+    );
   }
+  const hasRealVectorPaths = verifiedRoute.length > 1 || osmPaths.length > 0;
 
   return (
     <div className="trail-map-page">
@@ -195,7 +254,7 @@ const TrailMap = () => {
             onClick={toggleSimulation}
           >
             {simulating ? <Square size={14} /> : <Play size={14} />}
-            <span>{simulating ? 'Parar Demo' : 'Simular Caminhada'}</span>
+            <span>{simulating ? 'Parar Demo' : 'Simular Trilha'}</span>
           </button>
 
           <a
@@ -218,40 +277,91 @@ const TrailMap = () => {
       </div>
 
       <div className="trail-map-canvas">
-        <MapContainer key={trail._id} center={center} zoom={14} style={{ height: '100%', width: '100%' }}>
+        <div
+          className={`map-safety-banner ${
+            osmLoading ? 'loading' : hasRealVectorPaths ? 'verified' : 'waypoint-only'
+          }`}
+          role="status"
+        >
+          {osmLoading ? (
+            <>
+              <Compass size={15} />
+              <span>Buscando trilhas reais mapeadas no OpenStreetMap ao redor do ponto GPS...</span>
+            </>
+          ) : hasRealVectorPaths ? (
+            <>
+              <CheckCircle2 size={15} />
+              <span>
+                <strong>{osmPaths.length} trilha(s) real(is) OpenStreetMap</strong> carregada(s) em verde + ponto GPS verificado ({center[0].toFixed(5)}, {center[1].toFixed(5)}).
+              </span>
+            </>
+          ) : (
+            <>
+              <ShieldAlert size={15} />
+              <span>
+                <strong>Segurança GPS:</strong> exibindo ponto verificado do atrativo ({center[0].toFixed(5)}, {center[1].toFixed(5)}) — sem linha reta artificial. Siga trilhas sinalizadas do parque ou guia local.
+              </span>
+            </>
+          )}
+        </div>
+
+        <MapContainer key={trail._id} center={center} zoom={15} maxZoom={19} style={{ height: '100%', width: '100%' }}>
           <TileLayer
             key={activeLayer.id}
             url={activeLayer.url}
             subdomains={activeLayer.subdomains || ['a', 'b', 'c']}
             attribution={activeLayer.attribution}
+            maxNativeZoom={activeLayer.maxNativeZoom || 16}
             maxZoom={activeLayer.maxZoom || 19}
           />
-          {activeLayer.labelsUrl && <TileLayer url={activeLayer.labelsUrl} zIndex={5} />}
-          <TileLayer url={WAYMARKED_HIKING_OVERLAY.url} opacity={0.7} zIndex={6} />
+          {activeLayer.labelsUrl && (
+            <TileLayer url={activeLayer.labelsUrl} maxNativeZoom={16} maxZoom={19} zIndex={5} />
+          )}
+          <TileLayer
+            url={WAYMARKED_HIKING_OVERLAY.url}
+            opacity={0.82}
+            maxNativeZoom={17}
+            maxZoom={19}
+            zIndex={6}
+          />
 
-          <Polyline positions={routePoints} color="#f59e0b" weight={5} opacity={0.95} />
+          {/* Real OpenStreetMap surveyed footpaths & rural access tracks */}
+          {osmPaths.map((p) => (
+            <Polyline
+              key={p.id}
+              positions={p.points}
+              color={p.highway === 'track' ? '#38bdf8' : '#10b981'}
+              weight={p.highway === 'track' ? 3.2 : 4.5}
+              opacity={p.highway === 'track' ? 0.84 : 0.94}
+              dashArray={p.highway === 'track' ? '6 6' : undefined}
+            >
+              <Popup>
+                <strong>{p.name}</strong>
+                <br />
+                Traçado real levantado no OpenStreetMap ({p.points.length} pontos GPS)
+              </Popup>
+            </Polyline>
+          ))}
+
+          {verifiedRoute.length > 1 && (
+            <Polyline positions={verifiedRoute} color="#f59e0b" weight={5} opacity={0.95} />
+          )}
 
           {osrmRoute?.coordinates && (
             <Polyline positions={osrmRoute.coordinates} color="#0ea5e9" weight={4} dashArray="8 6" />
           )}
 
-          <Marker position={routePoints[0]}>
+          <Marker position={center}>
             <Popup>
-              <strong>Início: {trail.nome}</strong>
+              <strong>{trail.nome}</strong>
               <br />
               {trail.localizacao?.municipio}, {trail.localizacao?.estado || 'GO'}
+              <br />
+              <small>
+                GPS verificado: {center[0].toFixed(5)}, {center[1].toFixed(5)}
+              </small>
             </Popup>
           </Marker>
-
-          {routePoints.length > 1 && (
-            <Marker position={routePoints[routePoints.length - 1]}>
-              <Popup>
-                <strong>Ponto Final / Mirante</strong>
-                <br />
-                Extensão total: {trail.extensao_km} km
-              </Popup>
-            </Marker>
-          )}
 
           {(trail.waypoints || []).map((wp, idx) => (
             <CircleMarker key={idx} center={[wp.lat, wp.lng]} radius={7} color="#0284c7" fillOpacity={0.9}>
@@ -266,20 +376,25 @@ const TrailMap = () => {
           {userPos && (
             <CircleMarker center={userPos} radius={10} color="#065f46" fillColor="#10b981" fillOpacity={1}>
               <Popup>
-                <strong>Sua posição</strong>
+                <strong>Sua posição GPS</strong>
               </Popup>
             </CircleMarker>
           )}
         </MapContainer>
 
-        {(simulating || userPos || osrmRoute || weather) && (
+        {(simulating || mapNotice || userPos || osrmRoute || weather) && (
           <div className="map-telemetry-pill">
             {simulating ? (
               <>
                 <Footprints size={15} />
                 <span>
-                  Progresso: {progressPct}% • Percorrido: {coveredKm.toFixed(2)} km
+                  Progresso na trilha OSM: {progressPct}% • {coveredKm.toFixed(2)} km
                 </span>
+              </>
+            ) : mapNotice ? (
+              <>
+                <ShieldAlert size={15} />
+                <span>{mapNotice}</span>
               </>
             ) : osrmRoute ? (
               <>

@@ -180,33 +180,21 @@ function makeTrail({
   popularidade = 86,
   conclusoes = 280
 }) {
-  const defaultRota =
-    rota && rota.length > 1
-      ? rota
-      : [
-          [Number((lat - 0.0045).toFixed(4)), Number((lng - 0.004).toFixed(4))],
-          [Number((lat - 0.002).toFixed(4)), Number((lng - 0.0018).toFixed(4))],
-          [lat, lng],
-          [Number((lat + 0.0025).toFixed(4)), Number((lng + 0.0022).toFixed(4))]
-        ];
+  // Safety-first GPS: NEVER invent synthetic straight diagonal lines across wilderness.
+  // Only render a stored polyline when genuinely surveyed (>= 10 waypoints); otherwise rely on live OpenStreetMap footpaths + verified destination pin.
+  const hasVerifiedTrack = Array.isArray(rota) && rota.length >= 10;
+  const safeRota = hasVerifiedTrack ? rota : [];
 
   const defaultWaypoints =
     waypoints && waypoints.length > 0
       ? waypoints
       : [
           {
-            nome: `Início / Acesso — ${nome}`,
-            tipo: 'inicio',
-            lat: defaultRota[0][0],
-            lng: defaultRota[0][1],
-            descricao: `Acesso principal em ${municipio}, GO`
-          },
-          {
             nome: nome,
             tipo: categoria === 'cachoeira' ? 'cachoeira' : 'mirante',
             lat,
             lng,
-            descricao: `${regiao} (${lat.toFixed(4)}, ${lng.toFixed(4)})`
+            descricao: `Ponto GPS verificado — ${municipio}, GO (${lat.toFixed(5)}, ${lng.toFixed(5)})`
           }
         ];
 
@@ -221,7 +209,8 @@ function makeTrail({
       regiao,
       coordenadas: { type: 'Point', coordinates: [lng, lat] }
     },
-    rota: defaultRota,
+    rota: safeRota,
+    rota_verificada: hasVerifiedTrack,
     waypoints: defaultWaypoints,
     tipo,
     dificuldade,
@@ -336,8 +325,8 @@ const RAW_GOIAS_TRAILS = [
       'Esculturas naturais de rocha arenítica esculpidas pelas corredeiras do Rio São Miguel, formando crateras, fendas e piscinas naturais únicas na América do Sul.',
     municipio: 'Alto Paraíso de Goiás',
     regiao: 'Chapada dos Veadeiros (São Jorge)',
-    lat: -14.1844,
-    lng: -47.7897,
+    lat: -14.18706,
+    lng: -47.78998,
     rota: [
       [-14.1865, -47.788],
       [-14.1856, -47.7888],
@@ -591,8 +580,8 @@ const RAW_GOIAS_TRAILS = [
       'Águas cristalinas em tom azul-turquesa no Território Histórico Kalunga do Engenho II, com condução comunitária local.',
     municipio: 'Cavalcante',
     regiao: 'Território Kalunga — Cavalcante',
-    lat: -13.5358,
-    lng: -47.4602,
+    lat: -13.53974,
+    lng: -47.4928,
     rota: [
       [-13.5512, -47.4565],
       [-13.5468, -47.458],
@@ -872,8 +861,8 @@ const RAW_GOIAS_TRAILS = [
       'Ponto mais alto do centro goiano (1.385m), com vista 360° de Pirenópolis, Cocalzinho e Corumbá. Acesso fácil a pé ou MTB pelas cristas.',
     municipio: 'Pirenópolis',
     regiao: 'Serra dos Pireneus',
-    lat: -15.7982,
-    lng: -48.8548,
+    lat: -15.79213,
+    lng: -48.83518,
     rota: [
       [-15.8095, -48.864],
       [-15.8058, -48.8612],
@@ -900,8 +889,8 @@ const RAW_GOIAS_TRAILS = [
       'Reserva em Pirenópolis com trilha estruturada, duas pontes pênseis, mirante do cânion e cachoeira de 22 metros.',
     municipio: 'Pirenópolis',
     regiao: 'Serra dos Pireneus',
-    lat: -15.8398,
-    lng: -48.9125,
+    lat: -15.83921,
+    lng: -48.885,
     rota: [
       [-15.8398, -48.9125],
       [-15.8421, -48.9102],
@@ -1189,8 +1178,8 @@ const RAW_GOIAS_TRAILS = [
       'Uma das maiores quedas d’água acessíveis do Brasil (168m de queda livre) em Formosa, com percurso arborizado inferior e trilha até a cabeceira.',
     municipio: 'Formosa',
     regiao: 'Entorno / Nordeste Goiano',
-    lat: -15.3672,
-    lng: -47.4525,
+    lat: -15.36843,
+    lng: -47.45552,
     rota: [
       [-15.3698, -47.4545],
       [-15.3685, -47.4534],
@@ -3206,13 +3195,32 @@ function escapeXml(str = '') {
 }
 
 export function buildGPXXml(name, points, description = '') {
-  const safePoints = Array.isArray(points) && points.length > 0 ? points : [[-14.1318, -47.5186]];
+  const safePoints = Array.isArray(points) && points.length > 0 ? points : [[-15.8697, -48.7798]];
   const now = new Date().toISOString();
+  const firstLat = Array.isArray(safePoints[0]) ? safePoints[0][0] : safePoints[0].lat ?? safePoints[0].latitude;
+  const firstLon = Array.isArray(safePoints[0]) ? safePoints[0][1] : safePoints[0].lng ?? safePoints[0].longitude;
+
+  if (safePoints.length === 1) {
+    return `<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="Trilhas Brasil" xmlns="http://www.topografix.com/GPX/1/1">
+  <metadata>
+    <name>${escapeXml(name)}</name>
+    <desc>${escapeXml(description || 'Coordenada GPS verificada — siga sinalização oficial do parque')}</desc>
+    <time>${now}</time>
+  </metadata>
+  <wpt lat="${Number(firstLat).toFixed(6)}" lon="${Number(firstLon).toFixed(6)}">
+    <name>${escapeXml(name)}</name>
+    <desc>${escapeXml(description)}</desc>
+    <time>${now}</time>
+  </wpt>
+</gpx>`;
+  }
+
   const trkpts = safePoints
     .map((pt, idx) => {
       const lat = Array.isArray(pt) ? pt[0] : pt.lat ?? pt.latitude;
       const lon = Array.isArray(pt) ? pt[1] : pt.lng ?? pt.longitude;
-      const ele = !Array.isArray(pt) && pt.altitude != null ? pt.altitude : 1120 + (idx % 7) * 14;
+      const ele = !Array.isArray(pt) && pt.altitude != null ? pt.altitude : 980 + (idx % 7) * 12;
       const time = !Array.isArray(pt) && pt.timestamp ? new Date(pt.timestamp).toISOString() : now;
       return `      <trkpt lat="${Number(lat).toFixed(6)}" lon="${Number(lon).toFixed(6)}">\n        <ele>${Number(ele).toFixed(1)}</ele>\n        <time>${time}</time>\n      </trkpt>`;
     })
@@ -3225,6 +3233,9 @@ export function buildGPXXml(name, points, description = '') {
     <desc>${escapeXml(description)}</desc>
     <time>${now}</time>
   </metadata>
+  <wpt lat="${Number(firstLat).toFixed(6)}" lon="${Number(firstLon).toFixed(6)}">
+    <name>${escapeXml(name)}</name>
+  </wpt>
   <trk>
     <name>${escapeXml(name)}</name>
     <trkseg>

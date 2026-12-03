@@ -1154,3 +1154,14 @@
 .knowledge-rating-link:hover {
   text-decoration: underline;
 }
+
+.earth-inmet-pill {
+  background: rgba(124, 45, 18, 0.92) !important;
+  border-color: rgba(251, 191, 36, 0.55) !important;
+  color: #fde68a !important;
+  text-decoration: none;
+}
+
+.earth-inmet-pill:hover {
+  background: rgba(154, 52, 18, 0.98) !important;
+}

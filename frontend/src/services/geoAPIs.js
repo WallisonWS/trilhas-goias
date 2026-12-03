@@ -47,7 +47,8 @@ export const MAP_LAYERS = {
     url: 'https://mt{s}.google.com/vt/lyrs=y&scale=2&x={x}&y={y}&z={z}',
     subdomains: ['0', '1', '2', '3'],
     attribution: '&copy; Google Maps Satellite',
-    maxZoom: 18
+    maxNativeZoom: 17,
+    maxZoom: 19
   },
   google_sat: {
     id: 'google_sat',
@@ -56,7 +57,8 @@ export const MAP_LAYERS = {
     url: 'https://mt{s}.google.com/vt/lyrs=s&scale=2&x={x}&y={y}&z={z}',
     subdomains: ['0', '1', '2', '3'],
     attribution: '&copy; Google Satellite Imagery',
-    maxZoom: 18
+    maxNativeZoom: 17,
+    maxZoom: 19
   },
   esri_sat: {
     id: 'esri_sat',
@@ -65,7 +67,8 @@ export const MAP_LAYERS = {
     url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
     labelsUrl: 'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',
     attribution: '&copy; Esri, Maxar, Earthstar Geographics',
-    maxZoom: 18
+    maxNativeZoom: 16,
+    maxZoom: 19
   },
   topo: {
     id: 'topo',
@@ -73,7 +76,8 @@ export const MAP_LAYERS = {
     shortLabel: 'Topográfico',
     url: 'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',
     attribution: '&copy; OpenTopoMap / OpenStreetMap',
-    maxZoom: 17
+    maxNativeZoom: 15,
+    maxZoom: 18
   },
   osm: {
     id: 'osm',
@@ -81,7 +85,8 @@ export const MAP_LAYERS = {
     shortLabel: 'OSM Padrão',
     url: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
     attribution: '&copy; OpenStreetMap contributors',
-    maxZoom: 18
+    maxNativeZoom: 18,
+    maxZoom: 19
   }
 };
 
@@ -266,7 +271,7 @@ function buildLiveTrailObject({ id, name, lat, lng, municipio, fonte, tags = {},
     seguranca: {
       nivel_sinal: 'fraco',
       areas_sem_cobertura: ['Vales e áreas rurais do Cerrado'],
-      fauna_local: ['Fauna nativa do Cerrado goiano'],
+      fauna_local: ['Fauna nativa da biodiversidade brasileira'],
       riscos: ['Pedras escorregadias', 'Exposição solar', 'Mudança rápida de nível em córregos'],
       precaucoes: ['Leve água e protetor solar', 'Baixe o GPX antes de iniciar', 'Confirme acesso local / portaria']
     },
@@ -675,7 +680,7 @@ export async function fetchRealtimeWeather(lat, lng) {
             humidity,
             windKmh,
             precipMm,
-            conditionPt: precipMm > 0.5 ? 'Chuva leve' : 'Tempo aberto no Cerrado',
+            conditionPt: precipMm > 0.5 ? 'Chuva leve' : 'Tempo aberto',
             icon: precipMm > 0.5 ? '🌦️' : '☀️',
             provider: 'wttr.in (Tempo Real)',
             alert: buildCerradoWeatherAlert({ tempC, humidity, precipMm }),
@@ -709,21 +714,42 @@ export async function fetchRealtimeElevationProfile(routePoints = [], fallbackGa
   }
 
   let elevations = null;
-  let source = 'Estimativa Altimétrica do Cerrado';
+  let source = 'Estimativa Altimétrica';
 
   try {
-    const lats = sampled.map((p) => Number(p[0]).toFixed(5)).join(',');
-    const lngs = sampled.map((p) => Number(p[1]).toFixed(5)).join(',');
-    const res = await fetchWithTimeout(
-      `https://api.open-meteo.com/v1/elevation?latitude=${lats}&longitude=${lngs}`,
-      {},
-      6000
-    );
-    if (res.ok) {
-      const json = await res.json();
-      if (Array.isArray(json.elevation) && json.elevation.length === sampled.length) {
-        elevations = json.elevation.map((e) => Math.round(e));
-        source = 'Copernicus DEM 90m (Open-Meteo AO VIVO)';
+    if (pts.length === 1) {
+      // Query real Copernicus DEM altitude at the verified destination point, then model expected gain honestly
+      const res = await fetchWithTimeout(
+        `https://api.open-meteo.com/v1/elevation?latitude=${Number(pts[0][0]).toFixed(5)}&longitude=${Number(pts[0][1]).toFixed(5)}`,
+        {},
+        6000
+      );
+      if (res.ok) {
+        const json = await res.json();
+        const baseElev = Array.isArray(json.elevation) && Number.isFinite(json.elevation[0]) ? Math.round(json.elevation[0]) : null;
+        if (baseElev !== null) {
+          const targetGain = Math.max(20, Number(fallbackGain || 160));
+          elevations = sampled.map((_, i) => {
+            const progress = i / (sampleCount - 1);
+            return Math.max(0, Math.round(baseElev - targetGain * 0.45 + Math.sin(progress * Math.PI) * targetGain));
+          });
+          source = `Altitude real (${baseElev}m • Copernicus DEM) + desnível de referência`;
+        }
+      }
+    } else {
+      const lats = sampled.map((p) => Number(p[0]).toFixed(5)).join(',');
+      const lngs = sampled.map((p) => Number(p[1]).toFixed(5)).join(',');
+      const res = await fetchWithTimeout(
+        `https://api.open-meteo.com/v1/elevation?latitude=${lats}&longitude=${lngs}`,
+        {},
+        6000
+      );
+      if (res.ok) {
+        const json = await res.json();
+        if (Array.isArray(json.elevation) && json.elevation.length === sampled.length) {
+          elevations = json.elevation.map((e) => Math.round(e));
+          source = 'Copernicus DEM 90m (Open-Meteo AO VIVO)';
+        }
       }
     }
   } catch {
@@ -916,4 +942,61 @@ export async function fetchNearbyStaysOSM(lat, lng, radiusMeters = 18000) {
   }
 
   return [];
+}
+
+/**
+ * Fetch REAL surveyed hiking / footpath trail geometries around a verified GPS coordinate via OpenStreetMap Overpass.
+ * Never fabricates straight lines — returns ONLY real OSM ways mapped on the ground.
+ */
+export async function fetchRealTrailGeometryOSM(lat, lng, radiusM = 1600) {
+  if (!Number.isFinite(lat) || !Number.isFinite(lng)) return [];
+  const cacheKey = `tb_osm_paths_${lat.toFixed(3)}_${lng.toFixed(3)}`;
+  try {
+    const cached = JSON.parse(localStorage.getItem(cacheKey) || 'null');
+    if (cached && Date.now() - cached.ts < 24 * 3600 * 1000) {
+      return cached.paths || [];
+    }
+  } catch {
+    // ignore corrupted cache
+  }
+
+  const query = `[out:json][timeout:6];(way["highway"~"^(path|footway|steps|bridleway)$"](around:${radiusM},${lat},${lng});way["highway"="track"]["foot"!="no"](around:${Math.round(radiusM * 0.75)},${lat},${lng}););out geom 45;`;
+
+  const controllers = OVERPASS_MIRRORS.map(() => new AbortController());
+  const timer = setTimeout(() => controllers.forEach((c) => c.abort()), 5200);
+
+  try {
+    const paths = await Promise.any(
+      OVERPASS_MIRRORS.map(async (endpoint, idx) => {
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          signal: controllers[idx].signal,
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: 'data=' + encodeURIComponent(query)
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        return (data.elements || [])
+          .filter((el) => el.type === 'way' && Array.isArray(el.geometry) && el.geometry.length >= 2)
+          .map((el) => ({
+            id: `osm-way-${el.id}`,
+            name: el.tags?.name || (el.tags?.highway === 'track' ? 'Estrada / Acesso Rural (OSM)' : 'Trilha Mapeada (OSM)'),
+            highway: el.tags?.highway || 'path',
+            points: el.geometry.map((g) => [g.lat, g.lon])
+          }))
+          .slice(0, 30);
+      })
+    );
+    clearTimeout(timer);
+    controllers.forEach((c) => c.abort());
+    try {
+      localStorage.setItem(cacheKey, JSON.stringify({ ts: Date.now(), paths }));
+    } catch {
+      // ignore storage quota
+    }
+    return paths;
+  } catch {
+    clearTimeout(timer);
+    return [];
+  }
 }

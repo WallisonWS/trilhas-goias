@@ -214,3 +214,39 @@
 .fade-in {
   animation: fadeIn 0.45s ease-out;
 }
+
+/* Floating Smooth Scroll-to-Top Button */
+.scroll-top-fab {
+  position: fixed;
+  right: 20px;
+  bottom: 24px;
+  z-index: 1060;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgba(6, 19, 12, 0.9);
+  border: 1px solid rgba(52, 211, 153, 0.45);
+  color: #6ee7b7;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 10px 26px rgba(6, 19, 12, 0.36);
+  cursor: pointer;
+}
+
+.scroll-top-fab:hover {
+  background: #059669;
+  color: #ffffff;
+  border-color: #6ee7b7;
+}
+
+@media (max-width: 820px) {
+  .scroll-top-fab {
+    right: 14px;
+    bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+    width: 42px;
+    height: 42px;
+  }
+}

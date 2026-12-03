@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import {
   AlertTriangle,
   CloudRain,
@@ -274,47 +275,45 @@ const Forum = () => {
           </button>
         </div>
 
-        {/* Navigation Tabs */}
+        {/* Navigation Tabs with Spring Glide Indicator */}
         <div className="forum-tabs" role="tablist">
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === 'noticias'}
-            className={`tab-button ${activeTab === 'noticias' ? 'active' : ''}`}
-            onClick={() => handleTabChange('noticias')}
-          >
-            <Newspaper size={16} /> Notícias Ao Vivo ({liveNews.length})
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === 'parques'}
-            className={`tab-button ${activeTab === 'parques' ? 'active' : ''}`}
-            onClick={() => handleTabChange('parques')}
-          >
-            <CloudSun size={16} /> Boletim dos Parques ({parkBulletins.length || 12})
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === 'posts'}
-            className={`tab-button ${activeTab === 'posts' ? 'active' : ''}`}
-            onClick={() => handleTabChange('posts')}
-          >
-            <Users size={16} /> Comunidade ({posts.length})
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === 'chat'}
-            className={`tab-button ${activeTab === 'chat' ? 'active' : ''}`}
-            onClick={() => handleTabChange('chat')}
-          >
-            <MessageSquare size={16} /> Chat Ao Vivo
-          </button>
+          {[
+            { id: 'noticias', label: `Notícias Ao Vivo (${liveNews.length})`, Icon: Newspaper },
+            { id: 'parques', label: `Boletim dos Parques (${parkBulletins.length || 12})`, Icon: CloudSun },
+            { id: 'posts', label: `Comunidade (${posts.length})`, Icon: Users },
+            { id: 'chat', label: 'Chat Ao Vivo', Icon: MessageSquare }
+          ].map(({ id: tabId, label, Icon }) => {
+            const selected = activeTab === tabId;
+            return (
+              <button
+                key={tabId}
+                type="button"
+                role="tab"
+                aria-selected={selected}
+                className={`tab-button ${selected ? 'active' : ''}`}
+                onClick={() => handleTabChange(tabId)}
+              >
+                <Icon size={16} />
+                <span>{label}</span>
+                {selected && (
+                  <motion.span
+                    layoutId="forumTabUnderline"
+                    className="tab-spring-bar"
+                    transition={{ type: 'spring', stiffness: 460, damping: 32 }}
+                  />
+                )}
+              </button>
+            );
+          })}
         </div>
 
-        <div className="forum-content">
+        <motion.div
+          key={activeTab}
+          className="forum-content"
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.22, ease: 'easeOut' }}
+        >
           {/* TAB 1: LIVE DAILY NEWS & OFFICIAL INMET ALERTS */}
           {activeTab === 'noticias' && (
             <div className="live-news-view">
@@ -729,7 +728,7 @@ const Forum = () => {
               </div>
             </div>
           )}
-        </div>
+        </motion.div>
       </div>
     </div>
   );

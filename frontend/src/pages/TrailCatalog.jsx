@@ -124,7 +124,7 @@ const TrailCatalog = () => {
     try {
       setSearchingLive(true);
       if (!silent) {
-        setLiveStatus(`Buscando em tempo real via OpenStreetMap (${munText || queryText || 'Todo Goiás'})...`);
+        setLiveStatus(`Buscando em tempo real via OpenStreetMap (${munText || queryText || 'Todo o Brasil'})...`);
       }
       const found = await searchLiveGoiasPlaces(queryText, munText);
       setLiveTrails(found);

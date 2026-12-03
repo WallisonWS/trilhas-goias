@@ -1652,3 +1652,63 @@
     height: 44px;
   }
 }
+
+/* Smooth Spring Animated Tab Underline + Touch-Snap Scroll */
+.trail-tabs {
+  -webkit-overflow-scrolling: touch;
+  scroll-snap-type: x proximity;
+}
+
+.trail-tabs .tab {
+  position: relative;
+  border-bottom: none;
+  scroll-snap-align: start;
+}
+
+.trail-tabs .tab.active {
+  border-bottom-color: transparent;
+}
+
+.trail-tab-spring-bar {
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  bottom: 0;
+  height: 3px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #10b981, #059669);
+}
+
+/* Hiker GPS Safety Strip inside Map Tab */
+.gps-safety-strip {
+  margin-top: 0.7rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.55rem 0.85rem;
+  border-radius: 10px;
+  font-size: 0.82rem;
+  line-height: 1.4;
+}
+
+.gps-safety-strip svg {
+  flex-shrink: 0;
+}
+
+.gps-safety-strip.verified {
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  color: #065f46;
+}
+
+.gps-safety-strip.waypoint-only {
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  color: #92400e;
+}
+
+.gps-safety-strip.loading {
+  background: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  color: #334155;
+}

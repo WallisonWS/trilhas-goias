@@ -240,12 +240,6 @@ function makeNationalTrail({
   const satWide = getSatelliteSnapshotUrl(lat, lng, 0.032, 960, 540);
   const hasRealPhoto = Array.isArray(fotos) && fotos.length > 0;
   const finalFotos = hasRealPhoto ? [...fotos, satWide] : [satWide];
-  const defaultRota = [
-    [Number((lat - 0.005).toFixed(4)), Number((lng - 0.0045).toFixed(4))],
-    [Number((lat - 0.0022).toFixed(4)), Number((lng - 0.002).toFixed(4))],
-    [lat, lng],
-    [Number((lat + 0.0028).toFixed(4)), Number((lng + 0.0024).toFixed(4))]
-  ];
 
   return {
     _id: id,
@@ -258,21 +252,16 @@ function makeNationalTrail({
       regiao,
       coordenadas: { type: 'Point', coordinates: [lng, lat] }
     },
-    rota: defaultRota,
+    // Safety-first: never draw synthetic straight lines across wilderness; real OpenStreetMap trails load dynamically on map open.
+    rota: [],
+    rota_verificada: false,
     waypoints: [
-      {
-        nome: `Acesso Principal — ${nome}`,
-        tipo: 'inicio',
-        lat: defaultRota[0][0],
-        lng: defaultRota[0][1],
-        descricao: `Ponto de partida em ${municipio}, ${estado}`
-      },
       {
         nome,
         tipo: categoria === 'cachoeira' ? 'cachoeira' : 'mirante',
         lat,
         lng,
-        descricao: `${regiao} (${lat.toFixed(4)}, ${lng.toFixed(4)})`
+        descricao: `Ponto GPS verificado — ${municipio}, ${estado} (${lat.toFixed(5)}, ${lng.toFixed(5)})`
       }
     ],
     tipo,
@@ -431,8 +420,8 @@ export const NATIONAL_BRAZIL_TRAILS = [
     estado: 'MG',
     regiao: 'Serra da Canastra',
     bioma: 'Cerrado',
-    lat: -20.3086,
-    lng: -46.5236,
+    lat: -20.30191,
+    lng: -46.52234,
     categoria: 'cachoeira',
     dificuldade: 'moderada',
     extensao_km: 6.8,
@@ -928,8 +917,8 @@ export const NATIONAL_BRAZIL_TRAILS = [
     estado: 'RS',
     regiao: 'Aparados da Serra',
     bioma: 'Campos de Cima da Serra / Araucárias',
-    lat: -29.1672,
-    lng: -50.0836,
+    lat: -29.16881,
+    lng: -50.09759,
     categoria: 'parque',
     dificuldade: 'facil',
     extensao_km: 6.3,
@@ -996,8 +985,8 @@ export const NATIONAL_BRAZIL_TRAILS = [
     estado: 'MS',
     regiao: 'Serra da Bodoquena',
     bioma: 'Cerrado / Pantanal',
-    lat: -21.1447,
-    lng: -56.5917,
+    lat: -21.14471,
+    lng: -56.59151,
     categoria: 'caverna',
     dificuldade: 'facil',
     extensao_km: 1.6,
@@ -1564,8 +1553,8 @@ export const NATIONAL_BRAZIL_TRAILS = [
     estado: 'MG',
     regiao: 'Serra do Ibitipoca',
     bioma: 'Mata Atlântica / Campos Rupestres',
-    lat: -21.7014,
-    lng: -43.8962,
+    lat: -21.69609,
+    lng: -43.88608,
     categoria: 'cachoeira',
     dificuldade: 'dificil',
     extensao_km: 16.0,
@@ -1931,8 +1920,8 @@ export const NATIONAL_BRAZIL_TRAILS = [
     estado: 'PR',
     regiao: 'Serra da Esperança — PR',
     bioma: 'Mata Atlântica / Araucárias',
-    lat: -25.1064,
-    lng: -51.1986,
+    lat: -25.06367,
+    lng: -51.29724,
     categoria: 'cachoeira',
     dificuldade: 'moderada',
     extensao_km: 5.4,
@@ -1996,8 +1985,8 @@ export const NATIONAL_BRAZIL_TRAILS = [
     estado: 'PR',
     regiao: 'Campos Gerais — Tibagi',
     bioma: 'Cerrado / Campos Gerais',
-    lat: -24.5653,
-    lng: -50.2564,
+    lat: -24.54944,
+    lng: -50.26940,
     categoria: 'parque',
     dificuldade: 'facil',
     extensao_km: 5.0,

@@ -4,6 +4,7 @@ import { AuthProvider } from './context/AuthContext';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import MobileBottomNav from './components/MobileBottomNav';
+import ScrollToTopButton from './components/ScrollToTopButton';
 import Home from './pages/Home';
 import Login from './pages/Login';
 import Register from './pages/Register';
@@ -54,6 +55,7 @@ function AppShell() {
         </Routes>
       </main>
       {!hideFooter && <Footer />}
+      <ScrollToTopButton hidden={hideFooter} />
       {!hideMobileDock && <MobileBottomNav />}
     </div>
   );

@@ -238,10 +238,23 @@
   border-top: 1px solid var(--border);
 }
 
+.trail-stats {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+  padding-top: 0.7rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--ink-700);
+}
+
 .trail-stats span {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
+  white-space: nowrap;
 }
 
 .trail-stats svg {
@@ -249,19 +262,20 @@
 }
 
 .trail-card-footer-actions {
-  display: flex;
-  gap: 0.5rem;
-  padding: 0.75rem 1.15rem;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.42rem;
+  padding: 0.72rem 1rem;
   background: #f8fbf9;
   border-top: 1px solid #e7efe9;
 }
 
 .card-mini-btn {
-  flex: 1;
+  min-width: 0;
   text-align: center;
-  padding: 7px 10px;
+  padding: 7px 8px;
   border-radius: 9px;
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   font-weight: 600;
   text-decoration: none;
   background: #ecfdf5;
@@ -270,6 +284,9 @@
   align-items: center;
   justify-content: center;
   gap: 5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .card-mini-btn:hover {
@@ -464,4 +481,16 @@
   .trails-grid {
     grid-template-columns: 1fr;
   }
+}
+
+/* Prevent filter CTA button overflow on mobile viewports */
+.filters-section .btn {
+  white-space: normal;
+  text-align: center;
+  max-width: 100%;
+}
+
+.trail-card {
+  overflow: hidden;
+  min-width: 0;
 }

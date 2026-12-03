@@ -55,6 +55,7 @@ import {
   fetchFootRouteOSRM,
   fetchNearbyStaysOSM,
   fetchNearbyWikimediaPhotos,
+  fetchRealTrailGeometryOSM,
   fetchRealtimeElevationProfile,
   fetchRealtimeWeather,
   getGoogleEarthUrl,
@@ -94,6 +95,8 @@ const TrailDetailsAdvanced = () => {
   const [leafletLayerKey, setLeafletLayerKey] = useState('google_hybrid');
   const [osrmRoute, setOsrmRoute] = useState(null);
   const [osrmStatus, setOsrmStatus] = useState('');
+  const [osmPaths, setOsmPaths] = useState([]);
+  const [loadingOsmPaths, setLoadingOsmPaths] = useState(false);
 
   const [showReviewForm, setShowReviewForm] = useState(false);
   const [reviewForm, setReviewForm] = useState({ avaliacao: 5, quando: 'Esta semana', comentario: '', dicas: '' });
@@ -153,6 +156,34 @@ const TrailDetailsAdvanced = () => {
           .then((stays) => setOsmStays(stays))
           .catch(() => setOsmStays([]))
           .finally(() => setLoadingOsmStays(false));
+        setLoadingOsmPaths(true);
+        fetchRealTrailGeometryOSM(lat, lng, 1800)
+          .then((paths) => {
+            const safePaths = paths || [];
+            setOsmPaths(safePaths);
+            if ((!tData.rota || tData.rota.length < 10) && safePaths.length > 0) {
+              const footpaths = safePaths.filter((p) => p.highway !== 'track' && p.points?.length >= 3);
+              const best = [...(footpaths.length ? footpaths : safePaths)].sort(
+                (a, b) => (b.points?.length || 0) - (a.points?.length || 0)
+              )[0];
+              if (best?.points?.length >= 3) {
+                fetchRealtimeElevationProfile(best.points, tData.desnivel_metros, tData.extensao_km)
+                  .then((profile) => {
+                    setElevationData(profile.points);
+                    setElevationStats({
+                      minElevation: profile.minElevation,
+                      maxElevation: profile.maxElevation,
+                      gain: profile.gain,
+                      loss: profile.loss,
+                      source: profile.source
+                    });
+                  })
+                  .catch(() => {});
+              }
+            }
+          })
+          .catch(() => setOsmPaths([]))
+          .finally(() => setLoadingOsmPaths(false));
         fetchRealtimeElevationProfile(pts, tData.desnivel_metros, tData.extensao_km)
           .then((profile) => {
             setElevationData(profile.points);
@@ -209,9 +240,12 @@ const TrailDetailsAdvanced = () => {
 
   const handleDownloadGPX = () => {
     if (!trail) return;
+    const bestOsm = [...osmPaths].sort((a, b) => (b.points?.length || 0) - (a.points?.length || 0))[0];
     const pts =
-      trail.rota && trail.rota.length > 0
+      trail.rota && trail.rota.length >= 10
         ? trail.rota
+        : bestOsm?.points?.length > 1
+        ? bestOsm.points
         : [[trail.localizacao.coordenadas.coordinates[1], trail.localizacao.coordenadas.coordinates[0]]];
     const xml = buildGPXXml(trail.nome, pts, trail.descricao);
     triggerGPXDownload(trail.nome, xml);
@@ -473,50 +507,34 @@ const TrailDetailsAdvanced = () => {
           <div className="trail-layout">
             {/* Left Column - Main Content */}
             <div className="trail-main">
-              {/* Tabs */}
-              <div className="trail-tabs">
-                <button
-                  type="button"
-                  className={`tab ${activeTab === 'overview' ? 'active' : ''}`}
-                  onClick={() => setActiveTab('overview')}
-                >
-                  Visão Geral
-                </button>
-                <button
-                  type="button"
-                  className={`tab ${activeTab === 'map' ? 'active' : ''}`}
-                  onClick={() => setActiveTab('map')}
-                >
-                  Mapa &amp; Satélite
-                </button>
-                <button
-                  type="button"
-                  className={`tab ${activeTab === 'elevation' ? 'active' : ''}`}
-                  onClick={() => setActiveTab('elevation')}
-                >
-                  Elevação Real
-                </button>
-                <button
-                  type="button"
-                  className={`tab ${activeTab === 'photos' ? 'active' : ''}`}
-                  onClick={() => setActiveTab('photos')}
-                >
-                  Fotos &amp; Satélite ({(trail.fotos?.length || 0) + wikimediaPhotos.length})
-                </button>
-                <button
-                  type="button"
-                  className={`tab ${activeTab === 'stays' ? 'active' : ''}`}
-                  onClick={() => setActiveTab('stays')}
-                >
-                  Hospedagens ({recommendedStays.length + osmStays.length})
-                </button>
-                <button
-                  type="button"
-                  className={`tab ${activeTab === 'reviews' ? 'active' : ''}`}
-                  onClick={() => setActiveTab('reviews')}
-                >
-                  Avaliações ({ratingSummary.totalCount})
-                </button>
+              {/* Tabs with Spring Glide Indicator */}
+              <div className="trail-tabs" role="tablist">
+                {[
+                  { id: 'overview', label: 'Visão Geral' },
+                  { id: 'map', label: 'Mapa & Satélite' },
+                  { id: 'elevation', label: 'Elevação Real' },
+                  { id: 'photos', label: `Fotos & Satélite (${(trail.fotos?.length || 0) + wikimediaPhotos.length})` },
+                  { id: 'stays', label: `Hospedagens (${recommendedStays.length + osmStays.length})` },
+                  { id: 'reviews', label: `Avaliações (${ratingSummary.totalCount})` }
+                ].map((tabItem) => (
+                  <button
+                    key={tabItem.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={activeTab === tabItem.id}
+                    className={`tab ${activeTab === tabItem.id ? 'active' : ''}`}
+                    onClick={() => setActiveTab(tabItem.id)}
+                  >
+                    <span>{tabItem.label}</span>
+                    {activeTab === tabItem.id && (
+                      <motion.span
+                        layoutId="trailTabUnderline"
+                        className="trail-tab-spring-bar"
+                        transition={{ type: 'spring', stiffness: 460, damping: 32 }}
+                      />
+                    )}
+                  </button>
+                ))}
               </div>
 
               <div className="tab-content">
@@ -794,6 +812,20 @@ const TrailDetailsAdvanced = () => {
                         )}
                       </div>
                       {osrmStatus && <p className="osrm-status-msg">{osrmStatus}</p>}
+                      <div
+                        className={`gps-safety-strip ${
+                          loadingOsmPaths ? 'loading' : osmPaths.length > 0 ? 'verified' : 'waypoint-only'
+                        }`}
+                      >
+                        <Shield size={15} />
+                        <span>
+                          {loadingOsmPaths
+                            ? 'Buscando trilhas reais levantadas no OpenStreetMap ao redor do ponto GPS...'
+                            : osmPaths.length > 0
+                            ? `${osmPaths.length} trilha(s) real(is) OpenStreetMap exibida(s) em verde + ponto GPS verificado (${lat.toFixed(5)}, ${lng.toFixed(5)}).`
+                            : `Segurança GPS: exibindo ponto verificado do atrativo (${lat.toFixed(5)}, ${lng.toFixed(5)}) sem traçado artificial. Siga trilhas sinalizadas ou guia local.`}
+                        </span>
+                      </div>
                     </div>
 
                     <div className="map-container-advanced">
@@ -806,18 +838,44 @@ const TrailDetailsAdvanced = () => {
                           referrerPolicy="no-referrer-when-downgrade"
                         />
                       ) : (
-                        <MapContainer center={[lat, lng]} zoom={14} style={{ height: '580px', width: '100%' }}>
+                        <MapContainer center={[lat, lng]} zoom={15} maxZoom={19} style={{ height: '580px', width: '100%' }}>
                           <TileLayer
                             key={activeLayer.id}
                             url={activeLayer.url}
                             subdomains={activeLayer.subdomains || ['a', 'b', 'c']}
                             attribution={activeLayer.attribution}
+                            maxNativeZoom={activeLayer.maxNativeZoom || 16}
                             maxZoom={activeLayer.maxZoom || 19}
                           />
-                          {activeLayer.labelsUrl && <TileLayer url={activeLayer.labelsUrl} zIndex={5} />}
-                          <TileLayer url={WAYMARKED_HIKING_OVERLAY.url} opacity={0.65} zIndex={6} />
+                          {activeLayer.labelsUrl && (
+                            <TileLayer url={activeLayer.labelsUrl} maxNativeZoom={16} maxZoom={19} zIndex={5} />
+                          )}
+                          <TileLayer
+                            url={WAYMARKED_HIKING_OVERLAY.url}
+                            opacity={0.82}
+                            maxNativeZoom={17}
+                            maxZoom={19}
+                            zIndex={6}
+                          />
 
-                          {trail.rota && trail.rota.length > 1 && (
+                          {osmPaths.map((p) => (
+                            <Polyline
+                              key={p.id}
+                              positions={p.points}
+                              color={p.highway === 'track' ? '#38bdf8' : '#10b981'}
+                              weight={p.highway === 'track' ? 3.2 : 4.5}
+                              opacity={p.highway === 'track' ? 0.84 : 0.94}
+                              dashArray={p.highway === 'track' ? '6 6' : undefined}
+                            >
+                              <Popup>
+                                <strong>{p.name}</strong>
+                                <br />
+                                Trilha real OpenStreetMap ({p.points.length} pontos GPS)
+                              </Popup>
+                            </Polyline>
+                          ))}
+
+                          {trail.rota && trail.rota.length >= 10 && (
                             <Polyline positions={trail.rota} color="#f59e0b" weight={5} opacity={0.95} />
                           )}
                           {osrmRoute?.coordinates && (
@@ -834,6 +892,10 @@ const TrailDetailsAdvanced = () => {
                               <strong>{trail.nome}</strong>
                               <br />
                               {trail.localizacao.municipio}, {trail.localizacao.estado || 'GO'}
+                              <br />
+                              <small>
+                                GPS verificado: {lat.toFixed(5)}, {lng.toFixed(5)}
+                              </small>
                             </Popup>
                           </Marker>
                         </MapContainer>

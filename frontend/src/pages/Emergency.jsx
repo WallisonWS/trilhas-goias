@@ -118,7 +118,7 @@ const Emergency = () => {
     try {
       const payload = {
         trilha_id: selectedTrail,
-        trilha_nome: trailObj?.nome || 'Trilha em Goiás',
+        trilha_nome: trailObj?.nome || 'Trilha no Brasil',
         tipo: incidentType,
         mensagem: message || `Acionamento SOS: ${incidentType}`,
         localizacao: { type: 'Point', coordinates: [Number(coords.lng), Number(coords.lat)] }

@@ -4,6 +4,7 @@ import { Map as MapLibreMap, Marker, Popup, setWorkerUrl } from 'maplibre-gl';
 import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import {
+  AlertTriangle,
   BedDouble,
   BookOpen,
   Camera,
@@ -42,6 +43,7 @@ import AmbientSoundToggle from '../components/AmbientSoundToggle';
 import { trailAPI } from '../services/api';
 import { BRAZIL_PHOTOS, BRAZIL_STATES, GOIAS_TRAILS, REAL_PHOTOS, buildGPXXml, triggerGPXDownload } from '../data/goiasTrailsData';
 import { getStaysForTrail } from '../data/goiasStaysData';
+import { fetchLiveInmetAlerts } from '../services/liveFeedAPI';
 import {
   GOIAS_REGIONS,
   TERRARIUM_DEM_TILES,
@@ -49,6 +51,7 @@ import {
   detectUserLocationLive,
   discoverLiveTrailsInBounds,
   fetchFootRouteOSRM,
+  fetchRealTrailGeometryOSM,
   fetchRealtimeElevationProfile,
   fetchRealtimeWeather,
   getGoogleEarthUrl,
@@ -72,15 +75,36 @@ const EARTH_BASEMAPS = [
 const SKY_PRESETS = {
   day: {
     label: 'Dia',
-    sky: { 'sky-color': '#1d5e96', 'horizon-color': '#a8d5c2', 'sky-horizon-blend': 0.5 }
+    sky: {
+      'sky-color': '#1b6ca8',
+      'horizon-color': '#c7e5d8',
+      'sky-horizon-blend': 0.56,
+      'fog-color': '#b8dcd0',
+      'fog-ground-blend': 0.42,
+      'atmosphere-blend': 0.85
+    }
   },
   sunset: {
     label: 'Pôr do Sol',
-    sky: { 'sky-color': '#1a1c3b', 'horizon-color': '#e07a5f', 'sky-horizon-blend': 0.56 }
+    sky: {
+      'sky-color': '#141a38',
+      'horizon-color': '#e27d5f',
+      'sky-horizon-blend': 0.62,
+      'fog-color': '#c8735b',
+      'fog-ground-blend': 0.36,
+      'atmosphere-blend': 0.86
+    }
   },
   night: {
     label: 'Noite',
-    sky: { 'sky-color': '#030712', 'horizon-color': '#0f2942', 'sky-horizon-blend': 0.42 }
+    sky: {
+      'sky-color': '#020612',
+      'horizon-color': '#0d253f',
+      'sky-horizon-blend': 0.48,
+      'fog-color': '#091b2e',
+      'fog-ground-blend': 0.4,
+      'atmosphere-blend': 0.8
+    }
   }
 };
 
@@ -306,6 +330,8 @@ const Explore = () => {
   const tourTimerRef = useRef(null);
   const hoverPopupRef = useRef(null);
   const markersRef = useRef([]);
+  const markerElementsRef = useRef(new Map());
+  const lastTelemetryRef = useRef(0);
   const allTrailsRef = useRef(GOIAS_TRAILS);
 
   const [curatedTrails, setCuratedTrails] = useState(GOIAS_TRAILS);
@@ -337,6 +363,7 @@ const Explore = () => {
   const [showMapsModal, setShowMapsModal] = useState(false);
   const [userLocation, setUserLocation] = useState(null);
   const [weather, setWeather] = useState(null);
+  const [inmetAlerts, setInmetAlerts] = useState([]);
   const [osrmRoute, setOsrmRoute] = useState(null);
   const [searchingLive, setSearchingLive] = useState(false);
   const [scanningLive, setScanningLive] = useState(false);
@@ -355,6 +382,10 @@ const Explore = () => {
 
     fetchRealtimeWeather(-15.8697, -48.7798)
       .then((w) => setWeather(w))
+      .catch(() => {});
+
+    fetchLiveInmetAlerts()
+      .then((list) => setInmetAlerts(list || []))
       .catch(() => {});
   }, []);
 
@@ -458,7 +489,7 @@ const Explore = () => {
                 'https://mt3.google.com/vt/lyrs=y&scale=2&x={x}&y={y}&z={z}'
               ],
               tileSize: 256,
-              maxzoom: 18,
+              maxzoom: 17,
               attribution: '&copy; Google Earth / Maps HD'
             },
             google_sat: {
@@ -470,20 +501,21 @@ const Explore = () => {
                 'https://mt3.google.com/vt/lyrs=s&scale=2&x={x}&y={y}&z={z}'
               ],
               tileSize: 256,
-              maxzoom: 18,
+              maxzoom: 17,
               attribution: '&copy; Google Satellite HD'
             },
             esri_sat: {
               type: 'raster',
               tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],
               tileSize: 256,
-              maxzoom: 18,
+              maxzoom: 16,
               attribution: '&copy; Esri Maxar HD'
             },
             esri_labels: {
               type: 'raster',
               tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}'],
-              tileSize: 256
+              tileSize: 256,
+              maxzoom: 16
             },
             topo: {
               type: 'raster',
@@ -505,7 +537,7 @@ const Explore = () => {
               tiles: TERRARIUM_DEM_TILES,
               encoding: 'terrarium',
               tileSize: 256,
-              maxzoom: 14
+              maxzoom: 12
             },
             hillshadeDemSource: {
               type: 'raster-dem',
@@ -517,6 +549,10 @@ const Explore = () => {
             'trail-routes': {
               type: 'geojson',
               data: trailsToRoutesGeoJSON(allTrailsRef.current)
+            },
+            'selected-trail-route': {
+              type: 'geojson',
+              data: { type: 'FeatureCollection', features: [] }
             },
             'osrm-route': {
               type: 'geojson',
@@ -533,9 +569,39 @@ const Explore = () => {
           },
           layers: [
             { id: 'bg', type: 'background', paint: { 'background-color': '#06130c' } },
-            { id: 'layer-google-hybrid', type: 'raster', source: 'google_hybrid', layout: { visibility: 'visible' } },
-            { id: 'layer-google-sat', type: 'raster', source: 'google_sat', layout: { visibility: 'none' } },
-            { id: 'layer-esri-sat', type: 'raster', source: 'esri_sat', layout: { visibility: 'none' } },
+            {
+              id: 'layer-google-hybrid',
+              type: 'raster',
+              source: 'google_hybrid',
+              layout: { visibility: 'visible' },
+              paint: {
+                'raster-saturation': 0.14,
+                'raster-contrast': 0.08,
+                'raster-brightness-min': 0.03
+              }
+            },
+            {
+              id: 'layer-google-sat',
+              type: 'raster',
+              source: 'google_sat',
+              layout: { visibility: 'none' },
+              paint: {
+                'raster-saturation': 0.14,
+                'raster-contrast': 0.08,
+                'raster-brightness-min': 0.03
+              }
+            },
+            {
+              id: 'layer-esri-sat',
+              type: 'raster',
+              source: 'esri_sat',
+              layout: { visibility: 'none' },
+              paint: {
+                'raster-saturation': 0.12,
+                'raster-contrast': 0.07,
+                'raster-brightness-min': 0.02
+              }
+            },
             { id: 'layer-esri-labels', type: 'raster', source: 'esri_labels', layout: { visibility: 'none' } },
             { id: 'layer-topo', type: 'raster', source: 'topo', layout: { visibility: 'none' } },
             {
@@ -543,7 +609,7 @@ const Explore = () => {
               type: 'hillshade',
               source: 'hillshadeDemSource',
               paint: {
-                'hillshade-exaggeration': 0.36,
+                'hillshade-exaggeration': 0.38,
                 'hillshade-shadow-color': '#03120b',
                 'hillshade-highlight-color': '#fef3c7',
                 'hillshade-accent-color': '#064e3b'
@@ -557,13 +623,48 @@ const Explore = () => {
               paint: { 'raster-opacity': 0.85 }
             },
             {
+              id: 'trail-routes-casing',
+              type: 'line',
+              source: 'trail-routes',
+              layout: { 'line-cap': 'round', 'line-join': 'round' },
+              paint: {
+                'line-color': '#04120b',
+                'line-width': 6.5,
+                'line-opacity': 0.55
+              }
+            },
+            {
               id: 'trail-routes-line',
               type: 'line',
               source: 'trail-routes',
+              layout: { 'line-cap': 'round', 'line-join': 'round' },
               paint: {
                 'line-color': '#fbbf24',
-                'line-width': 4,
+                'line-width': 3.6,
                 'line-opacity': 0.94
+              }
+            },
+            {
+              id: 'selected-trail-glow',
+              type: 'line',
+              source: 'selected-trail-route',
+              layout: { 'line-cap': 'round', 'line-join': 'round' },
+              paint: {
+                'line-color': '#34d399',
+                'line-width': 10,
+                'line-blur': 4,
+                'line-opacity': 0.52
+              }
+            },
+            {
+              id: 'selected-trail-core',
+              type: 'line',
+              source: 'selected-trail-route',
+              layout: { 'line-cap': 'round', 'line-join': 'round' },
+              paint: {
+                'line-color': '#a7f3d0',
+                'line-width': 4.5,
+                'line-opacity': 1
               }
             },
             {
@@ -610,6 +711,9 @@ const Explore = () => {
       map.on('wheel', stopAutoMotion);
 
       map.on('mousemove', (ev) => {
+        const now = performance.now();
+        if (now - lastTelemetryRef.current < 140) return;
+        lastTelemetryRef.current = now;
         setTelemetry((prev) => ({
           ...prev,
           lat: Number(ev.lngLat.lat.toFixed(4)),
@@ -617,7 +721,10 @@ const Explore = () => {
         }));
       });
 
-      map.on('move', () => {
+      const syncCameraTelemetry = (force = false) => {
+        const now = performance.now();
+        if (!force && now - lastTelemetryRef.current < 140) return;
+        lastTelemetryRef.current = now;
         const c = map.getCenter();
         setTelemetry({
           lat: Number(c.lat.toFixed(4)),
@@ -626,7 +733,10 @@ const Explore = () => {
           pitch: Math.round(map.getPitch()),
           bearing: Math.round(map.getBearing())
         });
-      });
+      };
+
+      map.on('move', () => syncCameraTelemetry(false));
+      map.on('moveend', () => syncCameraTelemetry(true));
 
       map.on('load', () => {
         mapReadyRef.current = true;
@@ -684,7 +794,7 @@ const Explore = () => {
     };
   }, []);
 
-  // Keep GeoJSON routes and DOM terrain-projected Markers synced
+  // Keep GeoJSON routes and DOM terrain-projected Markers synced (rebuild ONLY when filter changes)
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
@@ -695,6 +805,7 @@ const Explore = () => {
 
     markersRef.current.forEach((m) => m.remove());
     markersRef.current = [];
+    markerElementsRef.current.clear();
 
     filteredTrails.forEach((trail) => {
       const coords = trail?.localizacao?.coordenadas?.coordinates;
@@ -706,7 +817,7 @@ const Explore = () => {
       const cat = trail.categoria || 'trilha';
       const el = document.createElement('button');
       el.type = 'button';
-      el.className = `earth-pin cat-${cat}${selectedTrail?._id === trail._id ? ' selected' : ''}`;
+      el.className = `earth-pin cat-${cat}`;
       el.setAttribute('aria-label', trail.nome);
 
       el.addEventListener('mouseenter', () => {
@@ -731,8 +842,53 @@ const Explore = () => {
 
       const marker = new Marker({ element: el, anchor: 'center' }).setLngLat([lng, lat]).addTo(map);
       markersRef.current.push(marker);
+      markerElementsRef.current.set(trail._id, el);
     });
-  }, [filteredTrails, selectedTrail]);
+  }, [filteredTrails]);
+
+  // Toggle selected pin class & luminous 3D route glow in O(1) without destroying 228 markers;
+  // also dynamically load REAL surveyed OpenStreetMap footpaths around the selected trail!
+  useEffect(() => {
+    markerElementsRef.current.forEach((el, tid) => {
+      el.classList.toggle('selected', selectedTrail?._id === tid);
+    });
+    let cancelled = false;
+    const map = mapRef.current;
+    const selSrc = map?.getSource('selected-trail-route');
+    if (!selSrc) return undefined;
+
+    if (selectedTrail && Array.isArray(selectedTrail.rota) && selectedTrail.rota.length >= 10) {
+      selSrc.setData(trailsToRoutesGeoJSON([selectedTrail]));
+      return undefined;
+    }
+
+    selSrc.setData({ type: 'FeatureCollection', features: [] });
+    const coords = selectedTrail?.localizacao?.coordenadas?.coordinates;
+    if (selectedTrail && coords && Number.isFinite(coords[1]) && Number.isFinite(coords[0])) {
+      fetchRealTrailGeometryOSM(coords[1], coords[0], 1800)
+        .then((paths) => {
+          if (cancelled || !paths?.length) return;
+          const liveSrc = mapRef.current?.getSource('selected-trail-route');
+          if (!liveSrc) return;
+          liveSrc.setData({
+            type: 'FeatureCollection',
+            features: paths.map((p) => ({
+              type: 'Feature',
+              properties: { id: p.id, nome: p.name },
+              geometry: {
+                type: 'LineString',
+                coordinates: p.points.map(([lt, lg]) => [lg, lt])
+              }
+            }))
+          });
+        })
+        .catch(() => {});
+    }
+
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedTrail, filteredTrails]);
 
   useEffect(() => {
     const map = mapRef.current;
@@ -906,8 +1062,8 @@ const Explore = () => {
     setTourActive(false);
     mapRef.current?.flyTo({
       center: [region.center[1], region.center[0]],
-      zoom: region.id === 'todos' ? 6.4 : region.zoom,
-      pitch: region.id === 'todos' ? (is3D ? 44 : 0) : is3D ? 58 : 0,
+      zoom: region.zoom,
+      pitch: region.id === 'todos' ? (is3D ? 36 : 0) : is3D ? 56 : 0,
       bearing: is3D ? -12 : 0,
       speed: 1.1
     });
@@ -921,7 +1077,7 @@ const Explore = () => {
     try {
       setSearchingLive(true);
       setTourActive(false);
-      setStatusMsg(`Buscando "${q}" em tempo real em Goiás...`);
+      setStatusMsg(`Buscando "${q}" em tempo real no Brasil...`);
       const found = await searchLiveGoiasPlaces(q);
       setLiveTrails(found);
       const localMatch = curatedTrails.find(
@@ -1721,6 +1877,21 @@ const Explore = () => {
               </span>
             </div>
           )}
+          {(() => {
+            const activeUf = selectedTrail?.localizacao?.estado || stateFilter;
+            const alertHit = activeUf
+              ? inmetAlerts.find((a) => (a.ufs || []).includes(activeUf))
+              : inmetAlerts[0];
+            if (!alertHit) return null;
+            return (
+              <Link to="/forum?tab=noticias" className="earth-pill earth-inmet-pill">
+                <AlertTriangle size={13} />
+                <span>
+                  INMET {activeUf || alertHit.ufs?.[0]}: {alertHit.titulo}
+                </span>
+              </Link>
+            );
+          })()}
         </div>
       )}
     </div>

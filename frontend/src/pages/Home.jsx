@@ -344,7 +344,7 @@ const Home = () => {
                   </div>
                   <div className="weather-hub-info">
                     <strong>{hub.name}</strong>
-                    <span>{hub.weather ? hub.weather.conditionPt : 'Tempo no Cerrado'}</span>
+                    <span>{hub.weather ? hub.weather.conditionPt : 'Consultando clima...'}</span>
                   </div>
                   <div className="weather-hub-temp mono">
                     {hub.weather ? `${hub.weather.tempC}°C` : '--°C'}
@@ -627,7 +627,7 @@ const Home = () => {
                       to={`/trilhas/${stay.trilhasProximas?.[0] || 'salto-corumba'}?tab=stays`}
                       className="btn btn-primary btn-sm"
                     >
-                      Ver Cachoeira &amp; Estadia
+                      Ver Estadia
                     </Link>
                     <a
                       href={getGoogleMapsStaysSearchUrl(stay.googleMapsQuery)}

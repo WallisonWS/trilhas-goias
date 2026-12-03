@@ -169,6 +169,26 @@
   border-color: #ffffff;
 }
 
+@media (max-width: 1220px) and (min-width: 1081px) {
+  .navbar-container {
+    gap: 0.5rem;
+  }
+
+  .navbar-links {
+    gap: 0.15rem;
+  }
+
+  .nav-link {
+    font-size: 0.82rem;
+    padding: 0.42rem 0.54rem;
+    gap: 0.32rem;
+  }
+
+  .navbar-actions {
+    gap: 0.35rem;
+  }
+}
+
 @media (max-width: 1080px) {
   .mobile-header-controls {
     display: inline-flex;
@@ -219,5 +239,67 @@
     width: 100%;
     justify-content: center;
     padding: 0.65rem 1rem;
+  }
+}
+
+/* Narrow Mobile Navbar Fit (320px–520px): keep Sound + Menu buttons always inside screen */
+@media (max-width: 560px) {
+  .navbar {
+    height: 60px;
+  }
+
+  .navbar-container {
+    padding: 0 0.75rem;
+    gap: 0.45rem;
+  }
+
+  .navbar-brand {
+    flex: 1 1 auto;
+    min-width: 0;
+    gap: 0.5rem;
+    flex-shrink: 1;
+  }
+
+  .brand-badge {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    flex-shrink: 0;
+  }
+
+  .brand-wordmark {
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .brand-text {
+    font-size: 0.98rem;
+    white-space: nowrap;
+  }
+
+  .brand-sub {
+    font-size: 0.54rem;
+    letter-spacing: 0.05em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .mobile-header-controls {
+    flex-shrink: 0;
+    gap: 0.35rem;
+  }
+
+  .mobile-menu-toggle {
+    width: 36px;
+    height: 36px;
+  }
+
+  .navbar-menu {
+    top: 60px;
+  }
+
+  .main-content {
+    padding-top: 60px;
   }
 }

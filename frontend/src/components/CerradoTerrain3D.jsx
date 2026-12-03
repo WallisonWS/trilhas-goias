@@ -513,6 +513,114 @@ const CerradoTerrain3D = ({ className = '', lightingMode = 'dusk' }) => {
       const waterfallPoints = new THREE.Points(wfGeo, wfMat);
       scene.add(waterfallPoints);
 
+      // Continuous Flowing GLSL Waterfall Curtain behind Mist Particles (realistic liquid volume!)
+      const wfHeight = Math.max(2.4, wfTopY - wfBottomY);
+      const wfSheetGeo = new THREE.PlaneGeometry(1.55, wfHeight, 8, 20);
+      const wfSheetUniforms = {
+        uTime: { value: 0 },
+        uTint: { value: new THREE.Color(0xdaf6ff) }
+      };
+      const wfSheetMat = new THREE.ShaderMaterial({
+        uniforms: wfSheetUniforms,
+        transparent: true,
+        depthWrite: false,
+        side: THREE.DoubleSide,
+        blending: THREE.AdditiveBlending,
+        vertexShader: `
+          varying vec2 vUv;
+          void main() {
+            vUv = uv;
+            vec3 p = position;
+            // Subtle parabolic forward arc like real falling water
+            float drop = 1.0 - uv.y;
+            p.z += drop * drop * 1.65;
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+          }
+        `,
+        fragmentShader: `
+          uniform float uTime;
+          uniform vec3 uTint;
+          varying vec2 vUv;
+          float hash(vec2 p) {
+            return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+          }
+          float noise(vec2 p) {
+            vec2 i = floor(p);
+            vec2 f = fract(p);
+            f = f * f * (3.0 - 2.0 * f);
+            return mix(
+              mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x),
+              mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x),
+              f.y
+            );
+          }
+          void main() {
+            float edge = smoothstep(0.0, 0.25, vUv.x) * smoothstep(1.0, 0.75, vUv.x);
+            float vertical = smoothstep(0.0, 0.14, vUv.y) * smoothstep(1.0, 0.88, vUv.y);
+            float streak1 = noise(vec2(vUv.x * 11.0, vUv.y * 5.0 + uTime * 2.6));
+            float streak2 = noise(vec2(vUv.x * 22.0 + 3.1, vUv.y * 9.0 + uTime * 4.2));
+            float foam = smoothstep(0.28, 0.85, streak1 * 0.65 + streak2 * 0.35);
+            float alpha = edge * vertical * (0.28 + foam * 0.56);
+            gl_FragColor = vec4(uTint, alpha);
+          }
+        `
+      });
+      disposables.push(wfSheetGeo, wfSheetMat);
+      const wfSheet = new THREE.Mesh(wfSheetGeo, wfSheetMat);
+      wfSheet.position.set(wfOriginX + 0.1, wfBottomY + wfHeight * 0.5, wfOriginZ + 0.15);
+      scene.add(wfSheet);
+
+      // Volumetric Diagonal Sunbeams / God Rays streaming onto Canyon & Waterfall
+      const rayGeo = new THREE.PlaneGeometry(5.5, 19);
+      const rayTex = createRadialGlowTexture(
+        'rgba(255, 232, 180, 0.28)',
+        'rgba(255, 210, 140, 0.09)',
+        'rgba(255, 190, 110, 0)'
+      );
+      const rayMat = new THREE.MeshBasicMaterial({
+        map: rayTex,
+        color: initPreset.sunColor.clone(),
+        transparent: true,
+        opacity: 0.42,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+        side: THREE.DoubleSide
+      });
+      disposables.push(rayGeo, rayTex, rayMat);
+      const godRays = [];
+      [-4.2, 2.4, 8.8].forEach((rx, idx) => {
+        const ray = new THREE.Mesh(rayGeo, rayMat);
+        ray.position.set(rx, 5.2, -5.8 - idx * 1.4);
+        ray.rotation.z = -0.36;
+        ray.rotation.y = 0.18;
+        scene.add(ray);
+        godRays.push(ray);
+      });
+
+      // Warm Golden Dusk/Night Fireflies (Vaga-lumes) drifting softly above the River Gorge
+      const fireflyCount = isMobileGpu ? 28 : 48;
+      const ffPositions = new Float32Array(fireflyCount * 3);
+      const ffSeeds = new Float32Array(fireflyCount * 3);
+      for (let i = 0; i < fireflyCount; i++) {
+        ffSeeds[i * 3] = (Math.random() - 0.5) * 26;
+        ffSeeds[i * 3 + 1] = -0.9 + Math.random() * 2.8;
+        ffSeeds[i * 3 + 2] = (Math.random() - 0.5) * 10;
+      }
+      const ffGeo = new THREE.BufferGeometry();
+      ffGeo.setAttribute('position', new THREE.BufferAttribute(ffPositions, 3));
+      const ffMat = new THREE.PointsMaterial({
+        map: sunHaloTex,
+        color: 0xfde047,
+        size: 0.28,
+        transparent: true,
+        opacity: 0.65,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      });
+      disposables.push(ffGeo, ffMat);
+      const fireflies = new THREE.Points(ffGeo, ffMat);
+      scene.add(fireflies);
+
       // Glowing Aerated White Plunge Pool Splash Ring at Waterfall Base
       const foamGeo = new THREE.PlaneGeometry(3.8, 3.8);
       foamGeo.rotateX(-Math.PI / 2);
@@ -736,7 +844,28 @@ const CerradoTerrain3D = ({ className = '', lightingMode = 'dusk' }) => {
         }
         wfGeo.attributes.position.needsUpdate = true;
 
-        // Pulse waterfall plunge pool aerated foam
+        // Pulse waterfall plunge pool aerated foam & animate continuous waterfall ribbon + god rays + fireflies
+        wfSheetUniforms.uTime.value = elapsed;
+        rayMat.color.lerp(preset.sunColor, 0.045);
+        const targetRayOp = lightingModeRef.current === 'night' ? 0.16 : 0.42;
+        rayMat.opacity += (targetRayOp - rayMat.opacity) * 0.045;
+        godRays.forEach((r, idx) => {
+          r.rotation.z = (lightingModeRef.current === 'dawn' ? 0.34 : -0.36) + Math.sin(elapsed * 0.35 + idx) * 0.03;
+        });
+
+        const targetFfOp = lightingModeRef.current === 'dawn' ? 0.12 : 0.72;
+        ffMat.opacity += (targetFfOp - ffMat.opacity) * 0.04;
+        const ffArr = ffGeo.attributes.position.array;
+        for (let i = 0; i < fireflyCount; i++) {
+          const bx = ffSeeds[i * 3];
+          const by = ffSeeds[i * 3 + 1];
+          const bz = ffSeeds[i * 3 + 2];
+          ffArr[i * 3] = bx + Math.sin(elapsed * 0.65 + i) * 0.9;
+          ffArr[i * 3 + 1] = by + Math.sin(elapsed * 1.15 + i * 1.7) * 0.45;
+          ffArr[i * 3 + 2] = bz + Math.cos(elapsed * 0.55 + i) * 0.75;
+        }
+        ffGeo.attributes.position.needsUpdate = true;
+
         const foamPulse = 1 + Math.sin(elapsed * 3.1) * 0.08;
         foamPool.scale.set(foamPulse, 1, foamPulse * 0.85);
         foamMat.opacity = 0.52 + Math.sin(elapsed * 2.4) * 0.1;

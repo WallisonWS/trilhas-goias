@@ -15,7 +15,18 @@ import { recordingAPI } from '../services/api';
 import { GOIAS_TRAILS, calculateHaversineKm, buildGPXXml, triggerGPXDownload } from '../data/goiasTrailsData';
 import './Record.css';
 
-const DEMO_ROUTE = GOIAS_TRAILS[0].rota;
+// Sample demonstration GPS track (Alto Paraíso de Goiás urban park road loop)
+const DEMO_ROUTE = [
+  [-14.1318, -47.5186],
+  [-14.1324, -47.5179],
+  [-14.1332, -47.5172],
+  [-14.1341, -47.5168],
+  [-14.1349, -47.5175],
+  [-14.1354, -47.5184],
+  [-14.1346, -47.5192],
+  [-14.1334, -47.5194],
+  [-14.1322, -47.519]
+];
 
 // Defined outside Record so React never unmounts/remounts on every GPS tick
 const RecordMapController = ({ position, zoom }) => {
@@ -206,7 +217,8 @@ const Record = () => {
             url="https://mt{s}.google.com/vt/lyrs=y&x={x}&y={y}&z={z}"
             subdomains={['0', '1', '2', '3']}
             attribution="&copy; Google Maps Satellite"
-            maxZoom={18}
+            maxNativeZoom={17}
+            maxZoom={19}
           />
           <RecordMapController position={currentPosition} zoom={mapZoom} />
           {path.length > 1 && <Polyline positions={path} color="#d97706" weight={5} opacity={0.9} />}

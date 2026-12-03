@@ -58,25 +58,117 @@
   min-height: 460px;
 }
 
+.map-safety-banner {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 950;
+  max-width: min(760px, calc(100% - 96px));
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.48rem 0.9rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  line-height: 1.3;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
+  pointer-events: none;
+}
+
+.map-safety-banner svg {
+  flex-shrink: 0;
+}
+
+.map-safety-banner.verified {
+  background: rgba(6, 78, 59, 0.92);
+  color: #ecfdf5;
+  border: 1px solid rgba(52, 211, 153, 0.45);
+}
+
+.map-safety-banner.waypoint-only {
+  background: rgba(120, 53, 15, 0.94);
+  color: #fef3c7;
+  border: 1px solid rgba(251, 191, 36, 0.48);
+}
+
+.map-safety-banner.loading {
+  background: rgba(15, 23, 42, 0.88);
+  color: #e2e8f0;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+}
+
 .map-telemetry-pill {
   position: absolute;
   bottom: 20px;
   left: 50%;
   transform: translateX(-50%);
   z-index: 1000;
+  max-width: calc(100% - 28px);
   background: rgba(27, 94, 32, 0.94);
   color: #ffffff;
-  padding: 0.6rem 1.25rem;
+  padding: 0.6rem 1.15rem;
   border-radius: 999px;
   font-weight: 600;
+  font-size: 0.86rem;
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+  text-align: center;
 }
 
 @media (max-width: 768px) {
   .trail-map-page {
-    height: calc(100vh - 70px);
+    height: calc(100vh - 64px);
+  }
+
+  .trail-map-hud {
+    padding: 0.65rem 0.85rem;
+    gap: 0.6rem;
+  }
+
+  .hud-left {
+    width: 100%;
+    gap: 0.65rem;
+  }
+
+  .hud-left h1 {
+    font-size: 1rem;
+    line-height: 1.25;
+  }
+
+  .hud-left small {
+    font-size: 0.74rem;
+    display: block;
+  }
+
+  .hud-actions {
+    width: 100%;
+    gap: 0.38rem;
+  }
+
+  .hud-actions .btn {
+    padding: 0.38rem 0.65rem;
+    font-size: 0.76rem;
+  }
+
+  .map-safety-banner {
+    top: 10px;
+    left: 52px;
+    right: 10px;
+    transform: none;
+    max-width: none;
+    border-radius: 12px;
+    padding: 0.42rem 0.7rem;
+    font-size: 0.72rem;
+  }
+
+  .map-telemetry-pill {
+    bottom: 86px;
+    padding: 0.48rem 0.9rem;
+    font-size: 0.76rem;
   }
 }
